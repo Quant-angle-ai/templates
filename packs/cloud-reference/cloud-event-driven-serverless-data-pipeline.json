@@ -10,7 +10,8 @@
     "data-pipeline",
     "streaming",
     "data-lake",
-    "reference"
+    "reference",
+    "dead-letter-queue"
   ],
   "params": [
     {
