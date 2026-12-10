@@ -1,0 +1,112 @@
+{
+  "slug": "cloud-hub-spoke-landing-zone",
+  "title": "Hub-and-spoke landing zone with central governance",
+  "domain": "cloud-reference",
+  "domainName": "Cloud reference architectures",
+  "description": "A multi-account landing zone on {{cloud}}: organization root with policy guardrails and SSO, a hub network with firewall, DNS and hybrid connectivity, isolated prod, non-prod and data spokes, a security tooling account, central immutable logging and an infrastructure pipeline. For platform and cloud-center-of-excellence teams.",
+  "tags": [
+    "landing-zone",
+    "hub-spoke",
+    "governance",
+    "networking",
+    "multi-account",
+    "security"
+  ],
+  "style": "paper",
+  "params": [
+    {
+      "key": "cloud",
+      "label": "Cloud provider",
+      "default": "AWS",
+      "options": [
+        "AWS",
+        "Google Cloud",
+        "Azure"
+      ]
+    }
+  ],
+  "tiers": [
+    {
+      "name": "Governance",
+      "components": [
+        "org|{{cloud}} organization root|rect|Account hierarchy",
+        "pol|Guardrail policies|document|Region and service limits",
+        "idp|Identity provider|service|SSO with MFA",
+        "bill|Cost management|service|Budgets per account"
+      ]
+    },
+    {
+      "name": "Hub network",
+      "components": [
+        "tgw|Transit router|lb|Central routing",
+        "fw|Central firewall|gateway|Inspect east-west and egress",
+        "dns|Private DNS resolver|service|Hybrid name resolution",
+        "vpn|VPN or dedicated link|gateway|Redundant tunnels",
+        "bast|Just-in-time bastion|rect|Session recorded"
+      ]
+    },
+    {
+      "name": "Workload spokes",
+      "components": [
+        "prod|Production account|cluster|Locked-down changes",
+        "nonprod|Non-production account|cluster|Dev and staging",
+        "data|Data platform account|cluster|Restricted datasets",
+        "shared|Shared services account|container|Registry and CI runners"
+      ]
+    },
+    {
+      "name": "Security",
+      "components": [
+        "sec|Security tooling account|rect|Delegated admin",
+        "siem|SIEM and log analytics|service|Detections",
+        "cspm|Posture management|service|Misconfig findings",
+        "kms|Central key management|rect|Key policies"
+      ]
+    },
+    {
+      "name": "Operations",
+      "components": [
+        "log|Immutable log archive|storage|Write-once retention",
+        "onprem|On-premises datacenter|cloud|Legacy systems",
+        "ci|Landing-zone IaC pipeline|service|Reviewed Terraform"
+      ]
+    }
+  ],
+  "flows": [
+    "org>pol|event|Attach guardrails",
+    "org>idp|event|Federate access",
+    "org>bill|event|Consolidated billing",
+    "pol>prod|event|Enforce on prod",
+    "pol>nonprod|event|Enforce on non-prod",
+    "pol>data|event|Enforce on data",
+    "pol>shared|event|Enforce on shared",
+    "idp>bast|event|Authenticate operators",
+    "bast>tgw|stream|Admin sessions",
+    "tgw>fw|stream|Inspect traffic",
+    "tgw>prod|stream|Prod attachment",
+    "tgw>nonprod|stream|Non-prod attachment",
+    "tgw>data|stream|Data attachment",
+    "tgw>shared|stream|Shared attachment",
+    "vpn>tgw|stream|Hybrid routes",
+    "onprem>vpn|stream|Encrypted tunnel",
+    "fw>dns|grpc|Forward queries",
+    "prod>log|stream|Audit trails",
+    "nonprod>log|stream|Audit trails",
+    "data>log|stream|Access logs",
+    "fw>log|stream|Flow logs",
+    "log>siem|stream|Ingest events",
+    "cspm>siem|event|Findings",
+    "cspm>pol|event|Drift remediation",
+    "sec>siem|event|Own detections",
+    "sec>cspm|event|Own scanners",
+    "kms>prod|event|Key grants",
+    "kms>data|event|Key grants",
+    "ci>org|file|Provision accounts",
+    "ci>shared|file|Runner deployment"
+  ],
+  "notes": [
+    "Apply guardrails at the organization level so a workload team cannot opt out; account owners then work freely inside those limits.",
+    "Send logs to an account no workload team can write to or delete from, so evidence survives a compromised spoke."
+  ],
+  "level": "standard"
+}

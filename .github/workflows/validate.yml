@@ -1,0 +1,19 @@
+name: Validate templates
+on:
+  pull_request:
+    paths: ["packs/**", "scripts/**", ".github/workflows/validate.yml"]
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Validate every template (schema, graph integrity, uniqueness)
+        run: node scripts/validate.mjs packs

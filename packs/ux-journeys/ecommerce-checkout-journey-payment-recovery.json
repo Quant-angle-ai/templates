@@ -1,0 +1,109 @@
+{
+  "slug": "ecommerce-checkout-journey-payment-recovery",
+  "title": "E-commerce checkout journey with payment recovery",
+  "description": "Shopper path from browsing to order confirmation using {{payment}} at the payment step, including promo codes, shipping estimates, 3-D Secure, fraud screening and the recovery loops for declined payments and abandoned carts. For conversion and UX teams auditing checkout friction.",
+  "domain": "ux-journeys",
+  "domainName": "UX journeys",
+  "level": "standard",
+  "style": "mono",
+  "tags": [
+    "ux",
+    "journey-map",
+    "ecommerce",
+    "checkout",
+    "conversion",
+    "payments"
+  ],
+  "params": [
+    {
+      "key": "payment",
+      "label": "Payment method",
+      "default": "Card and wallet",
+      "options": [
+        "Card and wallet",
+        "Buy now pay later",
+        "Bank transfer"
+      ]
+    }
+  ],
+  "tiers": [
+    {
+      "name": "Browse",
+      "components": [
+        "shopper|Shopper|actor",
+        "plp|Category listing|browser",
+        "pdp|Product detail page|browser",
+        "search|Search and filters|service",
+        "reviews|Reviews and Q&A|document"
+      ]
+    },
+    {
+      "name": "Cart",
+      "components": [
+        "cart|Cart drawer|browser",
+        "promo|Promo code check|wf_condition",
+        "ship|Shipping estimator|service",
+        "guest|Guest or login choice|diamond"
+      ]
+    },
+    {
+      "name": "Pay",
+      "components": [
+        "addr|Address step|browser",
+        "pay|{{payment}} payment step|browser",
+        "psp|Payment provider|cloud",
+        "threeds|3-D Secure challenge|wf_wait",
+        "fraud|Fraud screening|service"
+      ]
+    },
+    {
+      "name": "Confirm",
+      "components": [
+        "conf|Order confirmation page|browser",
+        "mail|Receipt email|service",
+        "track|Order tracking|browser"
+      ]
+    },
+    {
+      "name": "Recovery",
+      "components": [
+        "fail|Payment failure message|wf_condition",
+        "abn|Abandoned cart email|service",
+        "sms|Price-drop SMS|service",
+        "supp|Checkout support chat|service"
+      ]
+    }
+  ],
+  "flows": [
+    "shopper>search|http|Searches",
+    "shopper>plp|http|Browses",
+    "search>plp|http|Results",
+    "plp>pdp|http|Opens product",
+    "reviews>pdp|http|Social proof",
+    "pdp>cart|http|Adds to cart",
+    "cart>promo|http|Enters code",
+    "cart>ship|http|Estimates delivery",
+    "cart>guest|http|Proceeds",
+    "guest>addr|http|Continues",
+    "ship>addr|http|Chosen method",
+    "promo>addr|http|Discount applied",
+    "addr>pay|http|Confirms address",
+    "pay>psp|http|Authorises",
+    "psp>threeds|event|Challenge",
+    "threeds>fraud|event|Authenticated",
+    "fraud>conf|event|Cleared",
+    "psp>fail|event|Declined",
+    "fail>pay|http|Retry",
+    "conf>mail|event|Receipt",
+    "conf>track|http|Follow order",
+    "cart>abn|event|Cart abandoned",
+    "abn>cart|http|Return link",
+    "pdp>sms|event|Watch item",
+    "sms>pdp|http|Price dropped",
+    "supp>pay|http|Help at payment"
+  ],
+  "notes": [
+    "Guest checkout plus wallet payment typically removes the two largest sources of form abandonment.",
+    "Treat soft declines and 3-D Secure failures as separate recovery paths with different messages."
+  ]
+}

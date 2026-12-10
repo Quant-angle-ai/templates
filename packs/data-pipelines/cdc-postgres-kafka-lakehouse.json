@@ -1,0 +1,115 @@
+{
+  "slug": "cdc-postgres-kafka-lakehouse",
+  "title": "Postgres CDC to lakehouse with Debezium and Kafka",
+  "description": "Change data capture from a Postgres OLTP database through Debezium and Kafka into a {{lakeFormat}} lakehouse, with schema registry, dead-letter handling, compaction, SQL serving and lag alerting. A starting point for data engineers replacing nightly dumps with minutes-fresh tables.",
+  "domain": "data-pipelines",
+  "domainName": "Data pipelines",
+  "level": "standard",
+  "tags": [
+    "cdc",
+    "debezium",
+    "kafka",
+    "lakehouse",
+    "postgres",
+    "streaming"
+  ],
+  "params": [
+    {
+      "key": "lakeFormat",
+      "label": "Table format",
+      "default": "Apache Iceberg",
+      "options": [
+        "Apache Iceberg",
+        "Delta Lake",
+        "Apache Hudi"
+      ]
+    }
+  ],
+  "tiers": [
+    {
+      "name": "Sources",
+      "components": [
+        "app|Order service|service|writes OLTP rows",
+        "pg|Postgres primary|db|wal_level=logical",
+        "slot|Replication slot|storage|pgoutput, retained WAL"
+      ]
+    },
+    {
+      "name": "Capture",
+      "components": [
+        "dbz|Debezium connector|container|decodes WAL to events",
+        "kc|Kafka Connect workers|cluster|distributed mode",
+        "sr|Schema registry|service|Avro, BACKWARD compat"
+      ]
+    },
+    {
+      "name": "Streaming",
+      "components": [
+        "kafka|Change topics|queue|one per table, keyed by PK",
+        "dlq|Dead-letter topic|queue|poison records",
+        "flink|Flink dedupe job|function|latest op per key"
+      ]
+    },
+    {
+      "name": "Lakehouse",
+      "components": [
+        "sink|{{lakeFormat}} sink|container|exactly-once commits",
+        "raw|Raw change log|storage|append-only files",
+        "cat|Table catalog|db|snapshots and schemas",
+        "merge|Compaction and merge job|function|apply deletes, rewrite files",
+        "cur|Curated current-state tables|storage|one row per key"
+      ]
+    },
+    {
+      "name": "Serving",
+      "components": [
+        "trino|Trino SQL engine|service|ad hoc queries",
+        "dbt|dbt models|container|marts on curated tables",
+        "bi|BI dashboards|browser|analyst access"
+      ]
+    },
+    {
+      "name": "Operations",
+      "components": [
+        "dq|Freshness and row-count checks|function|source vs lake parity",
+        "mon|Connector lag monitor|service|status and consumer lag",
+        "alert|Pager alerts|cloud|on-call rotation"
+      ]
+    }
+  ],
+  "flows": [
+    "app>pg|sql|insert and update orders",
+    "pg>slot|file|WAL retained for slot",
+    "slot>dbz|stream|logical decoding stream",
+    "dbz>kc|event|runs as connector task",
+    "dbz>sr|http|register Avro schema",
+    "dbz>kafka|event|row change events",
+    "kc>kafka|event|produce with keys",
+    "kafka>dlq|event|deserialization failures",
+    "kafka>flink|stream|consume change topics",
+    "sr>flink|http|fetch writer schema",
+    "flink>sink|stream|deduplicated changes",
+    "sink>raw|file|append data files",
+    "sink>cat|http|commit snapshot",
+    "cat>merge|http|list snapshots to compact",
+    "raw>merge|file|read delete markers",
+    "merge>cur|file|rewrite current state",
+    "merge>cat|http|commit compaction",
+    "cat>trino|http|resolve table metadata",
+    "cur>trino|file|scan data files",
+    "trino>dbt|sql|run mart models",
+    "dbt>cur|file|materialize marts",
+    "bi>trino|sql|dashboard queries",
+    "dq>trino|sql|count and freshness probes",
+    "dq>pg|sql|source row counts",
+    "mon>kc|http|poll connector status",
+    "mon>kafka|http|consumer group lag",
+    "dlq>mon|event|dead-letter depth",
+    "mon>alert|event|lag above SLO",
+    "dq>alert|event|parity check failed"
+  ],
+  "notes": [
+    "Set publication and replication slot limits deliberately: an idle slot retains WAL and can fill the primary's disk, so alert on slot lag as well as connector health.",
+    "Emit deletes as tombstones plus a delete marker; the merge job needs the marker to remove rows from the curated table without a full rewrite."
+  ]
+}

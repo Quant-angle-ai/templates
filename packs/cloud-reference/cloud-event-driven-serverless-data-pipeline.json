@@ -1,0 +1,115 @@
+{
+  "slug": "cloud-event-driven-serverless-data-pipeline",
+  "title": "Event-driven serverless data pipeline",
+  "domain": "cloud-reference",
+  "domainName": "Cloud reference architectures",
+  "description": "A serverless ingestion and analytics reference on {{cloud}}: clients, webhooks, devices and CDC feed an API gateway and streaming ingest, functions validate and enrich, a workflow orchestrates ML inference and loads, with lake, warehouse, NoSQL and search serving BI, APIs and notifications. Includes dead-letter handling and least-privilege roles.",
+  "tags": [
+    "serverless",
+    "event-driven",
+    "data-pipeline",
+    "streaming",
+    "data-lake",
+    "reference"
+  ],
+  "params": [
+    {
+      "key": "cloud",
+      "label": "Cloud provider",
+      "default": "AWS",
+      "options": [
+        "AWS",
+        "Google Cloud",
+        "Azure"
+      ]
+    }
+  ],
+  "tiers": [
+    {
+      "name": "Sources",
+      "components": [
+        "mob|Mobile and web clients|mobile|User events",
+        "saas|SaaS webhooks|cloud|Payments and CRM",
+        "iot|IoT devices|rect|Telemetry every 10 s",
+        "dbs|Operational database|db|Change data capture"
+      ]
+    },
+    {
+      "name": "Ingest",
+      "components": [
+        "apigw|{{cloud}} API gateway|gateway|Auth and throttling",
+        "bus|Managed event bus|queue|Content-based routing",
+        "strm|Streaming ingest|queue|Ordered partitions",
+        "dlq|Dead-letter queue|queue|Poison messages parked"
+      ]
+    },
+    {
+      "name": "Process",
+      "components": [
+        "fn1|Validate and enrich function|function|Schema checks",
+        "fn2|Stream aggregation job|function|Windowed rollups",
+        "wf|Orchestrated workflow|wf_trigger|Retries and compensation",
+        "ml|Inference endpoint|service|Scoring and anomaly flags"
+      ]
+    },
+    {
+      "name": "Store and serve",
+      "components": [
+        "lake|Data lake|storage|Partitioned columnar files",
+        "wh|Cloud data warehouse|db|Curated marts",
+        "nosql|NoSQL serving store|db|Single-digit ms reads",
+        "search|Search index|db|Full-text lookup",
+        "api|Serving API|gateway|Read endpoints",
+        "bi|BI dashboards|browser|Business reporting",
+        "notify|Notification function|function|Email and push"
+      ]
+    },
+    {
+      "name": "Governance",
+      "components": [
+        "cat|Data catalog and lineage|service|Owners and tags",
+        "mon|Monitoring and alarms|service|Lag and error budgets",
+        "iam|Least-privilege roles|rect|One role per function"
+      ]
+    }
+  ],
+  "flows": [
+    "mob>apigw|http|Event posts",
+    "saas>apigw|http|Webhook delivery",
+    "iot>strm|stream|Device telemetry",
+    "dbs>strm|stream|CDC records",
+    "apigw>bus|event|Publish events",
+    "bus>fn1|event|Trigger validation",
+    "strm>fn2|stream|Micro-batches",
+    "fn1>dlq|event|Invalid payloads",
+    "fn2>dlq|event|Failed batches",
+    "fn1>lake|file|Raw and clean zones",
+    "fn2>lake|file|Rollup files",
+    "fn2>nosql|sql|Latest state",
+    "fn1>wf|event|Start workflow",
+    "wf>ml|grpc|Score record",
+    "ml>nosql|sql|Write predictions",
+    "wf>wh|sql|Load curated rows",
+    "lake>wh|file|Bulk load",
+    "wh>bi|sql|Dashboard queries",
+    "nosql>api|http|Point lookups",
+    "fn1>search|event|Index documents",
+    "search>api|http|Search queries",
+    "wf>notify|event|Alert on anomaly",
+    "notify>mob|event|Push message",
+    "lake>cat|event|Register datasets",
+    "wh>cat|event|Lineage edges",
+    "fn1>mon|stream|Metrics",
+    "fn2>mon|stream|Iterator lag",
+    "wf>mon|stream|Run status",
+    "dlq>mon|event|Depth alarm",
+    "iam>fn1|event|Scoped role",
+    "iam>fn2|event|Scoped role",
+    "iam>wf|event|Scoped role"
+  ],
+  "notes": [
+    "Every consumer must be idempotent: events are delivered at least once, so use event ids and upserts rather than blind inserts.",
+    "Alarm on dead-letter depth and stream iterator age; silent lag is the usual failure of a pipeline that looks healthy."
+  ],
+  "level": "standard"
+}

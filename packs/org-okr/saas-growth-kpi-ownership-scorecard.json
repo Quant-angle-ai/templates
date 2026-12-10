@@ -1,0 +1,105 @@
+{
+  "slug": "saas-growth-kpi-ownership-scorecard",
+  "title": "SaaS growth KPI ownership and OKR scorecard",
+  "description": "Maps a {{northStar}} north-star metric to four input metrics, named owners, the data stack that computes them and the weekly review loop that triggers experiments. Aimed at growth and RevOps leads who need every KR to have one accountable person and one source of truth.",
+  "domain": "org-okr",
+  "domainName": "Org charts & OKRs",
+  "level": "standard",
+  "style": "midnight",
+  "tags": [
+    "okr",
+    "kpi",
+    "saas",
+    "growth",
+    "metrics",
+    "scorecard"
+  ],
+  "params": [
+    {
+      "key": "northStar",
+      "label": "North star metric",
+      "default": "Weekly active teams",
+      "options": [
+        "Weekly active teams",
+        "Activated accounts",
+        "Net revenue retention"
+      ]
+    }
+  ],
+  "tiers": [
+    {
+      "name": "Metric tree",
+      "components": [
+        "ns|North star: {{northStar}}|ellipse",
+        "l1|Acquisition input metric|rect",
+        "l2|Activation input metric|rect",
+        "l3|Retention input metric|rect",
+        "l4|Monetisation input metric|rect"
+      ]
+    },
+    {
+      "name": "Owners",
+      "components": [
+        "mkt|Growth marketing lead|actor",
+        "pm|Onboarding product manager|actor",
+        "cs|Customer success lead|actor",
+        "rev|Revenue operations|actor",
+        "data|Analytics lead|actor"
+      ]
+    },
+    {
+      "name": "Data stack",
+      "components": [
+        "ev|Product event stream|queue",
+        "wh|Data warehouse|db",
+        "dbt|Metric definitions layer|service",
+        "crm|CRM|service",
+        "bill|Billing system|service",
+        "ab|Experiment platform|service"
+      ]
+    },
+    {
+      "name": "Review loop",
+      "components": [
+        "sc|OKR scorecard|browser",
+        "wbr|Weekly business review|wf_trigger",
+        "alert|KPI drift alert|wf_condition",
+        "exp|Experiment backlog|document",
+        "qbr|Quarterly OKR reset|wf_action"
+      ]
+    }
+  ],
+  "flows": [
+    "ns>l1|file|Decomposes",
+    "ns>l2|file|Decomposes",
+    "ns>l3|file|Decomposes",
+    "ns>l4|file|Decomposes",
+    "mkt>l1|file|Owns",
+    "pm>l2|file|Owns",
+    "cs>l3|file|Owns",
+    "rev>l4|file|Owns",
+    "ev>wh|stream|Product events",
+    "crm>wh|sql|Pipeline sync",
+    "bill>wh|sql|Invoice sync",
+    "wh>dbt|sql|Models",
+    "data>dbt|file|Reviews definitions",
+    "dbt>sc|sql|Metric values",
+    "l1>sc|http|Gauge",
+    "l2>sc|http|Gauge",
+    "l3>sc|http|Gauge",
+    "l4>sc|http|Gauge",
+    "sc>wbr|http|Review pack",
+    "dbt>alert|sql|Threshold check",
+    "alert>pm|event|Notify owner",
+    "alert>cs|event|Notify owner",
+    "wbr>exp|file|Spawns tests",
+    "exp>ab|http|Launch test",
+    "ab>ev|stream|Assignment events",
+    "sc>qbr|file|Cycle results",
+    "qbr>ns|file|Resets targets"
+  ],
+  "notes": [
+    "Each input metric has exactly one owner; shared ownership is how drift goes unnoticed.",
+    "Define metrics once in the semantic layer so the scorecard, alerts and experiments never disagree."
+  ]
+}

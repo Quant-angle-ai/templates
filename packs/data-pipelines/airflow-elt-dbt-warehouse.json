@@ -1,0 +1,113 @@
+{
+  "slug": "airflow-elt-dbt-warehouse",
+  "title": "Batch ELT with Airflow and dbt on a cloud warehouse",
+  "description": "Daily batch ELT where Airflow schedules extract-and-load from SaaS APIs and operational databases into {{warehouse}}, dbt builds staged and mart layers with tests, and freshness checks gate downstream BI. Aimed at analytics engineers standardising a medallion-style warehouse.",
+  "domain": "data-pipelines",
+  "domainName": "Data pipelines",
+  "level": "standard",
+  "style": "paper",
+  "tags": [
+    "airflow",
+    "dbt",
+    "elt",
+    "warehouse",
+    "batch",
+    "orchestration"
+  ],
+  "params": [
+    {
+      "key": "warehouse",
+      "label": "Warehouse",
+      "default": "Snowflake",
+      "options": [
+        "Snowflake",
+        "BigQuery",
+        "Amazon Redshift",
+        "Databricks SQL"
+      ]
+    }
+  ],
+  "tiers": [
+    {
+      "name": "Sources",
+      "components": [
+        "crm|CRM SaaS API|cloud|rate limited REST",
+        "billing|Billing database|db|read replica",
+        "events|Product event exports|storage|hourly files",
+        "ads|Ad platform reports|cloud|daily spend"
+      ]
+    },
+    {
+      "name": "Orchestration",
+      "components": [
+        "sched|Airflow scheduler|service|DAG runs and retries",
+        "worker|Airflow workers|cluster|KubernetesExecutor pods",
+        "vault|Secrets manager|service|connection credentials"
+      ]
+    },
+    {
+      "name": "Ingestion",
+      "components": [
+        "ing|Extract-load tasks|function|incremental by cursor",
+        "stage|Landing bucket|storage|Parquet, partitioned by date",
+        "load|Bulk loader|service|COPY into raw schema"
+      ]
+    },
+    {
+      "name": "Warehouse",
+      "components": [
+        "raw|Raw schema|db|immutable loads",
+        "stg|Staging models|db|typed, renamed, deduped",
+        "mart|Mart models|db|facts and dimensions",
+        "snap|Snapshots|db|SCD type 2 history"
+      ]
+    },
+    {
+      "name": "Transformation",
+      "components": [
+        "dbt|dbt Core runner|container|build, test, docs",
+        "tests|dbt tests and freshness|function|unique, not null, relationships",
+        "docs|Lineage and docs site|browser|model graph"
+      ]
+    },
+    {
+      "name": "Consumption",
+      "components": [
+        "bi|BI semantic layer|service|governed metrics",
+        "dash|Executive dashboards|browser|daily refresh",
+        "alerts|Slack failure alerts|cloud|task and test failures"
+      ]
+    }
+  ],
+  "flows": [
+    "sched>worker|grpc|dispatch task instances",
+    "worker>vault|http|fetch credentials",
+    "worker>ing|grpc|run extract tasks",
+    "crm>ing|http|paginated pulls",
+    "billing>ing|sql|incremental query",
+    "events>ing|file|list new partitions",
+    "ads>ing|http|report download",
+    "ing>stage|file|write Parquet",
+    "stage>load|file|list staged files",
+    "load>raw|sql|bulk copy",
+    "raw>stg|sql|dbt staging models",
+    "stg>mart|sql|dbt mart models",
+    "stg>snap|sql|snapshot changed rows",
+    "snap>mart|sql|historical dimensions",
+    "sched>dbt|grpc|trigger dbt build",
+    "dbt>stg|sql|compile and run",
+    "dbt>tests|sql|run data tests",
+    "tests>raw|sql|freshness on loaded_at",
+    "dbt>docs|file|publish manifest",
+    "mart>bi|sql|expose certified models",
+    "bi>dash|http|serve metrics",
+    "tests>alerts|event|failed test",
+    "sched>alerts|event|task failure callback",
+    "load>sched|event|load complete signal",
+    "dash>mart|sql|direct drill-down"
+  ],
+  "notes": [
+    "Make every load idempotent by partition: reruns of a failed day should replace that day's partition in raw, never append duplicates.",
+    "Gate the mart build on freshness and tests of staging models, so a late source delays dashboards instead of silently serving stale numbers."
+  ]
+}

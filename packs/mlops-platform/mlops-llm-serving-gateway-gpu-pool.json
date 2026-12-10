@@ -1,0 +1,106 @@
+{
+  "slug": "mlops-llm-serving-gateway-gpu-pool",
+  "title": "LLM serving gateway with autoscaled GPU inference pool",
+  "domain": "mlops-platform",
+  "domainName": "MLOps & AI infrastructure",
+  "description": "A multi-tenant LLM serving stack: OpenAI-compatible gateway with auth, token rate limits, semantic cache and guardrails in front of a {{engine}} inference pool with continuous batching, KV cache, LoRA adapters, queue-depth autoscaling, cost ledger and hosted-API fallback. For platform teams running open-weight models.",
+  "tags": [
+    "llm",
+    "inference",
+    "gpu",
+    "gateway",
+    "autoscaling",
+    "kv-cache",
+    "observability"
+  ],
+  "style": "midnight",
+  "params": [
+    {
+      "key": "engine",
+      "label": "Inference engine",
+      "default": "vLLM",
+      "options": [
+        "vLLM",
+        "TensorRT-LLM",
+        "SGLang"
+      ]
+    }
+  ],
+  "tiers": [
+    {
+      "name": "Clients",
+      "components": [
+        "app|Product application|browser|Chat and copilots",
+        "agent|Agent runtime|service|Long tool loops",
+        "sdk|OpenAI-compatible SDK|rect|Streaming enabled"
+      ]
+    },
+    {
+      "name": "Gateway",
+      "components": [
+        "gw|LLM gateway|gateway|Single entry point",
+        "auth|API key and tenant auth|service|Per-team quotas",
+        "rl|Token rate limiter|function|Tokens per minute",
+        "cache|Semantic cache|cache|Embedding similarity",
+        "guard|Input and output guardrails|function|PII and policy checks",
+        "route|Model router|service|By task and cost"
+      ]
+    },
+    {
+      "name": "Inference pool",
+      "components": [
+        "q|Request queue|queue|Priority per tenant",
+        "sched|Continuous batching scheduler|service|Iteration-level batching",
+        "eng|{{engine}} engine pods|service|Tensor-parallel shards",
+        "kv|Paged KV cache|cache|Prefix reuse",
+        "gpu|GPU node pool|cluster|Spot plus reserved",
+        "lora|LoRA adapter store|storage|Hot-swapped per tenant",
+        "wts|Model weights bucket|storage|Pre-pulled to nodes"
+      ]
+    },
+    {
+      "name": "Platform services",
+      "components": [
+        "hpa|Queue-depth autoscaler|service|KEDA trigger",
+        "otel|Traces and metrics|service|TTFT and tokens/s",
+        "cost|Token cost ledger|db|Chargeback per team",
+        "evals|Online eval sampler|function|LLM-judge on 1 percent",
+        "fall|Hosted API fallback|cloud|Overflow and failover"
+      ]
+    }
+  ],
+  "flows": [
+    "app>sdk|http|Chat request",
+    "agent>sdk|http|Tool-loop calls",
+    "sdk>gw|http|Chat completions",
+    "gw>auth|http|Validate key",
+    "gw>rl|event|Check token budget",
+    "gw>cache|event|Lookup similar prompt",
+    "gw>guard|event|Screen prompt",
+    "guard>route|event|Approved request",
+    "route>q|event|Enqueue by priority",
+    "route>fall|http|Overflow traffic",
+    "q>sched|stream|Dequeue batch",
+    "sched>eng|stream|Schedule iteration",
+    "sched>kv|event|Allocate pages",
+    "eng>kv|stream|Attention state",
+    "eng>gpu|stream|Kernels",
+    "wts>eng|file|Load weights",
+    "lora>eng|file|Attach adapter",
+    "eng>gw|stream|SSE token stream",
+    "fall>gw|stream|Fallback tokens",
+    "hpa>eng|event|Scale replicas",
+    "q>hpa|event|Queue depth",
+    "eng>otel|event|Latency metrics",
+    "gw>otel|event|Request traces",
+    "gw>cost|event|Tokens used",
+    "rl>cost|event|Budget usage",
+    "gw>evals|event|Sampled responses",
+    "evals>otel|event|Quality scores"
+  ],
+  "notes": [
+    "Autoscale on queue depth and time-to-first-token, not CPU or GPU utilisation: utilisation stays high long before users feel latency.",
+    "Prefix caching in the KV cache cuts cost most for agent loops that resend a long, stable system prompt."
+  ],
+  "level": "standard"
+}

@@ -1,0 +1,107 @@
+{
+  "slug": "shipment-visibility-eta-exceptions",
+  "title": "Shipment visibility with ETA prediction and exceptions",
+  "description": "Real-time tracking layer that ingests carrier APIs, EDI 214 status messages, ocean AIS positions and IoT trackers, normalises events, predicts ETA, detects delay exceptions and sends {{notify}} notifications with suggested actions. For logistics teams building a single control tower across modes.",
+  "domain": "supply-chain",
+  "domainName": "Supply chain & logistics",
+  "level": "standard",
+  "style": "blueprint",
+  "tags": [
+    "visibility",
+    "tracking",
+    "eta",
+    "control-tower",
+    "edi-214",
+    "exceptions"
+  ],
+  "params": [
+    {
+      "key": "notify",
+      "label": "Alert channel",
+      "default": "Email",
+      "options": [
+        "Email",
+        "SMS",
+        "Push",
+        "Slack"
+      ]
+    }
+  ],
+  "tiers": [
+    {
+      "name": "Data sources",
+      "components": [
+        "pcl|Parcel carrier APIs|cloud|webhooks and polling",
+        "edi|EDI 214 status feeds|document|LTL and truckload",
+        "ais|Ocean AIS and port data|queue|vessel positions",
+        "iot|IoT trackers|mobile|GPS, temperature, door",
+        "tms|TMS shipment plan|db|origin, destination, appointment"
+      ]
+    },
+    {
+      "name": "Ingestion",
+      "components": [
+        "gw|Event ingest gateway|gateway|auth and dedupe",
+        "norm|Status normaliser|function|map to common milestones",
+        "geo|Geofence service|service|arrival and departure",
+        "bus|Shipment event bus|queue|ordered by shipment id"
+      ]
+    },
+    {
+      "name": "Intelligence",
+      "components": [
+        "eta|ETA prediction model|function|lane history, weather, congestion",
+        "twin|Shipment state store|db|latest milestone and ETA",
+        "exc|Exception detector|function|late, dwell, temperature",
+        "wx|Weather and traffic feeds|cloud|route risk"
+      ]
+    },
+    {
+      "name": "Actions",
+      "components": [
+        "rule|Playbook rules|function|reroute, expedite, notify",
+        "ntf|Notification service|service|{{notify}} to customer and ops",
+        "case|Exception case manager|browser|owner and resolution notes"
+      ]
+    },
+    {
+      "name": "Insight",
+      "components": [
+        "dash|Control tower map|browser|live map and ETAs",
+        "kpi|OTIF and dwell analytics|document|carrier scorecards",
+        "api|Customer tracking API|service|shareable status links"
+      ]
+    }
+  ],
+  "flows": [
+    "pcl>gw|http|carrier webhooks",
+    "edi>gw|file|214 status messages",
+    "ais>gw|stream|vessel positions",
+    "iot>gw|event|position and sensor pings",
+    "gw>norm|grpc|raw events",
+    "norm>bus|event|normalised milestone",
+    "iot>geo|stream|position stream",
+    "geo>bus|event|arrived or departed site",
+    "tms>twin|sql|planned route and appointment",
+    "bus>twin|stream|update shipment state",
+    "twin>eta|grpc|current position and plan",
+    "wx>eta|http|route weather and congestion",
+    "eta>twin|grpc|updated ETA",
+    "twin>exc|stream|state changes",
+    "iot>exc|event|temperature breach",
+    "exc>rule|event|exception raised",
+    "rule>ntf|event|send alert",
+    "rule>case|http|open case",
+    "case>tms|http|reroute or rebook request",
+    "ntf>dash|event|badge and alert",
+    "twin>dash|sql|live shipments",
+    "twin>api|sql|customer status",
+    "bus>kpi|file|milestone history",
+    "exc>kpi|file|exception causes by carrier",
+    "api>ntf|event|subscribe to updates"
+  ],
+  "notes": [
+    "Normalise every source to one small milestone vocabulary early; carrier-specific codes in downstream logic make adding a carrier a rewrite.",
+    "Handle out-of-order events: carriers often send yesterday's scan after today's, so the state store should order by event time, not arrival."
+  ]
+}

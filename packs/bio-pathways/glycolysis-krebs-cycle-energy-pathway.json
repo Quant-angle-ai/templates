@@ -1,0 +1,110 @@
+{
+  "slug": "glycolysis-krebs-cycle-energy-pathway",
+  "title": "Glycolysis to Krebs cycle energy pathway",
+  "description": "Step-by-step flow of glucose through glycolysis in the cytosol, pyruvate entry into the mitochondrial matrix, the citric acid cycle, and NADH hand-off to the electron transport chain, with the lactate route under {{oxygen}} conditions and citrate feedback on PFK-1. For biochemistry students and educators.",
+  "domain": "bio-pathways",
+  "domainName": "Biology & life-science pathways",
+  "level": "standard",
+  "style": "paper",
+  "tags": [
+    "biochemistry",
+    "glycolysis",
+    "krebs-cycle",
+    "metabolism",
+    "atp",
+    "pathway"
+  ],
+  "params": [
+    {
+      "key": "oxygen",
+      "label": "Oxygen state",
+      "default": "Aerobic",
+      "options": [
+        "Aerobic",
+        "Hypoxic"
+      ]
+    }
+  ],
+  "tiers": [
+    {
+      "name": "Glycolysis intermediates (cytosol)",
+      "components": [
+        "glc|Glucose|ellipse|C6 substrate",
+        "g6p|Glucose-6-phosphate|ellipse",
+        "f6p|Fructose-6-phosphate|ellipse",
+        "f16|Fructose-1,6-bisphosphate|ellipse",
+        "g3p|Glyceraldehyde-3-phosphate|ellipse",
+        "bpg|1,3-Bisphosphoglycerate|ellipse",
+        "pep|Phosphoenolpyruvate|ellipse",
+        "pyr|Pyruvate|ellipse|C3 product"
+      ]
+    },
+    {
+      "name": "Glycolytic enzymes",
+      "components": [
+        "hk|Hexokinase|service|ATP in",
+        "pfk|PFK-1|service|Rate limiting",
+        "gapdh|GAPDH|service|NAD+ to NADH",
+        "pk|Pyruvate kinase|service|ATP out"
+      ]
+    },
+    {
+      "name": "Mitochondrial matrix",
+      "components": [
+        "pdh|Pyruvate dehydrogenase|service",
+        "acoa|Acetyl-CoA|ellipse",
+        "cit|Citrate|ellipse",
+        "akg|alpha-Ketoglutarate|ellipse",
+        "suc|Succinyl-CoA|ellipse",
+        "mal|Malate|ellipse",
+        "oaa|Oxaloacetate|ellipse"
+      ]
+    },
+    {
+      "name": "Electron carriers and fate",
+      "components": [
+        "nadh|NADH and FADH2 pool|cloud",
+        "etc|Electron transport chain|container",
+        "atpout|ATP synthase|container",
+        "oxs|Oxygen state: {{oxygen}}|wf_condition",
+        "ldh|Lactate dehydrogenase|service",
+        "lac|Lactate|ellipse"
+      ]
+    }
+  ],
+  "flows": [
+    "glc>g6p|stream|Phosphorylation, -1 ATP",
+    "hk>g6p|event|Catalyses",
+    "g6p>f6p|stream|Isomerisation",
+    "f6p>f16|stream|Phosphorylation, -1 ATP",
+    "pfk>f16|event|Catalyses",
+    "f16>g3p|stream|Aldolase cleavage",
+    "g3p>bpg|stream|Oxidation, NADH made",
+    "gapdh>bpg|event|Catalyses",
+    "bpg>pep|stream|Substrate-level ATP",
+    "pep>pyr|stream|Substrate-level ATP",
+    "pk>pyr|event|Catalyses",
+    "pyr>pdh|stream|Enters matrix",
+    "pdh>acoa|stream|CO2 released",
+    "acoa>cit|stream|Citrate synthase",
+    "oaa>cit|stream|Condensation",
+    "cit>akg|stream|CO2 and NADH",
+    "akg>suc|stream|CO2 and NADH",
+    "suc>mal|stream|GTP and FADH2",
+    "mal>oaa|stream|NADH, cycle closes",
+    "cit>pfk|event|Feedback inhibition",
+    "gapdh>nadh|file|NADH",
+    "pdh>nadh|file|NADH",
+    "akg>nadh|file|NADH",
+    "nadh>etc|stream|Electrons",
+    "oxs>etc|event|O2 final acceptor",
+    "etc>atpout|stream|Proton gradient",
+    "pyr>ldh|stream|Fermentation route",
+    "ldh>lac|stream|Regenerates NAD+",
+    "oxs>ldh|event|Hypoxia switches route"
+  ],
+  "notes": [
+    "Net glycolysis yield is 2 ATP and 2 NADH per glucose; the matrix cycle runs twice per glucose.",
+    "Phosphofructokinase-1 integrates energy status: ATP and citrate inhibit it, AMP and fructose-2,6-bisphosphate activate it."
+  ]
+}

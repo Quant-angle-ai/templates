@@ -1,0 +1,109 @@
+{
+  "slug": "mlops-feature-store-training-serving",
+  "title": "Feature store: offline training to online serving",
+  "domain": "mlops-platform",
+  "domainName": "MLOps & AI infrastructure",
+  "description": "A feature platform built on {{store}}: streaming and batch transforms feed a validated registry, offline store and online store, with point-in-time joins for training, low-latency lookups for inference and a feedback loop that logs served features. For ML platform teams fixing training-serving skew.",
+  "tags": [
+    "feature-store",
+    "mlops",
+    "training-serving-skew",
+    "streaming",
+    "batch",
+    "online-inference"
+  ],
+  "params": [
+    {
+      "key": "store",
+      "label": "Feature store",
+      "default": "Feast",
+      "options": [
+        "Feast",
+        "Tecton",
+        "Hopsworks"
+      ]
+    }
+  ],
+  "tiers": [
+    {
+      "name": "Data sources",
+      "components": [
+        "oltp|Orders OLTP database|db|Postgres primary",
+        "kafka|Clickstream topic|queue|Partitioned by user id",
+        "dw|Warehouse fact tables|storage|Daily snapshots"
+      ]
+    },
+    {
+      "name": "Transform and validate",
+      "components": [
+        "stream|Streaming transforms|service|Windowed counts in Flink",
+        "batch|Batch transforms|service|Spark or dbt models",
+        "valid|Data validation|function|Schema and range checks"
+      ]
+    },
+    {
+      "name": "Feature store",
+      "components": [
+        "reg|{{store}} feature registry|service|Definitions, owners, TTLs",
+        "off|Offline store|storage|Parquet on object storage",
+        "on|Online store|cache|Redis key-value lookups",
+        "mat|Materialization job|function|Offline to online sync",
+        "mon|Feature drift monitor|service|PSI and null-rate checks"
+      ]
+    },
+    {
+      "name": "Training",
+      "components": [
+        "pit|Point-in-time join|function|Prevents label leakage",
+        "train|Training pipeline|service|Reproducible runs",
+        "mlreg|Model registry|storage|Versioned artifacts",
+        "exp|Experiment tracker|service|Metrics and params"
+      ]
+    },
+    {
+      "name": "Serving",
+      "components": [
+        "app|Checkout application|browser|Needs a fraud score",
+        "lb|Load balancer|lb|Health-checked",
+        "api|Inference API|service|p99 under 50 ms",
+        "fgw|Feature fetch client|rect|Batched online lookups",
+        "log|Prediction and feature log|queue|Joins labels later"
+      ]
+    }
+  ],
+  "flows": [
+    "oltp>kafka|event|CDC change events",
+    "oltp>batch|sql|Nightly extracts",
+    "kafka>stream|stream|Click events",
+    "dw>batch|sql|Historical facts",
+    "stream>valid|stream|Fresh features",
+    "batch>valid|file|Backfilled features",
+    "valid>reg|event|Register stats",
+    "valid>on|stream|Write latest values",
+    "valid>off|file|Append history",
+    "reg>mat|event|Schedule sync",
+    "off>mat|file|Read recent partitions",
+    "mat>on|stream|Upsert keys",
+    "mon>reg|event|Flag stale features",
+    "reg>pit|grpc|Feature definitions",
+    "off>pit|file|Timestamped history",
+    "pit>train|file|Training dataset",
+    "train>exp|http|Log metrics",
+    "train>mlreg|file|Register model",
+    "mlreg>api|file|Load model version",
+    "app>lb|http|Score request",
+    "lb>api|http|Route request",
+    "api>fgw|grpc|Entity keys",
+    "fgw>on|grpc|Batched lookup",
+    "reg>fgw|grpc|Schema contract",
+    "api>log|event|Features and score",
+    "log>off|stream|Close the loop",
+    "log>mon|stream|Serving distributions",
+    "mon>train|event|Trigger retrain"
+  ],
+  "notes": [
+    "Training and serving must read feature values from the same definitions; the registry is the single place where a transform is declared once.",
+    "Logging the exact served features lets you replay them offline, which is the fastest way to catch skew."
+  ],
+  "level": "standard"
+}

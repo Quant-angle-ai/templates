@@ -1,0 +1,47 @@
+# Quantangle templates
+
+[![Validate templates](https://github.com/Quant-angle-ai/templates/actions/workflows/validate.yml/badge.svg)](https://github.com/Quant-angle-ai/templates/actions/workflows/validate.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
+[![Good first issues](https://img.shields.io/github/issues/Quant-angle-ai/templates/good%20first%20issue?label=good%20first%20issues&color=7057ff)](https://github.com/Quant-angle-ai/templates/labels/good%20first%20issue)
+[![Discussions](https://img.shields.io/badge/discussions-join-blue)](https://github.com/Quant-angle-ai/templates/discussions)
+
+Open, reusable diagram templates for [Quantangle](https://quantangle.ai). Each template is one small JSON file: tiers of components plus the flows between them. Open one in Quantangle and it becomes an animated, editable diagram.
+
+**Add a template in 5 minutes:** see [CONTRIBUTING.md](CONTRIBUTING.md).
+
+```bash
+npm run new -- my-domain my-template-slug   # scaffold
+npm run validate                             # the same check CI runs (Node 20+, no dependencies)
+```
+
+Accepted templates are listed on the [Quantangle marketplace](https://quantangle.ai/templates) with your name on them, and you earn the existing value-tiered creator share when they are sold or installed (see [creator earnings](https://quantangle.ai/creators)). This repo does not define any payout terms of its own.
+
+## Domains
+
+| Folder | Domain | Templates |
+|---|---|---|
+| `appsec-models` | Security threat models | 3 |
+| `bio-pathways` | Biology & life-science pathways | 3 |
+| `cloud-reference` | Cloud reference architectures | 3 |
+| `data-pipelines` | Data pipelines | 3 |
+| `healthcare-hipaa` | Healthcare & HIPAA workflows | 3 |
+| `legal-process` | Legal processes | 3 |
+| `mlops-platform` | MLOps & AI infrastructure | 3 |
+| `org-okr` | Org charts & OKRs | 3 |
+| `payments-rails` | Payments & fintech rails | 3 |
+| `pcb-hardware` | PCB & hardware design | 3 |
+| `physics-science` | Physics & science systems | 3 |
+| `product-roadmap` | Product roadmaps | 3 |
+| `supply-chain` | Supply chain & logistics | 3 |
+| `ux-journeys` | UX journeys | 3 |
+
+## Contributors
+
+<a href="https://github.com/Quant-angle-ai/templates/graphs/contributors"><img src="https://contrib.rocks/image?repo=Quant-angle-ai/templates" alt="Contributors" /></a>
+
+The wall above is generated from real commits. Merged a template? You are on it automatically.
+
+## Community
+
+Questions and ideas go to [Discussions](https://github.com/Quant-angle-ai/templates/discussions). Be kind: see the [Code of Conduct](CODE_OF_CONDUCT.md).

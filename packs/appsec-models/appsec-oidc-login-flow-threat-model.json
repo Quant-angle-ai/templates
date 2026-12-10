@@ -1,0 +1,109 @@
+{
+  "slug": "appsec-oidc-login-flow-threat-model",
+  "title": "Threat model: OAuth/OIDC login with PKCE",
+  "domain": "appsec-models",
+  "domainName": "Security threat models",
+  "description": "A STRIDE-style threat model of an OAuth 2.0 / OpenID Connect sign-in for a {{client}} client: trust boundaries from untrusted user and attacker to edge, identity provider and resource API, with attack paths such as phishing redirects, credential stuffing, code replay and stolen tokens plus the controls that answer them.",
+  "tags": [
+    "oauth",
+    "oidc",
+    "pkce",
+    "stride",
+    "authentication",
+    "threat-model"
+  ],
+  "style": "mono",
+  "params": [
+    {
+      "key": "client",
+      "label": "Client type",
+      "default": "single-page app",
+      "options": [
+        "single-page app",
+        "native mobile app",
+        "server-side web app"
+      ]
+    }
+  ],
+  "tiers": [
+    {
+      "name": "Untrusted zone",
+      "components": [
+        "usr|End user|actor|Browser or device",
+        "att|Attacker|actor|Phisher or MITM",
+        "client|{{client}}|browser|Holds code verifier"
+      ]
+    },
+    {
+      "name": "Edge controls",
+      "components": [
+        "tls|TLS termination|gateway|HSTS, modern ciphers",
+        "waf|WAF and bot defense|gateway|Credential-stuffing rules",
+        "rl|Login rate limiter|function|Per account and IP"
+      ]
+    },
+    {
+      "name": "Identity provider",
+      "components": [
+        "authz|Authorization endpoint|service|Exact redirect URI match",
+        "tok|Token endpoint|service|PKCE verified",
+        "mfa|MFA and WebAuthn|service|Phishing-resistant factor",
+        "idpdb|Credential store|db|Argon2id hashes",
+        "jwks|Signing keys in HSM|rect|Rotated, published as JWKS",
+        "sess|SSO session store|cache|Short idle timeout"
+      ]
+    },
+    {
+      "name": "Resource server",
+      "components": [
+        "api|Resource API|service|Receives bearer tokens",
+        "ver|JWT validator|function|iss, aud, exp, alg",
+        "rbac|Authorization policy|rect|Scopes and roles",
+        "data|Protected data|db|Tenant-scoped rows"
+      ]
+    },
+    {
+      "name": "Detection",
+      "components": [
+        "audit|Audit log|storage|Immutable",
+        "siem|Anomaly detection|service|Impossible-travel rules",
+        "rev|Token revocation list|cache|Checked on every call"
+      ]
+    }
+  ],
+  "flows": [
+    "usr>client|http|Clicks sign in",
+    "client>tls|http|Authorize + code challenge",
+    "tls>waf|http|Decrypted request",
+    "waf>rl|http|Screened request",
+    "rl>authz|http|Within limits",
+    "authz>mfa|event|Step-up challenge",
+    "mfa>idpdb|sql|Verify credentials",
+    "authz>sess|event|Create SSO session",
+    "authz>client|http|Code via redirect",
+    "client>tok|http|Code + verifier",
+    "tok>jwks|event|Sign tokens",
+    "tok>client|http|ID and access tokens",
+    "client>api|http|Bearer call",
+    "api>ver|event|Validate token",
+    "ver>jwks|http|Fetch public keys",
+    "ver>rev|event|Check revoked",
+    "ver>rbac|event|Evaluate scopes",
+    "rbac>data|sql|Scoped query",
+    "att>client|http|Phishing or open redirect",
+    "att>authz|http|Credential stuffing",
+    "att>tok|http|Authorization code replay",
+    "att>api|http|Stolen token replay",
+    "authz>audit|event|Log sign-ins",
+    "tok>audit|event|Log token issuance",
+    "api>audit|event|Log access",
+    "audit>siem|stream|Feed detections",
+    "siem>rev|event|Revoke sessions",
+    "siem>rl|event|Tighten limits"
+  ],
+  "notes": [
+    "PKCE binds the authorization code to the client that started the flow, which neutralises code interception; exact redirect-URI matching closes the open-redirect path.",
+    "Short-lived access tokens plus a revocation check bound the damage of a stolen token; detection must be able to feed back into enforcement."
+  ],
+  "level": "standard"
+}

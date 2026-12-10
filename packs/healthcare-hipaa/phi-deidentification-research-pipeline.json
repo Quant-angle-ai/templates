@@ -1,0 +1,111 @@
+{
+  "slug": "phi-deidentification-research-pipeline",
+  "title": "PHI de-identification pipeline for research datasets",
+  "description": "Moves clinical records from production into a research enclave using {{method}} de-identification under 45 CFR 164.514: identifier detection, date shifting, free-text scrubbing, re-identification risk testing, data use agreements and an audited release. For data governance teams enabling secondary use of patient data.",
+  "domain": "healthcare-hipaa",
+  "domainName": "Healthcare & HIPAA workflows",
+  "level": "standard",
+  "style": "paper",
+  "tags": [
+    "de-identification",
+    "phi",
+    "research",
+    "safe-harbor",
+    "governance",
+    "data-sharing"
+  ],
+  "params": [
+    {
+      "key": "method",
+      "label": "De-identification method",
+      "default": "Safe Harbor",
+      "options": [
+        "Safe Harbor",
+        "Expert Determination"
+      ]
+    }
+  ],
+  "tiers": [
+    {
+      "name": "Clinical sources",
+      "components": [
+        "ehr|EHR clinical data|db|diagnoses, meds, labs",
+        "notes|Clinical notes|document|free text",
+        "img|Imaging archive|storage|DICOM headers and pixels",
+        "cdw|Clinical data warehouse|db|OMOP or local model"
+      ]
+    },
+    {
+      "name": "Request and approval",
+      "components": [
+        "req|Data request portal|browser|protocol, cohort criteria",
+        "irb|IRB and privacy board|actor|approval or waiver",
+        "dua|Data use agreement|document|no re-identification clause"
+      ]
+    },
+    {
+      "name": "De-identification",
+      "components": [
+        "cohort|Cohort extractor|function|minimum necessary fields",
+        "ner|PHI detector for text|function|names, MRNs, addresses",
+        "shift|Date shifter|function|consistent offset per patient",
+        "pseud|Pseudonymiser|function|keyed hash, key held separately",
+        "dicom|DICOM scrubber|function|tags and burned-in text"
+      ]
+    },
+    {
+      "name": "Risk checks",
+      "components": [
+        "risk|Re-identification risk test|function|k-anonymity, rare value review",
+        "exp|Statistical expert review|actor|{{method}} sign-off",
+        "qa|Sampling QA|function|manual review of 200 records"
+      ]
+    },
+    {
+      "name": "Research enclave",
+      "components": [
+        "enc|Secure research enclave|cluster|no internet, no copy-out",
+        "out|Output review gate|function|small-cell suppression",
+        "key|Linkage key vault|service|honest broker only"
+      ]
+    },
+    {
+      "name": "Oversight",
+      "components": [
+        "aud|Release audit log|storage|dataset, approver, date",
+        "brk|Honest broker|actor|re-link only with approval"
+      ]
+    }
+  ],
+  "flows": [
+    "req>irb|http|submit protocol",
+    "irb>dua|file|approval letter",
+    "dua>cohort|event|release authorised",
+    "cdw>cohort|sql|select cohort rows",
+    "ehr>cdw|sql|nightly load",
+    "notes>ner|file|text for scrubbing",
+    "img>dicom|file|studies in cohort",
+    "cohort>shift|grpc|structured records",
+    "cohort>pseud|grpc|patient identifiers",
+    "ner>shift|file|scrubbed notes",
+    "shift>risk|file|candidate dataset",
+    "pseud>risk|file|pseudonymised IDs",
+    "dicom>risk|file|scrubbed images",
+    "risk>exp|http|risk report",
+    "exp>qa|event|conditional approval",
+    "qa>enc|file|release dataset",
+    "enc>out|file|analysis results",
+    "out>req|http|approved outputs to researcher",
+    "pseud>key|grpc|store linkage keys",
+    "brk>key|http|authorised re-link only",
+    "irb>brk|event|approve linkage request",
+    "qa>aud|event|release record",
+    "out>aud|event|export record",
+    "dua>aud|file|agreement reference",
+    "exp>aud|file|expert certification"
+  ],
+  "notes": [
+    "Free text and images are the usual leaks: structured fields are easy to strip, so budget most QA effort for notes, DICOM headers and burned-in pixel text.",
+    "Keep the linkage key with an honest broker separate from the research team; the enclave should never hold both pseudonyms and keys."
+  ]
+}

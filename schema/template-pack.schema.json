@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Quant-angle-ai/templates/schema/template-pack.schema.json",
+  "title": "Quantangle template pack",
+  "type": "object",
+  "required": ["slug", "title", "description", "domain", "domainName", "tags", "tiers", "flows", "notes"],
+  "additionalProperties": false,
+  "properties": {
+    "slug": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{2,60}$" },
+    "title": { "type": "string", "minLength": 8, "maxLength": 100 },
+    "description": { "type": "string", "minLength": 80, "maxLength": 600 },
+    "domain": { "type": "string", "pattern": "^[a-z0-9-]{2,30}$" },
+    "domainName": { "type": "string", "minLength": 3, "maxLength": 50 },
+    "level": { "enum": ["starter", "standard", "advanced", "enterprise"] },
+    "style": { "enum": ["default", "blueprint", "paper", "midnight", "mono"] },
+    "author": { "type": "string" },
+    "kind": { "type": "string" },
+    "direction": { "enum": ["DOWN", "RIGHT"] },
+    "tags": { "type": "array", "minItems": 3, "maxItems": 10, "items": { "type": "string", "pattern": "^[a-z0-9-]{2,30}$" } },
+    "params": { "type": "array", "items": { "type": "object", "required": ["key", "label", "default"], "properties": { "key": { "type": "string" }, "label": { "type": "string" }, "default": { "type": "string" }, "options": { "type": "array", "minItems": 2, "maxItems": 8, "items": { "type": "string" } } } } },
+    "tiers": { "type": "array", "minItems": 3, "maxItems": 8, "items": { "type": "object", "required": ["name", "components"], "properties": { "name": { "type": "string" }, "components": { "type": "array", "minItems": 2, "items": { "type": "string", "pattern": "^[a-z][a-z0-9]{0,15}\\|[^|]+\\|[a-z_]+(\\|[^|]*)?$" } } } } },
+    "flows": { "type": "array", "minItems": 12, "items": { "type": "string", "pattern": "^[a-z][a-z0-9]*>[a-z][a-z0-9]*\\|(http|grpc|event|sql|stream|mcp|file)\\|[^|]+$" } },
+    "notes": { "type": "array", "minItems": 1, "maxItems": 4, "items": { "type": "string" } }
+  }
+}

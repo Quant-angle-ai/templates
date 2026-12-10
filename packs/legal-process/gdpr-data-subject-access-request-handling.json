@@ -1,0 +1,108 @@
+{
+  "slug": "gdpr-data-subject-access-request-handling",
+  "title": "GDPR data subject access request (DSAR) handling",
+  "description": "Handling an Article 15 access request inside a {{responseWindow}} statutory window: intake and identity checks, DPO triage, searching CRM, HR, email, analytics, backups and processors, redaction of third-party data, exemption review, quality check and secure delivery. For privacy and DPO teams.",
+  "domain": "legal-process",
+  "domainName": "Legal processes",
+  "level": "standard",
+  "style": "midnight",
+  "tags": [
+    "gdpr",
+    "dsar",
+    "privacy",
+    "data-protection",
+    "compliance",
+    "dpo"
+  ],
+  "params": [
+    {
+      "key": "responseWindow",
+      "label": "Response deadline",
+      "default": "1 month",
+      "options": [
+        "1 month",
+        "3 months (extended)"
+      ]
+    }
+  ],
+  "tiers": [
+    {
+      "name": "Intake",
+      "components": [
+        "ds|Data subject|actor",
+        "chan|Privacy portal, email or post|browser",
+        "log|DSAR register|db",
+        "idv|Identity verification|wf_condition",
+        "scope|Scope clarification|wf_action"
+      ]
+    },
+    {
+      "name": "Search",
+      "components": [
+        "dpo|Data Protection Officer|actor",
+        "map|Record of processing (Art. 30)|document",
+        "crm|CRM|service",
+        "hr|HR system|service",
+        "email|Email and chat archives|storage",
+        "ana|Analytics and marketing tools|service",
+        "back|Backups and logs|storage",
+        "proc|Third-party processors|cloud"
+      ]
+    },
+    {
+      "name": "Review",
+      "components": [
+        "coll|Data collation|function",
+        "red|Redaction of third-party data|wf_action",
+        "exm|Exemption assessment|wf_condition",
+        "qa|DPO quality check|wf_action"
+      ]
+    },
+    {
+      "name": "Response",
+      "components": [
+        "pack|Response pack (Art. 15)|document",
+        "sec|Secure delivery portal|service",
+        "ext|Extension notice|document",
+        "clock|Statutory clock: {{responseWindow}}|wf_trigger",
+        "aud|Audit trail and lessons|document"
+      ]
+    }
+  ],
+  "flows": [
+    "ds>chan|http|Submits request",
+    "chan>log|event|Logged",
+    "log>idv|event|Verify requester",
+    "idv>scope|event|Verified",
+    "log>clock|event|Start clock",
+    "clock>dpo|event|Deadline alerts",
+    "scope>dpo|file|Triage",
+    "dpo>map|file|Locate systems",
+    "map>crm|file|Search",
+    "map>hr|file|Search",
+    "map>email|file|Search",
+    "map>ana|file|Search",
+    "map>back|file|Search",
+    "dpo>proc|http|Processor request",
+    "crm>coll|file|Records",
+    "hr>coll|file|Records",
+    "email>coll|file|Records",
+    "ana>coll|file|Records",
+    "back>coll|file|Records",
+    "proc>coll|file|Records",
+    "coll>red|file|Collated set",
+    "red>exm|file|Redacted set",
+    "dpo>exm|file|Decision",
+    "exm>qa|file|Cleared set",
+    "qa>pack|file|Approved",
+    "pack>sec|file|Encrypted copy",
+    "sec>ds|http|Download link",
+    "clock>ext|event|Complex request",
+    "ext>ds|file|Notice of extension",
+    "qa>aud|file|Case record"
+  ],
+  "notes": [
+    "The clock starts when identity is confirmed or the request is received, depending on policy; record the rule you apply.",
+    "Do not search backups manually; document the retrieval cost and respond with what is reasonably accessible."
+  ]
+}

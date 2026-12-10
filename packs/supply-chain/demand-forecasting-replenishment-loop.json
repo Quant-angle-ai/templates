@@ -1,0 +1,106 @@
+{
+  "slug": "demand-forecasting-replenishment-loop",
+  "title": "Demand forecasting and automated replenishment loop",
+  "description": "Retail and distribution planning loop: point-of-sale and promo data feed a feature store, a {{model}} forecaster produces SKU-location forecasts, safety stock and reorder points are recalculated, planners review exceptions, and purchase orders go to suppliers with measured forecast accuracy. For supply planning teams.",
+  "domain": "supply-chain",
+  "domainName": "Supply chain & logistics",
+  "level": "standard",
+  "style": "midnight",
+  "tags": [
+    "demand-forecasting",
+    "replenishment",
+    "safety-stock",
+    "planning",
+    "inventory",
+    "purchasing"
+  ],
+  "params": [
+    {
+      "key": "model",
+      "label": "Forecast model",
+      "default": "LightGBM",
+      "options": [
+        "LightGBM",
+        "Prophet",
+        "DeepAR",
+        "Croston"
+      ]
+    }
+  ],
+  "tiers": [
+    {
+      "name": "Signals",
+      "components": [
+        "pos|Point-of-sale sales|queue|daily by SKU and store",
+        "promo|Promotion calendar|db|price and campaign flags",
+        "wx|Weather and events|cloud|regional features",
+        "erp|ERP inventory and lead times|db|on hand, in transit"
+      ]
+    },
+    {
+      "name": "Data platform",
+      "components": [
+        "lake|Sales history lake|storage|3 years, cleaned returns",
+        "fs|Feature store|db|lags, seasonality, price",
+        "dq|Data quality checks|function|missing days, outliers"
+      ]
+    },
+    {
+      "name": "Forecasting",
+      "components": [
+        "train|Model training job|container|weekly retrain",
+        "fc|{{model}} forecaster|function|SKU-location horizon",
+        "hier|Hierarchical reconciliation|function|align category totals",
+        "acc|Accuracy tracker|service|WAPE and bias by segment"
+      ]
+    },
+    {
+      "name": "Replenishment",
+      "components": [
+        "ss|Safety stock calculator|function|service level and variability",
+        "rop|Reorder point and order qty|function|MOQ, case packs",
+        "po|Purchase order builder|service|supplier calendars",
+        "exc|Exception queue|queue|stockout and overstock risk"
+      ]
+    },
+    {
+      "name": "Execution",
+      "components": [
+        "plan|Planner workbench|browser|override and approve",
+        "sup|Supplier portal and EDI 850|cloud|PO transmission",
+        "wh|Warehouse receiving|service|ASN and receipts"
+      ]
+    }
+  ],
+  "flows": [
+    "pos>lake|stream|sales facts",
+    "promo>fs|sql|campaign flags",
+    "wx>fs|http|regional features",
+    "erp>lake|sql|inventory snapshots",
+    "lake>dq|sql|profile and flag gaps",
+    "dq>fs|sql|cleaned history",
+    "fs>train|file|training matrix",
+    "train>fc|file|model artifact",
+    "fs>fc|sql|current features",
+    "fc>hier|grpc|raw forecasts",
+    "hier>acc|sql|store forecast version",
+    "pos>acc|stream|actuals for comparison",
+    "acc>train|event|trigger retrain on drift",
+    "hier>ss|grpc|forecast and error spread",
+    "erp>ss|sql|lead time variability",
+    "ss>rop|grpc|safety stock levels",
+    "rop>po|grpc|suggested orders",
+    "rop>exc|event|risk flags",
+    "exc>plan|http|review exceptions",
+    "plan>po|http|override quantities",
+    "po>sup|file|EDI 850 purchase orders",
+    "sup>wh|file|ASN shipment notice",
+    "wh>erp|sql|receipts update stock",
+    "acc>plan|http|accuracy by planner segment",
+    "dq>plan|event|data issue warning"
+  ],
+  "notes": [
+    "Forecast at the level you decide at: reconcile SKU-store forecasts to category totals so replenishment and merchandising plans agree.",
+    "Track bias as well as error; a model that is consistently low looks accurate on WAPE while creating stockouts."
+  ]
+}

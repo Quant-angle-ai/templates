@@ -1,0 +1,107 @@
+{
+  "slug": "clinic-appointment-booking-patient-journey",
+  "title": "Patient appointment booking journey for a clinic app",
+  "description": "End-to-end journey of a patient using the {{channel}} to find a provider, check insurance, book a slot, complete intake and copay, receive reminders, attend a visit and get follow-up. Highlights rescheduling and waitlist backfill. For healthcare UX and operations teams.",
+  "domain": "ux-journeys",
+  "domainName": "UX journeys",
+  "level": "standard",
+  "style": "blueprint",
+  "tags": [
+    "ux",
+    "journey-map",
+    "healthcare",
+    "booking",
+    "patient-experience"
+  ],
+  "params": [
+    {
+      "key": "channel",
+      "label": "Booking channel",
+      "default": "mobile app",
+      "options": [
+        "mobile app",
+        "web portal",
+        "phone and app"
+      ]
+    }
+  ],
+  "tiers": [
+    {
+      "name": "Discover",
+      "components": [
+        "pat|Patient via {{channel}}|actor",
+        "sym|Symptom checker|browser",
+        "find|Provider search|browser",
+        "ins|Insurance eligibility check|service"
+      ]
+    },
+    {
+      "name": "Booking",
+      "components": [
+        "slot|Slot picker|browser",
+        "id|Identity verification|wf_condition",
+        "intake|Digital intake forms|document",
+        "pay|Copay collection|service",
+        "cal|Calendar invite|service"
+      ]
+    },
+    {
+      "name": "Before visit",
+      "components": [
+        "rem|Reminders 48h and 2h|service",
+        "resched|Reschedule flow|wf_action",
+        "wait|Waitlist backfill|queue",
+        "tele|Telehealth link|cloud"
+      ]
+    },
+    {
+      "name": "Visit",
+      "components": [
+        "check|Check-in kiosk or app|mobile",
+        "ehr|EHR record|db",
+        "clin|Clinician|actor"
+      ]
+    },
+    {
+      "name": "After visit",
+      "components": [
+        "sum|Visit summary|document",
+        "follow|Follow-up booking prompt|wf_action",
+        "survey|Satisfaction survey|document",
+        "bill|Billing statement|document"
+      ]
+    }
+  ],
+  "flows": [
+    "pat>sym|http|Describes symptoms",
+    "pat>find|http|Searches",
+    "sym>find|http|Suggested specialty",
+    "find>ins|http|Checks coverage",
+    "ins>slot|http|In-network slots",
+    "find>slot|http|Chooses provider",
+    "slot>id|http|Selects time",
+    "id>intake|http|Verified",
+    "intake>ehr|sql|Pre-visit data",
+    "id>pay|http|Verified",
+    "pay>cal|event|Confirmed",
+    "cal>rem|event|Schedules reminders",
+    "rem>resched|event|Cannot attend",
+    "resched>wait|event|Release slot",
+    "wait>slot|event|Offer slot",
+    "rem>tele|http|Visit link",
+    "rem>check|event|Arrival prompt",
+    "tele>clin|stream|Video visit",
+    "check>ehr|sql|Update arrival",
+    "ehr>clin|http|Chart",
+    "clin>sum|file|Notes",
+    "sum>follow|event|Next step",
+    "sum>bill|file|Charges",
+    "follow>slot|http|Next visit",
+    "sum>survey|event|Feedback",
+    "bill>pat|file|Statement"
+  ],
+  "notes": [
+    "Waitlist backfill converts cancellations into filled slots and is often worth more than any reminder tweak.",
+    "Collect intake forms before the visit, not at the kiosk, to cut front-desk wait time."
+  ]
+}

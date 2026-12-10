@@ -1,0 +1,15 @@
+name: Template request
+description: Ask for a template in a domain you care about
+labels: ["template"]
+body:
+  - type: input
+    attributes: { label: Domain, placeholder: "e.g. legal-process" }
+    validations: { required: true }
+  - type: textarea
+    attributes: { label: What system or process should it show?, description: "Name the tiers and the 10 most important components if you can." }
+    validations: { required: true }
+  - type: checkboxes
+    attributes:
+      label: Contribution
+      options:
+        - label: I would like to build this one myself

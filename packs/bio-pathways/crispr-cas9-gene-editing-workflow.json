@@ -1,0 +1,109 @@
+{
+  "slug": "crispr-cas9-gene-editing-workflow",
+  "title": "CRISPR-Cas9 gene editing experiment workflow",
+  "description": "Bench workflow for a CRISPR-Cas9 knock-in or knockout using {{delivery}}: gRNA design with PAM and off-target checks, RNP assembly, delivery to cultured cells, NHEJ versus HDR repair, genotyping by PCR and sequencing, clonal selection and off-target verification. For wet-lab teams planning an editing project.",
+  "domain": "bio-pathways",
+  "domainName": "Biology & life-science pathways",
+  "level": "standard",
+  "style": "blueprint",
+  "tags": [
+    "crispr",
+    "cas9",
+    "gene-editing",
+    "molecular-biology",
+    "lab-workflow"
+  ],
+  "params": [
+    {
+      "key": "delivery",
+      "label": "Delivery method",
+      "default": "RNP electroporation",
+      "options": [
+        "RNP electroporation",
+        "Lipid nanoparticle",
+        "AAV vector"
+      ]
+    }
+  ],
+  "tiers": [
+    {
+      "name": "Design",
+      "components": [
+        "tgt|Target gene and edit goal|document",
+        "guide|gRNA design tool|service",
+        "pam|PAM site scan|function",
+        "off|Off-target prediction|function",
+        "oligo|Synthesised gRNA or oligos|storage"
+      ]
+    },
+    {
+      "name": "Reagents",
+      "components": [
+        "cas|Cas9 protein or mRNA|storage",
+        "rnp|Cas9-gRNA RNP complex|container",
+        "tmpl|HDR repair template|document",
+        "cells|Cell culture line|cluster"
+      ]
+    },
+    {
+      "name": "Delivery and repair",
+      "components": [
+        "dlv|Delivery: {{delivery}}|wf_action",
+        "edit|Double-strand break|ellipse",
+        "nhej|NHEJ indels|ellipse",
+        "hdr|HDR precise edit|ellipse"
+      ]
+    },
+    {
+      "name": "Validation",
+      "components": [
+        "gdna|Genomic DNA extraction|wf_action",
+        "pcr|Amplicon PCR|wf_action",
+        "seq|Sanger or NGS|service",
+        "ice|Editing efficiency analysis|function",
+        "wb|Western blot or functional assay|wf_action"
+      ]
+    },
+    {
+      "name": "Clone selection",
+      "components": [
+        "clone|Single-cell cloning|wf_loop",
+        "bank|Validated clone bank|db",
+        "offv|Off-target sequencing|service",
+        "rec|Lab record and QC sign-off|document"
+      ]
+    }
+  ],
+  "flows": [
+    "tgt>guide|file|Target sequence",
+    "guide>pam|file|Candidate sites",
+    "guide>off|file|Specificity scores",
+    "pam>oligo|file|Order guide",
+    "off>oligo|file|Pick best guide",
+    "oligo>rnp|file|Guide RNA",
+    "cas>rnp|file|Nuclease",
+    "rnp>dlv|file|Payload",
+    "tmpl>dlv|file|Donor DNA",
+    "cells>dlv|file|Recipient cells",
+    "dlv>edit|event|Cut at target",
+    "edit>nhej|event|Error-prone repair",
+    "edit>hdr|event|Template repair",
+    "tmpl>hdr|file|Donor sequence",
+    "nhej>gdna|file|Edited pool",
+    "hdr>gdna|file|Edited pool",
+    "gdna>pcr|file|Template",
+    "pcr>seq|file|Amplicons",
+    "seq>ice|file|Traces or reads",
+    "ice>clone|event|Efficiency acceptable",
+    "clone>wb|file|Clone lysate",
+    "wb>bank|file|Confirmed knockout",
+    "off>offv|file|Predicted sites",
+    "offv>rec|file|Off-target report",
+    "bank>rec|file|Clone IDs",
+    "ice>rec|file|Efficiency data"
+  ],
+  "notes": [
+    "Use two independent guides and compare phenotypes; matching results make an off-target explanation unlikely.",
+    "HDR is cell-cycle restricted, so synchronise cells or favour NHEJ-based knockouts where a precise edit is not required."
+  ]
+}

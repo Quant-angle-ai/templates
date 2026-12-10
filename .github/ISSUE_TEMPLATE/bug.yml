@@ -1,0 +1,10 @@
+name: Bug in a template or the validator
+description: Wrong diagram content, broken validation, or bad rendering
+labels: ["bug"]
+body:
+  - type: input
+    attributes: { label: Template slug or script }
+    validations: { required: true }
+  - type: textarea
+    attributes: { label: What is wrong, and what did you expect? }
+    validations: { required: true }

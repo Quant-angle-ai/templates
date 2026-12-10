@@ -1,0 +1,119 @@
+{
+  "slug": "pcb-bldc-motor-driver-board-foc",
+  "title": "BLDC motor driver board with field-oriented control",
+  "domain": "pcb-hardware",
+  "domainName": "PCB & hardware design",
+  "description": "A 24-48 V three-phase BLDC driver board: protected battery input, MCU running field-oriented control, gate driver and three half-bridges, {{sense}} current sensing, Hall feedback, fault paths and CAN-FD. For hardware engineers laying out power stages for drones, e-bikes and robots.",
+  "tags": [
+    "bldc",
+    "motor-control",
+    "foc",
+    "gate-driver",
+    "power-stage",
+    "can-fd"
+  ],
+  "style": "midnight",
+  "params": [
+    {
+      "key": "sense",
+      "label": "Phase current sensing",
+      "default": "low-side shunt",
+      "options": [
+        "low-side shunt",
+        "inline shunt",
+        "Hall sensor"
+      ]
+    }
+  ],
+  "tiers": [
+    {
+      "name": "Power input",
+      "components": [
+        "batt|DC battery 24-48 V|actor|10S to 12S Li-ion",
+        "fuse|Fuse and inrush limiter|rect|Precharge resistor",
+        "rpp|Reverse polarity NFET|rect|Ideal-diode controller",
+        "tvs|TVS surge clamp|rect|SMDJ58A class",
+        "bulk|Bulk electrolytic bank|rect|Ripple current rated"
+      ]
+    },
+    {
+      "name": "Control firmware",
+      "components": [
+        "mcu|Motor-control MCU|service|Cortex-M4F or M7",
+        "foc|FOC current loop|function|20 kHz, Clarke-Park",
+        "spd|Speed and position loop|function|1 kHz PI cascade",
+        "pwm|Three-phase PWM timer|rect|Dead-time inserted",
+        "adc|Synchronized ADC|rect|Sampled at PWM center"
+      ]
+    },
+    {
+      "name": "Power stage",
+      "components": [
+        "gd|Three-phase gate driver|service|Bootstrap or charge pump",
+        "ha|Half-bridge A|rect|Dual 80 V MOSFETs",
+        "hb|Half-bridge B|rect|Dual 80 V MOSFETs",
+        "hc|Half-bridge C|rect|Dual 80 V MOSFETs",
+        "ldo|12 V and 3.3 V housekeeping|service|Wide-input buck"
+      ]
+    },
+    {
+      "name": "Sensing and motor",
+      "components": [
+        "motor|BLDC motor|actor|Star-wound, 7 pole pairs",
+        "sh|Phase current sense: {{sense}}|rect|Kelvin routed",
+        "amp|Current-sense amplifier|rect|Gain 20 V per V",
+        "hall|Hall or encoder feedback|rect|Rotor angle",
+        "ntc|FET temperature NTC|rect|Under the power stage"
+      ]
+    },
+    {
+      "name": "Protection and comms",
+      "components": [
+        "flt|Fault comparator, nFAULT|rect|Hardware overcurrent trip",
+        "can|CAN-FD transceiver|rect|Command and telemetry",
+        "swd|SWD debug header|rect|Tag-connect footprint"
+      ]
+    }
+  ],
+  "flows": [
+    "batt>fuse|stream|Pack current",
+    "fuse>rpp|stream|Protected input",
+    "tvs>rpp|stream|Clamp surges",
+    "rpp>bulk|stream|Filtered bus",
+    "bulk>ha|stream|Phase A supply",
+    "bulk>hb|stream|Phase B supply",
+    "bulk>hc|stream|Phase C supply",
+    "bulk>ldo|stream|Logic supply",
+    "ldo>mcu|stream|3.3 V",
+    "ldo>gd|stream|12 V gate supply",
+    "mcu>foc|event|Run control ISR",
+    "mcu>spd|event|Outer loop",
+    "spd>foc|event|Torque reference",
+    "foc>pwm|event|Duty commands",
+    "pwm>gd|event|Six gate inputs",
+    "gd>ha|event|Gate pulses A",
+    "gd>hb|event|Gate pulses B",
+    "gd>hc|event|Gate pulses C",
+    "ha>motor|stream|Phase A current",
+    "hb>motor|stream|Phase B current",
+    "hc>motor|stream|Phase C current",
+    "motor>hall|event|Rotor position",
+    "hall>spd|event|Angle and speed",
+    "ha>sh|stream|Return current A",
+    "hb>sh|stream|Return current B",
+    "hc>sh|stream|Return current C",
+    "sh>amp|stream|Sense voltage",
+    "amp>adc|stream|Scaled signal",
+    "adc>foc|event|Phase currents",
+    "ntc>adc|event|FET temperature",
+    "gd>flt|event|Driver fault",
+    "flt>mcu|event|Break input",
+    "can>mcu|event|Setpoints",
+    "swd>mcu|event|Flash and debug"
+  ],
+  "notes": [
+    "Sample phase currents at the PWM center so the ADC reads away from switching edges; this one timing choice removes most current-loop noise.",
+    "Route the fault comparator straight to the timer break input in hardware; firmware latency is too slow for shoot-through events."
+  ],
+  "level": "standard"
+}

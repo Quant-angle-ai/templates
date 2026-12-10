@@ -1,0 +1,117 @@
+{
+  "slug": "tokamak-fusion-plasma-control-power-loop",
+  "title": "Tokamak fusion plasma control and power loop",
+  "description": "Magnetic confinement, {{heating}} heating, diagnostics, real-time plasma control with disruption mitigation, and the blanket-to-grid power loop with divertor exhaust and tritium recycling. For engineering students and fusion newcomers wanting the whole system on one page.",
+  "domain": "physics-science",
+  "domainName": "Physics & science systems",
+  "level": "standard",
+  "style": "midnight",
+  "tags": [
+    "fusion",
+    "tokamak",
+    "plasma",
+    "energy",
+    "control-systems",
+    "physics"
+  ],
+  "params": [
+    {
+      "key": "heating",
+      "label": "Auxiliary heating",
+      "default": "Neutral beam",
+      "options": [
+        "Neutral beam",
+        "ICRH",
+        "ECRH",
+        "Neutral beam plus ECRH"
+      ]
+    }
+  ],
+  "tiers": [
+    {
+      "name": "Plasma and magnets",
+      "components": [
+        "fuelinj|Deuterium-tritium fuel injection|service",
+        "plasma|Confined plasma|cloud",
+        "tf|Toroidal field coils|cluster",
+        "pf|Poloidal field coils|cluster",
+        "cs|Central solenoid|cluster",
+        "heat|{{heating}} heating|service"
+      ]
+    },
+    {
+      "name": "Diagnostics",
+      "components": [
+        "mag|Magnetic probes|service",
+        "thom|Thomson scattering|service",
+        "bolo|Bolometers|service",
+        "neut|Neutron flux monitors|service",
+        "ece|ECE temperature|service"
+      ]
+    },
+    {
+      "name": "Control",
+      "components": [
+        "pcs|Plasma control system|service",
+        "eq|Equilibrium reconstruction|function",
+        "disr|Disruption predictor|function",
+        "mit|Massive gas injection|function",
+        "ps|Coil power supplies|service"
+      ]
+    },
+    {
+      "name": "Power and fuel loop",
+      "components": [
+        "blanket|Breeding blanket|container",
+        "coolant|Primary coolant loop|container",
+        "hx|Heat exchanger|container",
+        "turb|Steam turbine and generator|service",
+        "grid|Grid connection|cloud",
+        "div|Divertor|container",
+        "vac|Vacuum pumping|service",
+        "tri|Tritium plant|storage"
+      ]
+    }
+  ],
+  "flows": [
+    "fuelinj>plasma|stream|Gas puffing and pellets",
+    "heat>plasma|stream|Auxiliary power",
+    "tf>plasma|file|Confining field",
+    "pf>plasma|file|Shaping field",
+    "cs>plasma|file|Induces plasma current",
+    "plasma>mag|stream|Field signals",
+    "plasma>thom|stream|Scattered light",
+    "plasma>bolo|stream|Radiated power",
+    "plasma>neut|stream|Neutron emission",
+    "plasma>ece|stream|Cyclotron emission",
+    "mag>eq|stream|Probe data",
+    "thom>pcs|stream|Te and ne profiles",
+    "ece>pcs|stream|Te profile",
+    "bolo>disr|stream|Radiated power",
+    "eq>pcs|stream|Shape and q profile",
+    "disr>pcs|event|Risk score",
+    "pcs>ps|grpc|Coil demands",
+    "ps>pf|file|Coil current",
+    "ps>cs|file|Coil current",
+    "ps>tf|file|Coil current",
+    "pcs>heat|grpc|Power request",
+    "pcs>fuelinj|grpc|Fuel rate",
+    "disr>mit|event|Trigger mitigation",
+    "mit>plasma|stream|Radiates energy",
+    "neut>pcs|stream|Fusion power estimate",
+    "plasma>blanket|stream|Neutron heating",
+    "blanket>coolant|stream|Heat",
+    "coolant>hx|stream|Hot coolant",
+    "hx>turb|stream|Steam",
+    "turb>grid|stream|Electricity",
+    "plasma>div|stream|Exhaust",
+    "div>vac|stream|Pumped gas",
+    "vac>tri|stream|Fuel recovery",
+    "blanket>tri|stream|Bred tritium",
+    "tri>fuelinj|stream|Recycled fuel"
+  ],
+  "notes": [
+    "Neutrons carry 80 percent of D-T fusion energy into the blanket; alpha particles stay confined and heat the plasma.",
+    "A disruption can release the stored energy in milliseconds, so prediction and mitigation run in the real-time loop."
+  ]
+}

@@ -1,0 +1,110 @@
+{
+  "slug": "ach-origination-nacha-file-flow",
+  "title": "ACH origination with NACHA files and return handling",
+  "description": "How a fintech originates {{secCode}} ACH credits and debits: account validation, batch building into NACHA files, submission to the ODFI, the Federal Reserve or EPN operator, RDFI posting, and the return and notification-of-change loop. For teams building bank-transfer features on a sponsor bank.",
+  "domain": "payments-rails",
+  "domainName": "Payments & fintech rails",
+  "level": "standard",
+  "tags": [
+    "ach",
+    "nacha",
+    "odfi",
+    "returns",
+    "bank-transfer",
+    "fintech"
+  ],
+  "params": [
+    {
+      "key": "secCode",
+      "label": "SEC code",
+      "default": "PPD",
+      "options": [
+        "PPD",
+        "CCD",
+        "WEB"
+      ]
+    }
+  ],
+  "tiers": [
+    {
+      "name": "Customer",
+      "components": [
+        "app|Customer app|mobile|link bank, send transfer",
+        "auth|Authorization capture|document|mandate with timestamp"
+      ]
+    },
+    {
+      "name": "Platform",
+      "components": [
+        "api|Transfers API|service|idempotent create",
+        "acctv|Account validation|service|micro-deposit or instant verify",
+        "limit|Limits and velocity rules|function|per-customer caps",
+        "queue|Transfer queue|queue|cutoff-aware batching",
+        "nacha|NACHA file builder|function|{{secCode}} entries and control totals",
+        "lock|Pre-fund balance hold|db|debit before credit release"
+      ]
+    },
+    {
+      "name": "Sponsor bank",
+      "components": [
+        "odfi|ODFI file gateway|gateway|SFTP, PGP signed",
+        "ofac|Sanctions screening|service|OFAC list check"
+      ]
+    },
+    {
+      "name": "ACH network",
+      "components": [
+        "op|ACH operator|cloud|Fed or EPN windows",
+        "rdfi|Receiving bank (RDFI)|service|posts or returns entry"
+      ]
+    },
+    {
+      "name": "Exceptions",
+      "components": [
+        "ret|Return file parser|function|R01, R02, R03 codes",
+        "noc|Change notifications|function|NOC corrected account data",
+        "ops|Ops review queue|queue|unauthorized returns"
+      ]
+    },
+    {
+      "name": "Books",
+      "components": [
+        "led|Ledger|db|pending, posted, returned states",
+        "rec|Bank reconciliation|function|ODFI settlement report match",
+        "hook|Customer webhooks|function|transfer.paid, transfer.returned"
+      ]
+    }
+  ],
+  "flows": [
+    "app>auth|http|capture authorisation",
+    "app>api|http|create transfer",
+    "api>acctv|http|verify account and routing",
+    "api>limit|grpc|check caps",
+    "api>lock|sql|hold funds for debits",
+    "api>queue|event|enqueue entry",
+    "queue>nacha|event|close batch at cutoff",
+    "nacha>odfi|file|upload signed NACHA file",
+    "odfi>ofac|http|screen originator and receiver",
+    "odfi>op|file|submit to operator window",
+    "op>rdfi|file|distribute entries",
+    "rdfi>op|file|returns within 2 banking days",
+    "op>odfi|file|return and NOC files",
+    "odfi>ret|file|download return file",
+    "odfi>noc|file|download NOC file",
+    "ret>led|grpc|reverse posting",
+    "ret>ops|event|R10 unauthorized debit",
+    "noc>api|http|update account details",
+    "ret>hook|event|transfer.returned",
+    "api>led|grpc|post pending entry",
+    "lock>led|sql|release or reverse hold",
+    "odfi>rec|file|settlement report",
+    "rec>led|sql|match settled entries",
+    "led>hook|event|transfer.paid",
+    "hook>app|event|status notification",
+    "auth>ops|file|evidence for disputes"
+  ],
+  "notes": [
+    "Returns arrive days after you consider a debit paid: hold or delay releasing funds according to risk, and keep authorisation evidence for the full dispute window.",
+    "Treat NOC codes as mandatory corrections; repeated entries to an unchanged account can be rejected by the RDFI."
+  ]
+}

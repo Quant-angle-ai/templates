@@ -1,0 +1,10 @@
+{
+  "name": "quantangle-templates",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "validate": "node scripts/validate.mjs packs",
+    "new": "node scripts/new-template.mjs"
+  },
+  "engines": { "node": ">=20" }
+}

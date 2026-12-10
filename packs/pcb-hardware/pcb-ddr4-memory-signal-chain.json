@@ -1,0 +1,122 @@
+{
+  "slug": "pcb-ddr4-memory-signal-chain",
+  "title": "DDR4 memory interface: signal chain and power",
+  "domain": "pcb-hardware",
+  "domainName": "PCB & hardware design",
+  "description": "A {{speed}} DDR4 memory interface from SoC controller to five SDRAM devices (64-bit plus ECC): byte lanes, fly-by command bus, VTT termination, VREF/VPP rails and the validation steps that close signal integrity. For hardware engineers planning stackup, length matching and bring-up.",
+  "tags": [
+    "ddr4",
+    "memory",
+    "signal-integrity",
+    "fly-by",
+    "vtt",
+    "high-speed"
+  ],
+  "style": "blueprint",
+  "params": [
+    {
+      "key": "speed",
+      "label": "DDR4 speed grade",
+      "default": "DDR4-3200",
+      "options": [
+        "DDR4-2400",
+        "DDR4-2666",
+        "DDR4-3200"
+      ]
+    }
+  ],
+  "tiers": [
+    {
+      "name": "SoC host",
+      "components": [
+        "cpu|CPU cluster|rect|Cortex-A class cores",
+        "axi|AXI interconnect|gateway|QoS arbitration",
+        "mc|DDR4 memory controller|service|Scheduler + ECC",
+        "phy|{{speed}} PHY|service|Training and write leveling",
+        "pll|PHY PLL|rect|Reference to 1.6 GHz clock"
+      ]
+    },
+    {
+      "name": "PCB routing",
+      "components": [
+        "dq|DQ/DQS byte lanes|rect|Matched within 5 mil per byte",
+        "ca|CA/CMD/ADDR bus|rect|Fly-by, stub under 100 mil",
+        "clk|CK/CK# pair|rect|100 ohm differential",
+        "ctl|CS/CKE/ODT/RESET#|rect|Control group",
+        "term|VTT termination pack|rect|39 ohm to VTT"
+      ]
+    },
+    {
+      "name": "SDRAM devices",
+      "components": [
+        "ic0|DDR4 x16 SDRAM U1|db|Byte lanes 0-1",
+        "ic1|DDR4 x16 SDRAM U2|db|Byte lanes 2-3",
+        "ic2|DDR4 x16 SDRAM U3|db|Byte lanes 4-5",
+        "ic3|DDR4 x16 SDRAM U4|db|Byte lanes 6-7",
+        "ic4|DDR4 x8 ECC SDRAM U5|db|ECC byte lane"
+      ]
+    },
+    {
+      "name": "Power and references",
+      "components": [
+        "vin|12 V input rail|rect|From board power tree",
+        "buck|VDD/VDDQ 1.2 V buck|service|Multiphase, 10 A",
+        "vtt|VTT tracking regulator|service|Sink/source 0.6 V",
+        "vref|VREFCA divider|rect|1 percent resistors",
+        "vpp|VPP 2.5 V supply|service|Wordline pump rail",
+        "dec|Bulk and 0402 decoupling|rect|Per-pin cap map"
+      ]
+    },
+    {
+      "name": "Validation",
+      "components": [
+        "sim|SI simulation (IBIS)|service|Pre-layout and post-layout",
+        "scope|Eye diagram on scope|service|Interposer or via probe",
+        "memtest|Training + memtest|function|Walking ones, March C-",
+        "bring|JTAG bring-up|rect|Read back PHY registers"
+      ]
+    }
+  ],
+  "flows": [
+    "cpu>axi|stream|Cache-line reads and writes",
+    "axi>mc|stream|Burst requests",
+    "mc>phy|stream|DFI commands and data",
+    "pll>phy|event|Reference clocks",
+    "phy>dq|stream|DQ/DQS data",
+    "phy>ca|stream|Command and address",
+    "phy>clk|stream|CK/CK# differential",
+    "phy>ctl|event|Chip select, ODT, reset",
+    "dq>ic0|stream|Lanes 0-1",
+    "dq>ic1|stream|Lanes 2-3",
+    "dq>ic2|stream|Lanes 4-5",
+    "dq>ic3|stream|Lanes 6-7",
+    "dq>ic4|stream|ECC lane",
+    "ca>ic0|stream|Fly-by to U1",
+    "ic0>ic1|stream|Fly-by to U2",
+    "ic1>ic2|stream|Fly-by to U3",
+    "ic2>ic3|stream|Fly-by to U4",
+    "ic3>ic4|stream|Fly-by to U5",
+    "ic4>term|stream|Terminate at bus end",
+    "clk>ic0|stream|Clock to first device",
+    "ctl>ic4|event|Control to last device",
+    "vin>buck|stream|12 V to 1.2 V",
+    "buck>phy|stream|VDDQ rail",
+    "buck>vtt|stream|VDDQ/2 reference",
+    "vtt>term|stream|0.6 V termination sink",
+    "vin>vpp|stream|Boost to 2.5 V",
+    "vpp>ic0|stream|VPP rail",
+    "vref>ic0|stream|VREFCA",
+    "buck>dec|stream|Local energy storage",
+    "dec>phy|stream|Mid-frequency decoupling",
+    "sim>dq|file|Crosstalk and ISI sweep",
+    "sim>ca|file|Topology what-if",
+    "scope>clk|event|Probe clock eye",
+    "memtest>mc|event|Run training",
+    "bring>cpu|event|Halt and inspect"
+  ],
+  "notes": [
+    "Fly-by topology needs write leveling in the PHY to absorb the per-device clock skew, so keep trace lengths monotonic from U1 to U5.",
+    "Keep VTT, VREFCA and VPP routes short and isolated: noise on VREFCA directly shrinks the vertical eye margin."
+  ],
+  "level": "standard"
+}

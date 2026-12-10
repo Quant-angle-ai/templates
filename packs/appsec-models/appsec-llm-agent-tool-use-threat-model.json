@@ -1,0 +1,113 @@
+{
+  "slug": "appsec-llm-agent-tool-use-threat-model",
+  "title": "Threat model: LLM agent with tool access",
+  "domain": "appsec-models",
+  "domainName": "Security threat models",
+  "description": "A threat model for an LLM agent with {{tools}}: direct and indirect prompt injection through web pages and documents, memory poisoning and tool abuse, mapped to input filtering, a tool policy engine, human approval, scoped credentials, output filtering and audit monitoring. For teams shipping agents beyond a demo.",
+  "tags": [
+    "llm",
+    "agents",
+    "prompt-injection",
+    "tool-use",
+    "least-privilege",
+    "threat-model"
+  ],
+  "style": "midnight",
+  "params": [
+    {
+      "key": "tools",
+      "label": "Tool capability",
+      "default": "read-write tools",
+      "options": [
+        "read-only tools",
+        "read-write tools",
+        "code execution"
+      ]
+    }
+  ],
+  "tiers": [
+    {
+      "name": "Untrusted input",
+      "components": [
+        "usr|User prompt|actor|Authenticated user",
+        "web|Web page or email content|document|Fetched at runtime",
+        "doc|Uploaded documents|document|RAG corpus input",
+        "att|Attacker|actor|Indirect injection author"
+      ]
+    },
+    {
+      "name": "Agent core",
+      "components": [
+        "orch|Agent orchestrator|service|Plans and loops",
+        "llm|LLM provider API|cloud|Untrusted output",
+        "mem|Long-term memory|db|Per-user scope",
+        "sys|System prompt and policy|document|Versioned, reviewed",
+        "vec|Vector index|db|Tenant-filtered retrieval"
+      ]
+    },
+    {
+      "name": "Guardrails",
+      "components": [
+        "inf|Injection and content filter|function|Screens inputs and tool results",
+        "pol|Tool policy engine|rect|Allow-list per task",
+        "appr|Human approval|wf_condition|For irreversible actions",
+        "outf|Output filter|function|PII and secret redaction"
+      ]
+    },
+    {
+      "name": "Tools",
+      "components": [
+        "mcp|MCP tool server|service|Scoped capabilities",
+        "brow|Browser fetch tool|function|Egress allow-list",
+        "sql|SQL query tool|db|Read replica only",
+        "shell|Sandboxed code runner|container|No network, CPU limits",
+        "mail|Email send tool|function|Rate limited"
+      ]
+    },
+    {
+      "name": "Platform",
+      "components": [
+        "sec|Scoped credential vault|rect|Short-lived tokens",
+        "log|Tool-call audit log|storage|Args and results",
+        "mon|Abuse and cost monitor|service|Loop and spend alarms"
+      ]
+    }
+  ],
+  "flows": [
+    "usr>inf|http|Prompt screening",
+    "web>inf|file|Retrieved content",
+    "doc>vec|file|Index documents",
+    "att>web|http|Hidden instructions",
+    "att>doc|file|Poisoned upload",
+    "inf>orch|event|Clean input",
+    "sys>orch|file|Instructions",
+    "orch>llm|http|Prompt and tool schema",
+    "llm>orch|http|Proposed tool call",
+    "orch>mem|sql|Read and write memory",
+    "orch>vec|grpc|Retrieve context",
+    "orch>pol|event|Authorize call",
+    "pol>appr|event|Escalate risky call",
+    "pol>mcp|grpc|Permitted call",
+    "pol>brow|event|Permitted fetch",
+    "pol>sql|event|Permitted query",
+    "pol>shell|event|Permitted run",
+    "appr>mail|event|Approved send",
+    "sec>mcp|http|Scoped token",
+    "sec>sql|http|Read-only credential",
+    "orch>outf|event|Draft response",
+    "outf>usr|http|Redacted answer",
+    "brow>web|http|Fetch pages",
+    "mcp>log|event|Tool call record",
+    "brow>log|event|Fetch record",
+    "sql>log|event|Query record",
+    "shell>log|event|Execution record",
+    "mail>log|event|Send record",
+    "log>mon|stream|Behavior analytics",
+    "mon>pol|event|Revoke or throttle"
+  ],
+  "notes": [
+    "Treat everything the model reads as untrusted input: filtering helps, but the real control is that the tool policy limits what a hijacked agent can do.",
+    "Give each tool its own short-lived, minimal credential so a successful injection cannot pivot between tools."
+  ],
+  "level": "standard"
+}

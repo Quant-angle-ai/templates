@@ -1,0 +1,114 @@
+{
+  "slug": "card-payment-authorization-capture",
+  "title": "Card payment authorization and capture through a PSP",
+  "description": "End-to-end card-not-present flow: checkout with a tokenised card, PSP gateway, fraud scoring, acquirer routing over the {{network}} network, issuer authorisation, later capture, and clearing into settlement and the merchant ledger. For engineers integrating payments who need the real hops and failure points.",
+  "domain": "payments-rails",
+  "domainName": "Payments & fintech rails",
+  "level": "standard",
+  "style": "blueprint",
+  "tags": [
+    "cards",
+    "authorization",
+    "psp",
+    "tokenization",
+    "fraud",
+    "settlement"
+  ],
+  "params": [
+    {
+      "key": "network",
+      "label": "Card network",
+      "default": "Visa",
+      "options": [
+        "Visa",
+        "Mastercard",
+        "American Express"
+      ]
+    }
+  ],
+  "tiers": [
+    {
+      "name": "Merchant",
+      "components": [
+        "shop|Checkout page|browser|hosted fields, no PAN touch",
+        "oms|Order service|service|idempotency keys",
+        "hook|Webhook receiver|function|signature verified"
+      ]
+    },
+    {
+      "name": "PSP platform",
+      "components": [
+        "gw|Payments API gateway|gateway|auth, rate limit",
+        "vault|Card token vault|db|PCI scope, HSM keys",
+        "risk|Fraud scoring engine|service|rules plus ML score",
+        "ds|3-D Secure server|service|issuer challenge",
+        "router|Acquirer routing|service|cost and success-rate routing"
+      ]
+    },
+    {
+      "name": "Acquiring",
+      "components": [
+        "acq|Acquirer processor|service|ISO 8583 translation",
+        "net|{{network}} network|cloud|authorisation switch"
+      ]
+    },
+    {
+      "name": "Issuing",
+      "components": [
+        "iss|Issuer processor|service|balance and limits check",
+        "cust|Cardholder bank app|mobile|push approval"
+      ]
+    },
+    {
+      "name": "Clearing",
+      "components": [
+        "clr|Clearing file|document|batch of captured items",
+        "ic|Interchange and fees|function|per-network fee tables",
+        "sett|Settlement engine|service|net payout per merchant",
+        "bank|Merchant bank account|db|daily payout"
+      ]
+    },
+    {
+      "name": "Books",
+      "components": [
+        "led|Merchant ledger|db|double-entry postings",
+        "rec|Settlement reconciliation|function|match clearing to bank",
+        "bi|Payments analytics|document|auth rate, decline codes"
+      ]
+    }
+  ],
+  "flows": [
+    "shop>vault|http|tokenise card in iframe",
+    "shop>oms|http|submit order with token",
+    "oms>gw|http|create payment, idempotent",
+    "gw>risk|grpc|score transaction",
+    "gw>ds|http|request 3DS if needed",
+    "ds>cust|event|issuer challenge",
+    "gw>router|grpc|select acquirer",
+    "router>vault|grpc|detokenise for network",
+    "router>acq|grpc|authorisation request",
+    "acq>net|stream|ISO 8583 auth",
+    "net>iss|stream|forward to issuer",
+    "iss>net|stream|approve or decline",
+    "net>acq|stream|auth response",
+    "acq>gw|grpc|auth result code",
+    "gw>oms|http|authorised status",
+    "gw>hook|event|payment.authorized",
+    "hook>oms|http|confirm order",
+    "oms>clr|http|capture marks item for clearing",
+    "clr>net|file|submit clearing batch",
+    "net>ic|file|interchange and scheme fees",
+    "ic>sett|grpc|net amounts",
+    "sett>bank|file|payout instruction",
+    "sett>led|grpc|post fees and payout",
+    "rec>bank|file|bank statement lines",
+    "rec>sett|sql|compare expected payouts",
+    "rec>led|sql|flag breaks",
+    "risk>bi|event|decision outcomes",
+    "gw>bi|stream|auth and decline codes"
+  ],
+  "notes": [
+    "An authorisation reserves funds but moves none: capture, clearing and settlement are separate steps with separate failure modes, so model each state explicitly.",
+    "Keep raw card numbers inside the vault only; every other service handles tokens, which keeps the rest of the platform out of PCI DSS scope."
+  ]
+}

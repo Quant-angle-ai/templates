@@ -1,0 +1,105 @@
+{
+  "slug": "api-deprecation-migration-roadmap",
+  "title": "API deprecation and customer migration roadmap",
+  "description": "Plans a {{sunsetWindow}} sunset of a legacy API: policy and notice, customer segmentation by usage, migration guides and SDKs, a compatibility shim, per-key cutover flags, brownouts and an exec go/no-go driven by remaining v1 traffic. For platform PMs and developer-relations teams.",
+  "domain": "product-roadmap",
+  "domainName": "Product roadmaps",
+  "level": "standard",
+  "style": "blueprint",
+  "tags": [
+    "roadmap",
+    "api",
+    "deprecation",
+    "migration",
+    "platform",
+    "developer-experience"
+  ],
+  "params": [
+    {
+      "key": "sunsetWindow",
+      "label": "Sunset window",
+      "default": "12 months",
+      "options": [
+        "6 months",
+        "12 months",
+        "18 months"
+      ]
+    }
+  ],
+  "tiers": [
+    {
+      "name": "Announcement",
+      "components": [
+        "pol|Deprecation policy|document",
+        "v2|v2 API general availability|wf_action",
+        "notice|{{sunsetWindow}} sunset notice|document",
+        "changelog|Public changelog|document"
+      ]
+    },
+    {
+      "name": "Customer migration",
+      "components": [
+        "usageq|Per-key usage report|db",
+        "seg|Customer segmentation|wf_condition",
+        "top|Top accounts outreach|actor",
+        "selfs|Self-serve migrators|actor",
+        "guide|Migration guide|document",
+        "sdk|Updated SDKs|container"
+      ]
+    },
+    {
+      "name": "Engineering",
+      "components": [
+        "gw|API gateway|gateway",
+        "shim|Compat shim v1 to v2|service",
+        "v1|Legacy v1 service|service",
+        "v2s|v2 service|service",
+        "flagc|Per-key cutover flag|service",
+        "load|Traffic mirror test|function"
+      ]
+    },
+    {
+      "name": "Governance",
+      "components": [
+        "brown|Brownout schedule|wf_trigger",
+        "metrics|Remaining v1 traffic|db",
+        "exec|Exec go/no-go|diamond",
+        "supp|Support readiness|rect",
+        "legal|Contract and SLA review|document"
+      ]
+    }
+  ],
+  "flows": [
+    "pol>notice|file|Sets terms",
+    "v2>notice|file|Triggers notice",
+    "notice>changelog|file|Published",
+    "usageq>seg|sql|Classify keys",
+    "seg>top|event|Strategic keys",
+    "seg>selfs|event|Long tail",
+    "guide>selfs|file|Docs",
+    "sdk>selfs|file|Upgrade path",
+    "top>guide|file|Walkthrough",
+    "gw>shim|http|Route v1 calls",
+    "shim>v2s|grpc|Translate",
+    "gw>v1|http|Legacy route",
+    "gw>usageq|stream|Key usage logs",
+    "flagc>gw|http|Cutover per key",
+    "load>v2s|http|Mirrored traffic",
+    "v1>load|stream|Sampled traffic",
+    "brown>gw|event|Planned errors",
+    "gw>metrics|stream|v1 call count",
+    "metrics>exec|file|Burn-down",
+    "exec>brown|file|Approve next window",
+    "legal>pol|file|Contract terms",
+    "supp>top|file|Escalation path",
+    "legal>exec|file|Exceptions",
+    "exec>flagc|file|Authorise cutovers",
+    "selfs>flagc|http|Opt-in",
+    "v2>sdk|file|Release",
+    "metrics>changelog|file|Progress posts"
+  ],
+  "notes": [
+    "Brownouts of rising length reveal forgotten integrations long before the final shutdown date.",
+    "Never cut over a key whose owner has not been contacted at least twice."
+  ]
+}

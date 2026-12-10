@@ -1,0 +1,103 @@
+{
+  "slug": "particle-detector-readout-trigger-chain",
+  "title": "Particle detector readout and trigger chain",
+  "description": "Collider detector data path from tracker, calorimeters and muon chambers through front-end electronics, a Level-1 hardware trigger at {{rate}} input, buffering, event building and the high-level trigger farm to storage, reconstruction, calibration and grid analysis. For physics students and DAQ engineers.",
+  "domain": "physics-science",
+  "domainName": "Physics & science systems",
+  "level": "standard",
+  "style": "blueprint",
+  "tags": [
+    "particle-physics",
+    "detector",
+    "trigger",
+    "daq",
+    "collider",
+    "data-acquisition"
+  ],
+  "params": [
+    {
+      "key": "rate",
+      "label": "Bunch-crossing rate",
+      "default": "40 MHz",
+      "options": [
+        "40 MHz",
+        "20 MHz",
+        "8 MHz"
+      ]
+    }
+  ],
+  "tiers": [
+    {
+      "name": "Detector layers",
+      "components": [
+        "trk|Silicon tracker|service",
+        "ecal|Electromagnetic calorimeter|service",
+        "hcal|Hadron calorimeter|service",
+        "muon|Muon chambers|service",
+        "fwd|Luminosity monitors|service"
+      ]
+    },
+    {
+      "name": "Front-end electronics",
+      "components": [
+        "fee|Front-end ASICs|function",
+        "adc|Digitisers (ADC and TDC)|function",
+        "ser|Optical serialisers|function",
+        "clk|Timing and clock distribution|service"
+      ]
+    },
+    {
+      "name": "Trigger",
+      "components": [
+        "l1|Level-1 trigger at {{rate}}|function",
+        "l1buf|Pipeline buffers|queue",
+        "hlt|High-level trigger farm|cluster"
+      ]
+    },
+    {
+      "name": "DAQ and offline",
+      "components": [
+        "evb|Event builder network|service",
+        "raw|Raw data storage|db",
+        "reco|Event reconstruction|cluster",
+        "calib|Calibration and alignment|function",
+        "dqm|Data quality monitoring|browser",
+        "grid|Grid analysis|cluster",
+        "sim|Monte Carlo simulation|cluster",
+        "phys|Analysis ntuples|db"
+      ]
+    }
+  ],
+  "flows": [
+    "trk>fee|stream|Hit charges",
+    "ecal>fee|stream|Pulse samples",
+    "hcal>fee|stream|Pulse samples",
+    "muon>fee|stream|Hit times",
+    "fee>adc|stream|Analogue signals",
+    "adc>ser|stream|Digital words",
+    "ser>l1buf|stream|Held in pipeline",
+    "clk>fee|event|Bunch clock",
+    "clk>adc|event|Sampling clock",
+    "ecal>l1|stream|Trigger primitives",
+    "hcal>l1|stream|Trigger primitives",
+    "muon>l1|stream|Trigger primitives",
+    "l1>l1buf|event|Accept signal",
+    "l1buf>evb|stream|Accepted events",
+    "evb>hlt|stream|Full events",
+    "hlt>raw|stream|Selected events",
+    "fwd>reco|stream|Luminosity",
+    "raw>reco|file|Batch reconstruction",
+    "calib>reco|file|Constants",
+    "reco>dqm|http|Histograms",
+    "reco>phys|file|Analysis format",
+    "sim>reco|file|Simulated events",
+    "phys>grid|file|User jobs",
+    "dqm>calib|event|Drift alarm",
+    "hlt>dqm|stream|Online monitoring",
+    "sim>grid|file|Expected spectra"
+  ],
+  "notes": [
+    "Level-1 decides within a few microseconds using only coarse calorimeter and muon data, so buffers must hold every crossing until the decision returns.",
+    "Only a tiny fraction of crossings survives both trigger levels; the rejection rate is a physics choice, not just an engineering one."
+  ]
+}

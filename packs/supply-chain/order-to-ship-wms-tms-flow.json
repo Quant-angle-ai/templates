@@ -1,0 +1,105 @@
+{
+  "slug": "order-to-ship-wms-tms-flow",
+  "title": "Order to shipment flow across OMS, WMS and TMS",
+  "description": "Omnichannel fulfilment from web order to {{carrierMode}} shipment: order management, available-to-promise inventory, allocation, WMS wave picking and packing, TMS carrier selection and label creation, tracking events and invoicing. For ops and engineering teams mapping system handoffs before an integration project.",
+  "domain": "supply-chain",
+  "domainName": "Supply chain & logistics",
+  "level": "standard",
+  "tags": [
+    "oms",
+    "wms",
+    "tms",
+    "fulfillment",
+    "order-management",
+    "inventory"
+  ],
+  "params": [
+    {
+      "key": "carrierMode",
+      "label": "Shipping mode",
+      "default": "Parcel",
+      "options": [
+        "Parcel",
+        "LTL freight",
+        "Ocean container"
+      ]
+    }
+  ],
+  "tiers": [
+    {
+      "name": "Demand",
+      "components": [
+        "web|Web storefront|browser|checkout",
+        "mkt|Marketplace feeds|cloud|order import",
+        "b2b|B2B EDI 850|document|customer purchase orders"
+      ]
+    },
+    {
+      "name": "Order management",
+      "components": [
+        "oms|Order management system|service|orchestration and holds",
+        "atp|Available-to-promise|service|network inventory view",
+        "pay|Payment and credit check|service|auth before release",
+        "src|Sourcing rules|function|nearest node, split policy"
+      ]
+    },
+    {
+      "name": "Warehouse",
+      "components": [
+        "wms|Warehouse management system|service|waves, tasks, slotting",
+        "pick|RF pick and pack|mobile|scan-verified picks",
+        "inv|Inventory ledger|db|on hand, allocated, damaged",
+        "dock|Dock and putaway|function|ASN receiving"
+      ]
+    },
+    {
+      "name": "Transportation",
+      "components": [
+        "tms|Transportation management|service|{{carrierMode}} planning",
+        "rate|Rate shopping|function|cost and transit time",
+        "lab|Label and BOL generator|function|SSCC and carrier labels",
+        "car|Carrier APIs|cloud|booking and tracking"
+      ]
+    },
+    {
+      "name": "Post-ship",
+      "components": [
+        "trk|Tracking event store|db|status milestones",
+        "inf|Customer notifications|function|ship and delivery updates",
+        "bill|Invoicing and freight audit|service|match carrier invoices"
+      ]
+    }
+  ],
+  "flows": [
+    "web>oms|http|create order",
+    "mkt>oms|http|import orders",
+    "b2b>oms|file|EDI 850 to order",
+    "oms>pay|http|authorise or credit check",
+    "oms>src|grpc|choose fulfilment node",
+    "src>atp|grpc|check stock by node",
+    "atp>inv|sql|read on hand and allocated",
+    "oms>wms|event|release order",
+    "wms>inv|sql|allocate stock",
+    "wms>pick|grpc|generate pick tasks",
+    "pick>inv|sql|confirm picks",
+    "dock>inv|sql|putaway and receipts",
+    "wms>tms|event|packed shipment ready",
+    "tms>rate|grpc|compare service levels",
+    "rate>car|http|quote requests",
+    "tms>car|http|book shipment",
+    "tms>lab|grpc|print labels",
+    "lab>wms|file|label to packing station",
+    "car>trk|event|tracking milestones",
+    "trk>oms|event|update order status",
+    "trk>inf|event|delivery events",
+    "inf>web|event|customer notice",
+    "car>bill|file|carrier invoice",
+    "bill>tms|sql|audit against booked rate",
+    "oms>bill|event|customer invoice trigger",
+    "inv>atp|stream|stock changes"
+  ],
+  "notes": [
+    "Run ATP from the inventory ledger, not from the WMS screen: allocated and damaged stock must be excluded or you will oversell.",
+    "Make order release idempotent; a retried OMS-to-WMS message must never create a second pick task."
+  ]
+}

@@ -1,0 +1,114 @@
+{
+  "slug": "cloud-three-tier-web-high-availability",
+  "title": "Highly available three-tier web application",
+  "domain": "cloud-reference",
+  "domainName": "Cloud reference architectures",
+  "description": "A multi-AZ three-tier web reference on {{cloud}}: DNS, CDN and WAF at the edge, regional load balancer, autoscaled web and app tiers, managed SQL with replica and cache, object storage, background workers, encryption, secrets and observability. A starting point for production web workloads.",
+  "tags": [
+    "three-tier",
+    "high-availability",
+    "multi-az",
+    "autoscaling",
+    "web",
+    "reference"
+  ],
+  "style": "blueprint",
+  "params": [
+    {
+      "key": "cloud",
+      "label": "Cloud provider",
+      "default": "AWS",
+      "options": [
+        "AWS",
+        "Google Cloud",
+        "Azure"
+      ]
+    }
+  ],
+  "tiers": [
+    {
+      "name": "Edge",
+      "components": [
+        "user|Users|actor|Browsers and mobile",
+        "dns|{{cloud}} managed DNS|cloud|Health-checked records",
+        "cdn|{{cloud}} CDN|cdn|Static caching",
+        "waf|WAF and DDoS protection|gateway|Managed rule sets"
+      ]
+    },
+    {
+      "name": "Network",
+      "components": [
+        "lb|Regional L7 load balancer|lb|TLS termination",
+        "nat|NAT gateway|gateway|Controlled egress",
+        "sg|Security groups|rect|Tier-to-tier rules only"
+      ]
+    },
+    {
+      "name": "Compute",
+      "components": [
+        "web|Web tier|cluster|Autoscaled, 3 AZs",
+        "app|Application tier|cluster|Stateless services",
+        "q|Task queue|queue|Decouples slow work",
+        "jobs|Background worker pool|cluster|Scales on queue depth"
+      ]
+    },
+    {
+      "name": "Data",
+      "components": [
+        "db|Primary SQL database|db|Multi-AZ synchronous standby",
+        "rep|Read replica|db|Reporting queries",
+        "cache|Managed Redis cache|cache|Sessions and hot reads",
+        "obj|Object storage|storage|Assets and uploads",
+        "bak|Cross-region backup|storage|Point-in-time recovery"
+      ]
+    },
+    {
+      "name": "Security and operations",
+      "components": [
+        "sec|Secrets manager|rect|Rotated credentials",
+        "kms|KMS encryption keys|rect|Customer-managed keys",
+        "mon|Metrics and logs|service|Dashboards and traces",
+        "alarm|Alerts and scaling policies|rect|SLO based",
+        "ci|CI/CD pipeline|service|Blue-green deploys"
+      ]
+    }
+  ],
+  "flows": [
+    "user>dns|http|Resolve hostname",
+    "dns>cdn|http|Route to edge",
+    "cdn>waf|http|Dynamic requests",
+    "waf>lb|http|Filtered traffic",
+    "cdn>obj|http|Static origin",
+    "lb>web|http|Spread across AZs",
+    "web>app|http|Internal API calls",
+    "app>cache|sql|Cache reads",
+    "app>db|sql|Writes and reads",
+    "app>rep|sql|Read-only queries",
+    "db>rep|sql|Async replication",
+    "db>bak|file|Snapshots and logs",
+    "app>q|event|Enqueue jobs",
+    "q>jobs|event|Consume jobs",
+    "jobs>db|sql|Persist results",
+    "jobs>obj|file|Generated exports",
+    "jobs>nat|http|Third-party calls",
+    "sg>app|event|Allow web tier only",
+    "sg>db|event|Allow app tier only",
+    "sec>app|http|Fetch secrets",
+    "kms>db|event|Encrypt at rest",
+    "kms>obj|event|Encrypt objects",
+    "kms>bak|event|Encrypt backups",
+    "app>mon|stream|Telemetry",
+    "web>mon|stream|Access logs",
+    "mon>alarm|event|Evaluate SLOs",
+    "alarm>app|event|Scale out",
+    "alarm>jobs|event|Scale workers",
+    "ci>web|file|Deploy web",
+    "ci>app|file|Deploy services",
+    "ci>jobs|file|Deploy workers"
+  ],
+  "notes": [
+    "Place web, app and data tiers in separate subnets and allow only the adjacent tier, so one compromised layer cannot reach the database directly.",
+    "Rehearse the failover: a standby that was never promoted in a drill is an assumption, not high availability."
+  ],
+  "level": "standard"
+}

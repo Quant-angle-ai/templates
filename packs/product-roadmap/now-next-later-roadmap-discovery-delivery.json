@@ -1,0 +1,108 @@
+{
+  "slug": "now-next-later-roadmap-discovery-delivery",
+  "title": "Now-Next-Later roadmap with discovery and delivery tracks",
+  "description": "A {{horizon}} Now-Next-Later roadmap fed by customer, support, sales and analytics evidence, shaped through discovery, scored for impact and risk, then committed to delivery and closed with outcome metrics. For product managers who want a roadmap driven by outcomes instead of dates.",
+  "domain": "product-roadmap",
+  "domainName": "Product roadmaps",
+  "level": "standard",
+  "style": "paper",
+  "tags": [
+    "roadmap",
+    "now-next-later",
+    "discovery",
+    "prioritisation",
+    "product-management"
+  ],
+  "params": [
+    {
+      "key": "horizon",
+      "label": "Planning horizon",
+      "default": "Quarter",
+      "options": [
+        "Quarter",
+        "Half-year"
+      ]
+    }
+  ],
+  "tiers": [
+    {
+      "name": "Evidence inputs",
+      "components": [
+        "cust|Customer interviews|actor",
+        "supp|Support ticket themes|document",
+        "usage|Product analytics|service",
+        "sales|Sales loss reasons|document",
+        "strat|Company strategy|document",
+        "tech|Tech debt register|document"
+      ]
+    },
+    {
+      "name": "Discovery",
+      "components": [
+        "opp|Opportunity solution tree|document",
+        "proto|Prototype tests|wf_action",
+        "sizing|Impact and effort scoring|wf_condition",
+        "risk|Risk and dependency check|wf_condition"
+      ]
+    },
+    {
+      "name": "Roadmap",
+      "components": [
+        "now|Now: committed work|document",
+        "next|Next: shaped bets|document",
+        "later|Later: explored ideas|document",
+        "review|{{horizon}} roadmap review|wf_action"
+      ]
+    },
+    {
+      "name": "Delivery",
+      "components": [
+        "eng|Engineering capacity|cluster",
+        "epic|Epics in tracker|service",
+        "rel|Release train|wf_trigger",
+        "flag|Feature flags|service"
+      ]
+    },
+    {
+      "name": "Outcomes",
+      "components": [
+        "metric|Outcome metrics|db",
+        "comm|Stakeholder update|document",
+        "retro|Post-launch review|wf_action"
+      ]
+    }
+  ],
+  "flows": [
+    "cust>opp|file|Pain points",
+    "supp>opp|file|Recurring issues",
+    "usage>opp|sql|Behaviour gaps",
+    "sales>opp|file|Objections",
+    "strat>sizing|file|Strategic weight",
+    "tech>sizing|file|Debt cost",
+    "opp>proto|file|Test assumptions",
+    "proto>sizing|file|Evidence",
+    "sizing>risk|file|Ranked bets",
+    "risk>next|file|Shaped bets",
+    "risk>later|file|Needs more research",
+    "eng>risk|file|Capacity input",
+    "strat>now|file|Constraints",
+    "next>now|file|Promote when ready",
+    "later>next|file|Graduate",
+    "now>review|file|Scope check",
+    "review>epic|file|Commit",
+    "eng>epic|http|Estimates",
+    "epic>rel|event|Scheduled",
+    "rel>flag|http|Gradual rollout",
+    "flag>metric|stream|Exposure events",
+    "usage>metric|sql|Adoption queries",
+    "metric>retro|file|Results",
+    "retro>opp|file|New learnings",
+    "review>comm|file|Publish",
+    "metric>comm|file|Outcome stats",
+    "retro>later|file|Park ideas"
+  ],
+  "notes": [
+    "Items in Now carry a committed outcome; items in Later carry only a problem statement, never a date.",
+    "Close the loop: every launched bet is reviewed against its metric before it can be re-proposed."
+  ]
+}

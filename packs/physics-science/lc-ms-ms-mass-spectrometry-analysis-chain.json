@@ -1,0 +1,106 @@
+{
+  "slug": "lc-ms-ms-mass-spectrometry-analysis-chain",
+  "title": "LC-MS/MS mass spectrometry analysis chain",
+  "description": "Analytical chain from sample extraction and internal standards through HPLC separation, electrospray ionisation, a {{analyzer}} mass analyser with collision-induced fragmentation, detection, peak picking, identification and quantitation, with calibration and pooled QC injections. For analytical chemists and proteomics or metabolomics core labs.",
+  "domain": "physics-science",
+  "domainName": "Physics & science systems",
+  "level": "standard",
+  "style": "mono",
+  "tags": [
+    "mass-spectrometry",
+    "lc-ms",
+    "analytical-chemistry",
+    "proteomics",
+    "instrumentation"
+  ],
+  "params": [
+    {
+      "key": "analyzer",
+      "label": "Mass analyser",
+      "default": "Orbitrap",
+      "options": [
+        "Triple quadrupole",
+        "Orbitrap",
+        "Q-TOF"
+      ]
+    }
+  ],
+  "tiers": [
+    {
+      "name": "Sample prep",
+      "components": [
+        "sam|Biological sample|actor",
+        "ext|Extraction|wf_action",
+        "is|Internal standards spike|document",
+        "clean|Solid-phase clean-up|wf_action"
+      ]
+    },
+    {
+      "name": "Separation",
+      "components": [
+        "au|Autosampler|service",
+        "pump|HPLC gradient pump|service",
+        "col|C18 analytical column|container"
+      ]
+    },
+    {
+      "name": "Mass spectrometer",
+      "components": [
+        "esi|Electrospray ion source|service",
+        "q1|Ion optics and Q1 filter|function",
+        "coll|Collision cell (CID)|function",
+        "ana|Analyser: {{analyzer}}|function",
+        "det|Detector and ADC|function",
+        "vac|Turbomolecular vacuum system|service"
+      ]
+    },
+    {
+      "name": "Data processing",
+      "components": [
+        "raw|Raw spectra files|storage",
+        "pk|Peak picking and alignment|function",
+        "id|Library or database search|function",
+        "quant|Quantitation vs standards|function",
+        "stat|Statistical analysis|function",
+        "rep|Report and LIMS upload|document"
+      ]
+    },
+    {
+      "name": "Quality control",
+      "components": [
+        "cal|Mass calibration solution|document",
+        "qc|Pooled QC injections|document"
+      ]
+    }
+  ],
+  "flows": [
+    "sam>ext|file|Aliquot",
+    "is>ext|file|Spiked in",
+    "ext>clean|file|Crude extract",
+    "clean>au|file|Clean extract",
+    "au>col|stream|Injected sample",
+    "pump>col|stream|Mobile phase gradient",
+    "col>esi|stream|Eluent",
+    "esi>q1|stream|Gas-phase ions",
+    "q1>coll|stream|Precursor ions",
+    "coll>ana|stream|Fragment ions",
+    "ana>det|stream|Separated by m/z",
+    "det>raw|file|Spectra",
+    "vac>q1|event|Pressure interlock",
+    "vac>ana|event|Pressure interlock",
+    "raw>pk|file|Spectra",
+    "pk>id|file|Features",
+    "id>quant|file|Identified analytes",
+    "is>quant|file|Reference ratios",
+    "quant>stat|file|Concentrations",
+    "stat>rep|file|Results",
+    "cal>ana|file|m/z calibration",
+    "qc>au|file|Injected every 10 runs",
+    "qc>stat|file|Drift correction",
+    "qc>pk|file|Retention drift check"
+  ],
+  "notes": [
+    "Isotope-labelled internal standards co-elute with the analyte and correct for ion suppression in the source.",
+    "Pooled QC injections give a running measure of precision; reject batches where QC variation exceeds 20 percent."
+  ]
+}

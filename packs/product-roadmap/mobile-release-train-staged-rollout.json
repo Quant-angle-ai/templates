@@ -1,0 +1,100 @@
+{
+  "slug": "mobile-release-train-staged-rollout",
+  "title": "Mobile app release train with staged rollout gates",
+  "description": "A {{cadence}} mobile release train from scope freeze through CI, signing, beta, quality gates and store review to a 1/5/20/100 percent staged rollout watched on a release-health dashboard, with a halt-and-hotfix path. For mobile leads and release managers.",
+  "domain": "product-roadmap",
+  "domainName": "Product roadmaps",
+  "level": "standard",
+  "tags": [
+    "roadmap",
+    "mobile",
+    "release-train",
+    "staged-rollout",
+    "release-management"
+  ],
+  "params": [
+    {
+      "key": "cadence",
+      "label": "Release cadence",
+      "default": "Biweekly",
+      "options": [
+        "Weekly",
+        "Biweekly",
+        "Monthly"
+      ]
+    }
+  ],
+  "tiers": [
+    {
+      "name": "Planning",
+      "components": [
+        "bl|{{cadence}} release backlog|document",
+        "scope|Scope freeze|wf_condition",
+        "pm|Release manager|actor",
+        "qa|QA test plan|document"
+      ]
+    },
+    {
+      "name": "Build and beta",
+      "components": [
+        "br|Release branch|storage",
+        "ci|CI build and tests|container",
+        "sign|Code signing service|service",
+        "beta|Beta distribution|cdn",
+        "dev|Internal dogfood devices|mobile"
+      ]
+    },
+    {
+      "name": "Quality gates",
+      "components": [
+        "crash|Crash-free rate gate|wf_condition",
+        "perf|Startup and size budget|wf_condition",
+        "rev|Store review|wf_action",
+        "legal|Privacy label check|document"
+      ]
+    },
+    {
+      "name": "Rollout",
+      "components": [
+        "stage|Staged rollout 1/5/20/100%|wf_loop",
+        "flag|Remote config flags|service",
+        "tele|Crash and analytics events|queue",
+        "dash|Release health dashboard|browser",
+        "halt|Halt and hotfix path|wf_action",
+        "notes|Release notes and changelog|document",
+        "supp|Support briefing|document"
+      ]
+    }
+  ],
+  "flows": [
+    "bl>scope|file|Candidate items",
+    "pm>scope|file|Approves freeze",
+    "scope>br|event|Cut branch",
+    "qa>ci|file|Test plan",
+    "br>ci|event|Build trigger",
+    "ci>sign|file|Unsigned build",
+    "sign>beta|file|Signed build",
+    "beta>dev|http|Install",
+    "dev>tele|stream|Dogfood crashes",
+    "ci>perf|file|Size and startup",
+    "tele>crash|stream|Crash-free rate",
+    "crash>rev|event|Pass",
+    "perf>rev|event|Pass",
+    "legal>rev|file|Declarations",
+    "rev>stage|event|Approved",
+    "stage>flag|http|Gate features",
+    "stage>tele|stream|Cohort events",
+    "tele>dash|stream|Live metrics",
+    "dash>halt|event|Regression",
+    "halt>br|event|Cherry-pick fix",
+    "dash>pm|http|Go or hold",
+    "notes>supp|file|Briefing",
+    "pm>notes|file|Drafts",
+    "rev>notes|file|Approved copy",
+    "supp>pm|file|Ticket trends"
+  ],
+  "notes": [
+    "Hold each rollout stage until crash-free users and ANR rate are statistically at least as good as the previous release.",
+    "Ship risky features dark behind remote flags so a halt never needs a store resubmission."
+  ]
+}

@@ -1,0 +1,111 @@
+{
+  "slug": "appsec-ci-cd-supply-chain-threat-model",
+  "title": "Threat model: CI/CD software supply chain",
+  "domain": "appsec-models",
+  "domainName": "Security threat models",
+  "description": "A supply-chain threat model for a build pipeline on {{ci}}: stolen developer tokens, malicious packages and poisoned fork pull requests against branch protection, dependency proxy, signed artifacts with provenance, admission policy, OIDC-federated secrets and audit-driven credential rotation. Aligned with SLSA ideas for platform and security teams.",
+  "tags": [
+    "supply-chain",
+    "ci-cd",
+    "slsa",
+    "sbom",
+    "artifact-signing",
+    "threat-model"
+  ],
+  "style": "blueprint",
+  "params": [
+    {
+      "key": "ci",
+      "label": "CI system",
+      "default": "GitHub Actions",
+      "options": [
+        "GitHub Actions",
+        "GitLab CI",
+        "Jenkins"
+      ]
+    }
+  ],
+  "tiers": [
+    {
+      "name": "Source",
+      "components": [
+        "dev|Developer workstation|actor|Signed commits",
+        "git|Repo with branch protection|rect|Required reviews",
+        "pr|Pull-request review|wf_condition|Two-person rule",
+        "att|Attacker|actor|Stolen token or typosquat"
+      ]
+    },
+    {
+      "name": "Build",
+      "components": [
+        "ci|{{ci}} runners|cluster|Ephemeral, isolated",
+        "dep|Dependency proxy and lockfile|storage|Pinned hashes",
+        "regpub|Public package registry|cloud|Untrusted upstream",
+        "sast|SAST and secret scan|function|Fails the build",
+        "sbom|SBOM generator|function|Per-build inventory"
+      ]
+    },
+    {
+      "name": "Artifacts",
+      "components": [
+        "art|Artifact registry|storage|Immutable tags",
+        "sign|Keyless signing|function|Sigstore with OIDC identity",
+        "prov|Provenance attestation|document|Build inputs and builder",
+        "scan|Image vulnerability scan|function|Blocks critical CVEs"
+      ]
+    },
+    {
+      "name": "Deployment",
+      "components": [
+        "pol|Admission policy|rect|Verify signature and attestation",
+        "cd|GitOps deploy controller|service|Pull-based",
+        "k8s|Production cluster|cluster|Only signed images run",
+        "sec|Secrets manager|rect|OIDC-federated, no static keys"
+      ]
+    },
+    {
+      "name": "Detection",
+      "components": [
+        "log|Pipeline audit log|storage|Who ran what",
+        "siem|SIEM alerts|service|Anomalous workflow changes",
+        "rot|Credential rotation bot|function|Revokes exposed tokens"
+      ]
+    }
+  ],
+  "flows": [
+    "dev>git|http|Push branch",
+    "git>pr|event|Open review",
+    "pr>ci|event|Approved merge triggers build",
+    "att>git|http|Stolen token push",
+    "att>regpub|file|Malicious package",
+    "regpub>dep|file|Mirror dependencies",
+    "dep>ci|file|Verified packages",
+    "att>ci|http|Poisoned fork workflow",
+    "ci>sast|event|Scan source",
+    "sast>pr|event|Block risky change",
+    "ci>sbom|event|Record components",
+    "sbom>art|file|Attach SBOM",
+    "ci>art|file|Push image",
+    "ci>sign|event|Request signature",
+    "sign>prov|event|Emit attestation",
+    "prov>art|file|Store attestation",
+    "art>scan|event|Scan image",
+    "scan>pol|event|Scan verdict",
+    "art>pol|grpc|Verify signature",
+    "pol>cd|event|Admit release",
+    "cd>k8s|http|Roll out",
+    "sec>ci|http|Short-lived OIDC token",
+    "sec>k8s|http|Runtime secrets",
+    "ci>log|event|Build events",
+    "art>log|event|Push events",
+    "cd>log|event|Deploy events",
+    "log>siem|stream|Correlate activity",
+    "siem>rot|event|Revoke exposed token",
+    "rot>sec|http|Rotate credentials"
+  ],
+  "notes": [
+    "Signing proves who built an artifact, and admission policy proves the cluster checks it; either one alone leaves a gap.",
+    "Fork pull requests and long-lived tokens are the most common entry points: run untrusted code without secrets and prefer short-lived OIDC credentials."
+  ],
+  "level": "standard"
+}

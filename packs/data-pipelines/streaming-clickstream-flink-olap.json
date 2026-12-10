@@ -1,0 +1,112 @@
+{
+  "slug": "streaming-clickstream-flink-olap",
+  "title": "Clickstream analytics with Kafka, Flink and an OLAP store",
+  "description": "Web and mobile clickstream collected at the edge, buffered in Kafka, sessionised by Flink with event-time windows and watermarks, and served from {{olap}} for sub-second product analytics. Useful for teams moving from batch logs to real-time funnels and live dashboards.",
+  "domain": "data-pipelines",
+  "domainName": "Data pipelines",
+  "level": "standard",
+  "style": "midnight",
+  "tags": [
+    "clickstream",
+    "flink",
+    "kafka",
+    "olap",
+    "real-time",
+    "analytics"
+  ],
+  "params": [
+    {
+      "key": "olap",
+      "label": "OLAP store",
+      "default": "ClickHouse",
+      "options": [
+        "ClickHouse",
+        "Apache Druid",
+        "Apache Pinot"
+      ]
+    }
+  ],
+  "tiers": [
+    {
+      "name": "Clients",
+      "components": [
+        "web|Web SDK|browser|batched beacons",
+        "ios|Mobile SDK|mobile|offline queue",
+        "srv|Server-side events|service|checkout and auth"
+      ]
+    },
+    {
+      "name": "Collection",
+      "components": [
+        "cdn|Edge collector|cdn|geo-routed ingest",
+        "gw|Ingest gateway|gateway|auth, rate limit, validate",
+        "enrich|IP and UA enrichment|function|geo and device lookup"
+      ]
+    },
+    {
+      "name": "Streaming",
+      "components": [
+        "raw|Raw events topic|queue|7 day retention",
+        "bad|Invalid events topic|queue|schema violations",
+        "flink|Flink sessionizer|function|event-time windows",
+        "state|RocksDB state backend|storage|checkpointed to object store",
+        "ses|Sessions topic|queue|closed sessions"
+      ]
+    },
+    {
+      "name": "Storage",
+      "components": [
+        "olap|{{olap}} cluster|db|real-time and historical segments",
+        "lake|Parquet archive|storage|replay and backfill",
+        "ref|User dimension store|db|plan and cohort attributes"
+      ]
+    },
+    {
+      "name": "Serving",
+      "components": [
+        "api|Analytics query API|service|cached, row-limited",
+        "dash|Product dashboards|browser|funnels and retention",
+        "exp|Experiment readout|service|variant metrics"
+      ]
+    },
+    {
+      "name": "Operations",
+      "components": [
+        "sr|Schema registry|service|Protobuf contracts",
+        "mon|Watermark and lag monitor|service|late event rate",
+        "alert|Alert routing|cloud|data-quality pages"
+      ]
+    }
+  ],
+  "flows": [
+    "web>cdn|http|POST beacon batch",
+    "ios>cdn|http|flush queued events",
+    "srv>gw|grpc|server events",
+    "cdn>gw|http|forward validated payload",
+    "gw>enrich|grpc|attach context",
+    "gw>sr|http|validate against contract",
+    "enrich>raw|event|publish enriched event",
+    "gw>bad|event|reject invalid payload",
+    "raw>flink|stream|consume by event time",
+    "flink>state|file|keyed session state",
+    "ref>flink|sql|join plan attributes",
+    "flink>ses|stream|emit closed sessions",
+    "raw>lake|file|archive to Parquet",
+    "ses>olap|stream|streaming ingestion",
+    "lake>olap|file|backfill segments",
+    "api>olap|sql|aggregate queries",
+    "dash>api|http|funnel and retention requests",
+    "exp>api|http|variant metrics",
+    "exp>ref|sql|assignment lookup",
+    "mon>flink|http|watermark delay",
+    "mon>raw|http|consumer lag",
+    "bad>mon|event|invalid rate",
+    "mon>alert|event|late events above 2%",
+    "sr>flink|http|decode Protobuf",
+    "olap>ref|sql|dimension refresh"
+  ],
+  "notes": [
+    "Choose allowed lateness from measured mobile offline queues, not a guess: it sets how long a session stays open and how much state Flink holds.",
+    "Keep the raw topic and Parquet archive immutable so any sessionisation bug can be fixed by replaying history into a fresh OLAP table."
+  ]
+}

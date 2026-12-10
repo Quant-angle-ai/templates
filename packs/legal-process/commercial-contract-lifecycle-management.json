@@ -1,0 +1,99 @@
+{
+  "slug": "commercial-contract-lifecycle-management",
+  "title": "Commercial contract lifecycle management",
+  "description": "Contract path for a {{contractType}}: business request, risk triage, drafting from clause library, negotiation against a playbook, legal, finance and security approvals, e-signature by authorised signatories, repository, obligation tracking, renewal alerts and termination. For in-house legal and procurement teams.",
+  "domain": "legal-process",
+  "domainName": "Legal processes",
+  "level": "standard",
+  "tags": [
+    "contracts",
+    "clm",
+    "legal-ops",
+    "negotiation",
+    "compliance",
+    "procurement"
+  ],
+  "params": [
+    {
+      "key": "contractType",
+      "label": "Contract type",
+      "default": "SaaS subscription",
+      "options": [
+        "SaaS subscription",
+        "Master services agreement",
+        "Data processing agreement"
+      ]
+    }
+  ],
+  "tiers": [
+    {
+      "name": "Request",
+      "components": [
+        "req|Business request|actor",
+        "tmpl|Clause library and templates|document",
+        "intake|Contract intake form|browser",
+        "risk|Risk tier triage|wf_condition"
+      ]
+    },
+    {
+      "name": "Drafting and negotiation",
+      "components": [
+        "draft|First draft: {{contractType}}|document",
+        "redl|Redlining and negotiation|wf_loop",
+        "playb|Negotiation playbook|document",
+        "ext|Counterparty counsel|actor"
+      ]
+    },
+    {
+      "name": "Approval and signature",
+      "components": [
+        "legal|Legal review|wf_action",
+        "fin|Finance approval|wf_action",
+        "sec|Security and privacy review|wf_action",
+        "sign|E-signature|service",
+        "auth|Signature authority matrix|document"
+      ]
+    },
+    {
+      "name": "Post-signature",
+      "components": [
+        "repo|Contract repository|db",
+        "obl|Obligation extraction|function",
+        "renew|Renewal and notice alerts|wf_trigger",
+        "amend|Amendments and change orders|document",
+        "audit|Compliance audit trail|db",
+        "term|Termination or expiry|wf_action"
+      ]
+    }
+  ],
+  "flows": [
+    "req>intake|http|Submits",
+    "intake>risk|event|Classify",
+    "tmpl>draft|file|Approved clauses",
+    "risk>draft|file|Template choice",
+    "risk>sec|event|High-risk path",
+    "draft>redl|file|Sent to counterparty",
+    "playb>redl|file|Fallback positions",
+    "ext>redl|file|Counter-proposal",
+    "redl>legal|file|Final terms",
+    "redl>fin|file|Commercial terms",
+    "redl>sec|file|Data terms",
+    "legal>sign|file|Approved",
+    "fin>sign|file|Approved",
+    "sec>sign|file|Approved",
+    "auth>sign|file|Who may sign",
+    "sign>repo|file|Executed copy",
+    "repo>obl|file|Text",
+    "obl>renew|event|Key dates",
+    "renew>redl|event|Renegotiate",
+    "amend>repo|file|Updated version",
+    "sign>audit|event|Signature log",
+    "term>audit|file|Closeout record",
+    "renew>term|event|Non-renewal",
+    "redl>amend|file|Mid-term change"
+  ],
+  "notes": [
+    "Pre-approved fallback clauses in the playbook let sales close low-risk paper without legal touching every redline.",
+    "Extract renewal notice periods into alerts at signature; missed auto-renewal windows are the costliest contract error."
+  ]
+}

@@ -1,0 +1,114 @@
+{
+  "slug": "double-entry-ledger-bank-reconciliation",
+  "title": "Double-entry ledger with bank statement reconciliation",
+  "description": "An immutable double-entry ledger fed by payment events, with balance projections, idempotent postings, and daily reconciliation against {{statementFormat}} bank statements and processor reports. For fintech teams that need provable balances and a clear break-resolution workflow.",
+  "domain": "payments-rails",
+  "domainName": "Payments & fintech rails",
+  "level": "standard",
+  "style": "mono",
+  "tags": [
+    "ledger",
+    "double-entry",
+    "reconciliation",
+    "fintech",
+    "accounting",
+    "audit"
+  ],
+  "params": [
+    {
+      "key": "statementFormat",
+      "label": "Statement format",
+      "default": "CAMT.053",
+      "options": [
+        "CAMT.053",
+        "BAI2",
+        "MT940"
+      ]
+    }
+  ],
+  "tiers": [
+    {
+      "name": "Producers",
+      "components": [
+        "pay|Payments service|service|auth, capture, refund events",
+        "pay2|Payouts service|service|bank transfers out",
+        "fee|Fee engine|function|pricing rules",
+        "adj|Manual adjustment tool|browser|maker-checker approval"
+      ]
+    },
+    {
+      "name": "Ledger core",
+      "components": [
+        "bus|Posting event stream|queue|ordered per account",
+        "post|Posting service|service|validates debits equal credits",
+        "idem|Idempotency store|cache|unique posting key",
+        "coa|Chart of accounts|db|asset, liability, revenue, fee",
+        "log|Immutable journal|db|append-only entries"
+      ]
+    },
+    {
+      "name": "Projections",
+      "components": [
+        "bal|Balance projector|function|available vs pending",
+        "snap|Daily balance snapshots|storage|period close",
+        "api|Ledger read API|service|account statements"
+      ]
+    },
+    {
+      "name": "External truth",
+      "components": [
+        "bank|Bank statements|document|{{statementFormat}} daily files",
+        "psp|Processor settlement reports|document|per-batch payouts",
+        "wire|Wire confirmations|document|MT103 and status"
+      ]
+    },
+    {
+      "name": "Reconciliation",
+      "components": [
+        "ing|Statement ingester|function|parse and normalise lines",
+        "match|Matching engine|function|exact, then tolerance rules",
+        "brk|Break queue|queue|unmatched items by age",
+        "case|Break resolution workspace|browser|investigate and adjust"
+      ]
+    },
+    {
+      "name": "Governance",
+      "components": [
+        "gl|General ledger export|document|month-end journals",
+        "aud|Audit trail|storage|who changed what"
+      ]
+    }
+  ],
+  "flows": [
+    "pay>bus|event|payment postings",
+    "pay2>bus|event|payout postings",
+    "fee>bus|event|fee postings",
+    "adj>bus|event|approved adjustment",
+    "bus>post|stream|consume in order",
+    "post>idem|sql|reject duplicate key",
+    "post>coa|sql|validate accounts",
+    "post>log|sql|append balanced entries",
+    "log>bal|stream|apply deltas",
+    "bal>api|sql|serve balances",
+    "bal>snap|file|end-of-day snapshot",
+    "bank>ing|file|download statement",
+    "psp>ing|file|download settlement report",
+    "wire>ing|file|download confirmations",
+    "ing>match|grpc|normalised lines",
+    "log>match|sql|expected cash movements",
+    "match>brk|event|unmatched or amount differs",
+    "brk>case|http|assign to analyst",
+    "case>adj|http|propose correcting entry",
+    "case>aud|event|record resolution",
+    "adj>aud|event|approval record",
+    "post>aud|event|posting audit",
+    "snap>gl|file|period balances",
+    "log>gl|file|journal export",
+    "match>snap|sql|matched totals by day",
+    "api>pay|http|available balance check"
+  ],
+  "notes": [
+    "Never update or delete a journal row: corrections are new reversing entries, so any past balance can be recomputed exactly.",
+    "Reconcile at three levels: processor report to ledger, bank statement to processor report, and bank balance to ledger cash account."
+  ]
+}

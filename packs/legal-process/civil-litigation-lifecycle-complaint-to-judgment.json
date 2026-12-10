@@ -1,0 +1,102 @@
+{
+  "slug": "civil-litigation-lifecycle-complaint-to-judgment",
+  "title": "Civil litigation lifecycle from complaint to judgment",
+  "description": "Stages of a civil case filed in {{venue}}: intake and litigation hold, pleadings, service, discovery with e-discovery and privilege review, depositions, summary judgment, mediation or trial, then judgment, appeal and enforcement. For paralegals and litigation support teams tracking deadlines.",
+  "domain": "legal-process",
+  "domainName": "Legal processes",
+  "level": "standard",
+  "style": "paper",
+  "tags": [
+    "litigation",
+    "civil-procedure",
+    "discovery",
+    "court",
+    "legal-ops"
+  ],
+  "params": [
+    {
+      "key": "venue",
+      "label": "Court",
+      "default": "state court",
+      "options": [
+        "state court",
+        "federal district court"
+      ]
+    }
+  ],
+  "tiers": [
+    {
+      "name": "Pleadings",
+      "components": [
+        "client|Client|actor",
+        "intake|Case intake and conflict check|wf_condition",
+        "hold|Litigation hold notice|document",
+        "comp|Complaint filed in {{venue}}|document",
+        "serve|Service of process|wf_action",
+        "ans|Answer or motion to dismiss|document"
+      ]
+    },
+    {
+      "name": "Discovery",
+      "components": [
+        "rog|Interrogatories and document requests|document",
+        "ediscovery|E-discovery platform|service",
+        "priv|Privilege review|wf_condition",
+        "depo|Depositions|wf_action",
+        "exp|Expert reports|document"
+      ]
+    },
+    {
+      "name": "Resolution",
+      "components": [
+        "msj|Summary judgment motion|document",
+        "med|Mediation or settlement conference|wf_action",
+        "settle|Settlement agreement|document",
+        "trial|Trial|wf_action",
+        "judg|Judgment|document"
+      ]
+    },
+    {
+      "name": "Post-judgment and admin",
+      "components": [
+        "app|Appeal or post-trial motions|wf_action",
+        "enf|Enforcement of judgment|wf_action",
+        "bill|Billing and matter close|service",
+        "dms|Matter document store|storage",
+        "cal|Court calendar and deadlines|service"
+      ]
+    }
+  ],
+  "flows": [
+    "client>intake|file|Engages firm",
+    "intake>hold|event|Preserve evidence",
+    "intake>comp|file|Draft pleading",
+    "comp>serve|event|Filed",
+    "serve>ans|event|Defendant responds",
+    "ans>rog|event|Discovery opens",
+    "hold>ediscovery|file|Preserved data",
+    "rog>ediscovery|file|Collection scope",
+    "ediscovery>priv|file|Review set",
+    "priv>depo|file|Produced exhibits",
+    "depo>exp|file|Testimony informs experts",
+    "exp>msj|file|Reports",
+    "depo>msj|file|Record evidence",
+    "msj>med|event|Denied or partial",
+    "med>settle|event|Agreement reached",
+    "med>trial|event|Impasse",
+    "msj>trial|event|Fact issues remain",
+    "trial>judg|event|Verdict",
+    "judg>app|event|Challenge",
+    "judg>enf|event|Collect",
+    "settle>bill|file|Close matter",
+    "enf>bill|file|Close matter",
+    "cal>ans|event|Response deadline",
+    "cal>rog|event|Discovery cutoff",
+    "cal>trial|event|Trial date",
+    "dms>ediscovery|file|Matter documents"
+  ],
+  "notes": [
+    "Issue the litigation hold at intake, not at filing; spoliation sanctions attach once litigation is reasonably anticipated.",
+    "Docket every deadline from the court calendar with two independent reminders."
+  ]
+}

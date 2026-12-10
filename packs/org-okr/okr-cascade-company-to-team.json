@@ -1,0 +1,115 @@
+{
+  "slug": "okr-cascade-company-to-team",
+  "title": "OKR cascade from company vision to team check-ins",
+  "description": "Shows how a {{cadence}} OKR cycle flows from vision and annual bets into company key results, department OKRs, team execution, weekly check-ins and end-of-cycle scoring. Useful for chiefs of staff and ops leads rolling out OKRs in a 100-500 person company.",
+  "domain": "org-okr",
+  "domainName": "Org charts & OKRs",
+  "level": "standard",
+  "style": "paper",
+  "tags": [
+    "okr",
+    "strategy",
+    "goal-setting",
+    "planning",
+    "cascade"
+  ],
+  "params": [
+    {
+      "key": "cadence",
+      "label": "OKR cycle length",
+      "default": "Quarterly",
+      "options": [
+        "Quarterly",
+        "Half-yearly",
+        "Monthly"
+      ]
+    }
+  ],
+  "tiers": [
+    {
+      "name": "Strategy",
+      "components": [
+        "ceo|CEO and exec team|actor",
+        "vision|Three-year vision|document",
+        "ann|Annual company bets|document",
+        "board|Board review|actor"
+      ]
+    },
+    {
+      "name": "Company OKRs",
+      "components": [
+        "cokr|Company OKRs ({{cadence}})|document",
+        "kr1|KR: revenue growth|rect",
+        "kr2|KR: net revenue retention|rect",
+        "kr3|KR: platform reliability|rect",
+        "align|Alignment workshop|wf_action"
+      ]
+    },
+    {
+      "name": "Department OKRs",
+      "components": [
+        "eng|Engineering OKRs|document",
+        "prod|Product OKRs|document",
+        "sales|Sales OKRs|document",
+        "cs|Customer Success OKRs|document",
+        "fin|Finance guardrails|document"
+      ]
+    },
+    {
+      "name": "Team execution",
+      "components": [
+        "team1|Platform team|cluster",
+        "team2|Growth team|cluster",
+        "team3|Account executive pods|cluster",
+        "jira|Work tracker|service",
+        "tool|OKR tool|service"
+      ]
+    },
+    {
+      "name": "Review loop",
+      "components": [
+        "dash|OKR dashboard|browser",
+        "chk|Weekly check-in|wf_trigger",
+        "score|End-of-cycle scoring|wf_action",
+        "retro|Retro and carryover|document"
+      ]
+    }
+  ],
+  "flows": [
+    "ceo>vision|file|Owns",
+    "vision>ann|file|Narrows into bets",
+    "ceo>ann|file|Selects",
+    "ann>cokr|file|Drafts objectives",
+    "board>cokr|file|Challenges ambition",
+    "cokr>kr1|file|Defines",
+    "cokr>kr2|file|Defines",
+    "cokr>kr3|file|Defines",
+    "cokr>align|event|Kicks off cascade",
+    "fin>align|file|Budget limits",
+    "align>eng|file|Cascade",
+    "align>prod|file|Cascade",
+    "align>sales|file|Cascade",
+    "align>cs|file|Cascade",
+    "kr1>sales|file|Revenue targets",
+    "kr2>cs|file|Retention targets",
+    "kr3>eng|file|Reliability targets",
+    "eng>team1|file|Team objectives",
+    "prod>team2|file|Team objectives",
+    "sales>team3|file|Quota-linked KRs",
+    "cs>team3|file|Renewal KRs",
+    "team1>jira|http|Ticket progress",
+    "team2>jira|http|Ticket progress",
+    "team3>tool|http|Pipeline updates",
+    "jira>tool|http|Sync status",
+    "tool>dash|http|Roll-up scores",
+    "chk>tool|event|Prompt confidence update",
+    "dash>board|http|Cycle view",
+    "tool>score|file|Final values",
+    "score>retro|file|Lessons",
+    "retro>ann|file|Feeds next bets"
+  ],
+  "notes": [
+    "Keep 3-5 objectives per level and 3 key results each; more than that and nothing gets checked weekly.",
+    "Score at 0.7 as healthy for stretch goals; commit-style KRs should land at 1.0."
+  ]
+}

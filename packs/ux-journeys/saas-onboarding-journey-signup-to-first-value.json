@@ -1,0 +1,106 @@
+{
+  "slug": "saas-onboarding-journey-signup-to-first-value",
+  "title": "SaaS onboarding journey from signup to first value",
+  "description": "Touchpoint map for a {{segment}} user moving from landing page through signup, verification, workspace setup and the first-value moment, with support rescue paths and lifecycle nudges for drop-offs. Helps UX researchers and PMs find where activation leaks.",
+  "domain": "ux-journeys",
+  "domainName": "UX journeys",
+  "level": "standard",
+  "style": "paper",
+  "tags": [
+    "ux",
+    "journey-map",
+    "onboarding",
+    "saas",
+    "activation"
+  ],
+  "params": [
+    {
+      "key": "segment",
+      "label": "User segment",
+      "default": "self-serve",
+      "options": [
+        "self-serve",
+        "sales-assisted",
+        "enterprise trial"
+      ]
+    }
+  ],
+  "tiers": [
+    {
+      "name": "Awareness",
+      "components": [
+        "user|New {{segment}} user|actor",
+        "ad|Landing page|browser",
+        "demo|Product tour video|document",
+        "pricing|Pricing page|browser"
+      ]
+    },
+    {
+      "name": "Signup",
+      "components": [
+        "form|Signup form|browser",
+        "sso|Social or SSO login|service",
+        "verify|Email verification|wf_wait",
+        "drop1|Drop-off: verification stall|wf_condition"
+      ]
+    },
+    {
+      "name": "Activation",
+      "components": [
+        "setup|Workspace setup wizard|browser",
+        "inv|Invite teammates|browser",
+        "imp|Import sample data|wf_action",
+        "check|Onboarding checklist|document",
+        "first|First value moment|ellipse"
+      ]
+    },
+    {
+      "name": "Support",
+      "components": [
+        "help|In-app help widget|service",
+        "chat|Live chat|service",
+        "kb|Knowledge base|document"
+      ]
+    },
+    {
+      "name": "Retention",
+      "components": [
+        "nudge|Lifecycle email nudge|service",
+        "dash|Usage dashboard|browser",
+        "upg|Upgrade prompt|wf_condition",
+        "nps|NPS survey|document"
+      ]
+    }
+  ],
+  "flows": [
+    "user>ad|http|Arrives",
+    "ad>demo|http|Watches",
+    "ad>pricing|http|Compares plans",
+    "demo>form|http|Starts signup",
+    "pricing>form|http|Starts signup",
+    "form>sso|http|Chooses SSO",
+    "form>verify|event|Sends email",
+    "sso>verify|event|Trust signal",
+    "verify>drop1|event|No click in 24h",
+    "verify>setup|event|Confirmed",
+    "drop1>nudge|event|Reminder",
+    "setup>inv|http|Invites team",
+    "setup>imp|http|Loads sample",
+    "imp>check|event|Step done",
+    "inv>check|event|Step done",
+    "check>first|event|Aha moment",
+    "first>dash|http|Returns daily",
+    "setup>help|http|Stuck",
+    "help>kb|http|Self-help",
+    "help>chat|http|Escalates",
+    "chat>setup|http|Guided fix",
+    "dash>upg|event|Limit reached",
+    "nudge>setup|event|Re-engage",
+    "first>nps|event|Survey trigger",
+    "upg>pricing|http|Plan comparison"
+  ],
+  "notes": [
+    "Measure time-to-first-value per segment; a median under one session usually predicts week-4 retention.",
+    "Review the drop-off node weekly with session replays rather than guessing at causes."
+  ]
+}

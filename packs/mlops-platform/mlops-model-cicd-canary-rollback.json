@@ -1,0 +1,115 @@
+{
+  "slug": "mlops-model-cicd-canary-rollback",
+  "title": "Model CI/CD with shadow, canary and automated rollback",
+  "domain": "mlops-platform",
+  "domainName": "MLOps & AI infrastructure",
+  "description": "A governed model release path on {{orch}}: versioned code and data trigger training, offline evaluation and a policy gate, then a signed image rolls through shadow, canary and production while live monitoring can roll back and trigger retraining. For teams moving models from notebook to production safely.",
+  "tags": [
+    "mlops",
+    "ci-cd",
+    "canary",
+    "gitops",
+    "model-registry",
+    "drift",
+    "rollback"
+  ],
+  "params": [
+    {
+      "key": "orch",
+      "label": "Pipeline orchestrator",
+      "default": "Kubeflow Pipelines",
+      "options": [
+        "Kubeflow Pipelines",
+        "Argo Workflows",
+        "Airflow"
+      ]
+    }
+  ],
+  "tiers": [
+    {
+      "name": "Development",
+      "components": [
+        "nb|Notebook experiments|rect|Exploration only",
+        "git|Git repo, code and config|rect|Branch protection",
+        "dvc|Data versioning|storage|DVC or lakeFS commits",
+        "ci|CI unit and data tests|service|Runs on every pull request"
+      ]
+    },
+    {
+      "name": "Training",
+      "components": [
+        "orch|{{orch}} pipeline|service|Parameterized runs",
+        "trn|GPU training job|cluster|Spot with checkpoints",
+        "eval|Offline eval and bias checks|function|Slice metrics",
+        "exp|Experiment tracking|service|Lineage to data hash"
+      ]
+    },
+    {
+      "name": "Release",
+      "components": [
+        "reg|Model registry|storage|Staging and production stages",
+        "gate|Approval gate|wf_condition|Policy as code",
+        "pkg|Image build and sign|container|Pinned dependencies",
+        "scan|Vulnerability scan|function|Block critical CVEs"
+      ]
+    },
+    {
+      "name": "Deployment",
+      "components": [
+        "argo|GitOps controller|service|Declarative rollout",
+        "istio|Traffic splitter|lb|Weighted routing",
+        "shadow|Shadow deployment|service|Mirrored traffic, no response",
+        "canary|Canary at 5 percent|service|Real user traffic",
+        "prod|Production deployment|service|Stable version"
+      ]
+    },
+    {
+      "name": "Monitoring",
+      "components": [
+        "perf|Latency and error metrics|service|SLO burn-rate alerts",
+        "drift|Drift and data quality|service|Input and prediction drift",
+        "gt|Ground-truth label join|db|Delayed labels",
+        "alert|Alerting and on-call|rect|Pages the model owner",
+        "rollback|Automated rollback|function|Revert to last good"
+      ]
+    }
+  ],
+  "flows": [
+    "nb>git|file|Promote to code",
+    "git>ci|event|Pull request",
+    "ci>orch|event|Start pipeline",
+    "dvc>orch|file|Pinned dataset",
+    "orch>trn|event|Launch training",
+    "dvc>trn|file|Training data",
+    "trn>exp|http|Log runs",
+    "trn>eval|event|Candidate model",
+    "eval>reg|file|Store candidate",
+    "reg>gate|event|Request promotion",
+    "eval>gate|event|Metric thresholds",
+    "gate>pkg|event|Approved",
+    "reg>pkg|file|Model artifact",
+    "pkg>scan|event|Scan image",
+    "scan>argo|event|Signed release",
+    "argo>shadow|event|Deploy shadow",
+    "argo>canary|event|Deploy canary",
+    "argo>prod|event|Promote",
+    "istio>shadow|stream|Mirrored requests",
+    "istio>canary|stream|5 percent traffic",
+    "istio>prod|stream|95 percent traffic",
+    "shadow>perf|stream|Shadow metrics",
+    "canary>perf|stream|Canary metrics",
+    "prod>perf|stream|Production metrics",
+    "prod>drift|stream|Inputs and outputs",
+    "gt>perf|stream|Accuracy over time",
+    "perf>alert|event|SLO breach",
+    "drift>alert|event|Drift detected",
+    "perf>rollback|event|Canary regression",
+    "rollback>argo|event|Revert version",
+    "drift>orch|event|Trigger retraining"
+  ],
+  "notes": [
+    "Shadow traffic validates latency and crashes with zero user impact; the canary then validates quality on real outcomes.",
+    "Join delayed ground-truth labels back to predictions, otherwise drift alerts are the only signal and they cannot tell harm from harmless change."
+  ],
+  "level": "standard"
+}

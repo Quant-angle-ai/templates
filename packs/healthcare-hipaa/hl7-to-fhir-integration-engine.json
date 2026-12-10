@@ -1,0 +1,105 @@
+{
+  "slug": "hl7-to-fhir-integration-engine",
+  "title": "HL7 v2 to FHIR integration engine for hospital feeds",
+  "description": "Interface layer that receives HL7 v2 ADT, ORU and ORM messages over MLLP from an EHR, lab and radiology systems, routes them through {{engine}}, maps them to FHIR R4 resources, and serves downstream apps with retries, ACK handling and an error queue. For integration teams modernising point-to-point interfaces.",
+  "domain": "healthcare-hipaa",
+  "domainName": "Healthcare & HIPAA workflows",
+  "level": "standard",
+  "tags": [
+    "hl7",
+    "fhir",
+    "integration-engine",
+    "adt",
+    "interoperability",
+    "healthcare"
+  ],
+  "params": [
+    {
+      "key": "engine",
+      "label": "Integration engine",
+      "default": "Mirth Connect",
+      "options": [
+        "Mirth Connect",
+        "Rhapsody",
+        "Cloverleaf",
+        "HealthShare"
+      ]
+    }
+  ],
+  "tiers": [
+    {
+      "name": "Source systems",
+      "components": [
+        "ehr|EHR registration|service|ADT A01, A03, A08",
+        "lab|Lab information system|service|ORU R01 results",
+        "rad|Radiology RIS|service|ORM orders and reports",
+        "pharm|Pharmacy system|service|RDE orders"
+      ]
+    },
+    {
+      "name": "Interface engine",
+      "components": [
+        "mllp|{{engine}} MLLP listeners|gateway|ACK and NACK handling",
+        "val|Message validation|function|segment and code checks",
+        "route|Content-based router|function|by message type and facility",
+        "map|HL7 to FHIR mapper|function|Patient, Encounter, Observation",
+        "err|Error and retry queue|queue|AE and AR rejects",
+        "mpi|Patient index lookup|db|match on MRN and demographics"
+      ]
+    },
+    {
+      "name": "FHIR platform",
+      "components": [
+        "fhir|FHIR R4 server|service|resource store, search",
+        "term|Terminology service|service|LOINC, SNOMED CT, ICD-10",
+        "sub|Subscription topics|queue|resource change events"
+      ]
+    },
+    {
+      "name": "Consumers",
+      "components": [
+        "app|Clinician mobile app|mobile|SMART on FHIR",
+        "pop|Population health analytics|service|bulk export",
+        "pay|Payer prior-auth API|cloud|Da Vinci exchange"
+      ]
+    },
+    {
+      "name": "Operations",
+      "components": [
+        "mon|Interface monitor|service|queue depth, ACK latency",
+        "aud|Message audit store|storage|PHI access restricted",
+        "page|Interface analyst on-call|cloud|alerts"
+      ]
+    }
+  ],
+  "flows": [
+    "ehr>mllp|stream|ADT over MLLP",
+    "lab>mllp|stream|ORU results",
+    "rad>mllp|stream|ORM and reports",
+    "pharm>mllp|stream|RDE orders",
+    "mllp>val|grpc|parse and validate",
+    "val>route|grpc|valid messages",
+    "val>err|event|invalid segments",
+    "route>mpi|sql|resolve patient identity",
+    "route>map|grpc|map by message type",
+    "map>term|http|translate local codes",
+    "map>fhir|http|POST transaction bundle",
+    "fhir>sub|event|resource changed",
+    "fhir>err|event|409 or 422 rejects",
+    "err>route|event|replay after fix",
+    "sub>app|event|new result alert",
+    "fhir>pop|file|bulk NDJSON export",
+    "fhir>pay|http|shared clinical data",
+    "app>fhir|http|SMART read queries",
+    "mllp>aud|file|raw message copy",
+    "map>aud|file|mapped resource copy",
+    "mon>mllp|http|ACK latency",
+    "mon>err|http|queue depth",
+    "mon>page|event|stalled interface",
+    "term>aud|event|unmapped code log"
+  ],
+  "notes": [
+    "Never drop a message silently: every reject must land in the error queue with the original HL7, the failing segment and a replay path.",
+    "Version the mapping per message type and facility; local Z-segments and custom codes are the usual source of wrong FHIR output."
+  ]
+}

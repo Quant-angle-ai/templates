@@ -1,0 +1,106 @@
+{
+  "slug": "matrix-org-product-engineering-design",
+  "title": "Matrix org chart for product, engineering and design",
+  "description": "Reporting lines and delivery teams in a product company where {{engModel}} blend engineering, product management and design under a C-suite, with planning, budget and career-ladder governance. Helps new managers see who owns people, priorities and platform standards.",
+  "domain": "org-okr",
+  "domainName": "Org charts & OKRs",
+  "level": "standard",
+  "tags": [
+    "org-chart",
+    "matrix",
+    "engineering",
+    "product",
+    "design",
+    "governance"
+  ],
+  "params": [
+    {
+      "key": "engModel",
+      "label": "Engineering team model",
+      "default": "Squads",
+      "options": [
+        "Squads",
+        "Feature pods",
+        "Stream-aligned teams"
+      ]
+    }
+  ],
+  "tiers": [
+    {
+      "name": "Executive team",
+      "components": [
+        "ceo|CEO|actor",
+        "cto|CTO|actor",
+        "cpo|Chief Product Officer|actor",
+        "cfo|CFO|actor",
+        "chro|Chief People Officer|actor"
+      ]
+    },
+    {
+      "name": "Functional leadership",
+      "components": [
+        "vpe|VP Engineering|actor",
+        "vpd|VP Design|actor",
+        "vpp|VP Product Management|actor",
+        "hrbp|HR business partners|rect",
+        "fpa|FP&A partner|rect"
+      ]
+    },
+    {
+      "name": "Delivery teams",
+      "components": [
+        "sq1|{{engModel}}: Checkout|cluster",
+        "sq2|{{engModel}}: Search|cluster",
+        "sq3|{{engModel}}: Payments|cluster",
+        "plat|Platform engineering|cluster",
+        "ds|Design systems team|cluster"
+      ]
+    },
+    {
+      "name": "Governance",
+      "components": [
+        "arch|Architecture review board|rect",
+        "roadrev|Quarterly planning forum|wf_action",
+        "budget|Headcount and budget plan|document",
+        "career|Career ladder|document",
+        "ops|Engineering operations|service"
+      ]
+    }
+  ],
+  "flows": [
+    "ceo>cto|file|Direct report",
+    "ceo>cpo|file|Direct report",
+    "ceo>cfo|file|Direct report",
+    "ceo>chro|file|Direct report",
+    "cto>vpe|file|Direct report",
+    "cpo>vpp|file|Direct report",
+    "cpo>vpd|file|Direct report",
+    "vpe>sq1|file|Line management",
+    "vpe>sq2|file|Line management",
+    "vpe>sq3|file|Line management",
+    "vpe>plat|file|Line management",
+    "vpd>ds|file|Line management",
+    "vpp>sq1|file|Product direction",
+    "vpp>sq2|file|Product direction",
+    "vpp>sq3|file|Product direction",
+    "vpd>sq1|file|Embedded designers",
+    "ds>sq2|file|Shared components",
+    "plat>sq3|grpc|Shared services",
+    "cfo>fpa|file|Finance partner",
+    "fpa>budget|file|Models headcount",
+    "chro>hrbp|file|People partner",
+    "hrbp>career|file|Maintains ladder",
+    "career>vpe|file|Promotion calibration",
+    "budget>roadrev|file|Capacity limits",
+    "roadrev>vpp|event|Priorities set",
+    "arch>cto|file|Escalations",
+    "arch>plat|file|Standards",
+    "ops>vpe|http|Delivery metrics",
+    "sq1>ops|http|Cycle time",
+    "sq3>ops|http|Incident data"
+  ],
+  "notes": [
+    "Solid-line reports own performance and pay; dotted-line product and design partners own what gets built.",
+    "Rotate architecture review board seats each half so standards are not owned by one team."
+  ]
+}

@@ -1,0 +1,118 @@
+{
+  "slug": "pcb-usb-pd-adapter-power-stage",
+  "title": "USB-C PD wall adapter: AC-DC stage and PD controller",
+  "domain": "pcb-hardware",
+  "domainName": "PCB & hardware design",
+  "description": "A {{power}} USB Power Delivery wall adapter: EMI filter, PFC, isolated flyback with secondary regulation, VBUS switch, PD controller with CC and e-marker handling, protection sensing and the compliance tests that gate release. For power electronics engineers.",
+  "tags": [
+    "usb-pd",
+    "ac-dc",
+    "flyback",
+    "gan",
+    "emi",
+    "power-supply"
+  ],
+  "style": "paper",
+  "params": [
+    {
+      "key": "power",
+      "label": "Rated output power",
+      "default": "65 W",
+      "options": [
+        "45 W",
+        "65 W",
+        "100 W"
+      ]
+    }
+  ],
+  "tiers": [
+    {
+      "name": "AC input",
+      "components": [
+        "ac|AC mains 90-264 V|actor|Universal input",
+        "emi|EMI filter, X/Y caps|rect|Common-mode choke",
+        "brg|Bridge rectifier|rect|Soft-start NTC",
+        "pfc|PFC front end|service|Required at 75 W and above",
+        "bulk|Bulk HV capacitor|rect|400 V electrolytic"
+      ]
+    },
+    {
+      "name": "Primary side",
+      "components": [
+        "fly|{{power}} flyback controller|service|QR or ACF mode",
+        "fet|Primary GaN FET|rect|650 V, low Qg",
+        "xfmr|Isolation transformer|rect|Reinforced insulation",
+        "clamp|RCD snubber clamp|rect|Limits drain spike",
+        "aux|Auxiliary winding VCC|rect|Bootstraps controller"
+      ]
+    },
+    {
+      "name": "Secondary side",
+      "components": [
+        "sr|Synchronous rectifier|rect|Low Rds(on) FET",
+        "out|Output capacitors|rect|Polymer plus ceramic",
+        "tl|TL431 reference|rect|Error amplifier",
+        "opto|Optocoupler feedback|rect|Crosses isolation barrier",
+        "fb|Setpoint trim network|rect|Steered by PD controller"
+      ]
+    },
+    {
+      "name": "USB-C port",
+      "components": [
+        "vbus|VBUS load switch|rect|Back-to-back NFETs",
+        "conn|USB-C receptacle|rect|24-pin, e-marked cables",
+        "cc|CC1/CC2 lines|rect|Attach and orientation",
+        "pdc|USB-PD controller|service|PDO negotiation",
+        "ecm|Cable e-marker detect|rect|VCONN powered",
+        "ocp|Current sense and OCP|rect|Shunt plus comparator",
+        "ntc|Thermistor sensing|rect|Derate on overtemp"
+      ]
+    },
+    {
+      "name": "Compliance",
+      "components": [
+        "safety|Hipot and creepage review|document|IEC 62368-1",
+        "emc|CISPR 32 emissions test|document|Conducted 150 kHz-30 MHz",
+        "cert|USB-IF PD compliance|document|PD Compliance Test Suite",
+        "load|Electronic load bench|rect|Step and ramp tests"
+      ]
+    }
+  ],
+  "flows": [
+    "ac>emi|stream|Line input",
+    "emi>brg|stream|Filtered AC",
+    "brg>pfc|stream|Rectified DC",
+    "pfc>bulk|stream|Boosted bus",
+    "bulk>fet|stream|High-voltage bus",
+    "fly>fet|event|Gate drive",
+    "fet>xfmr|stream|Primary current",
+    "xfmr>clamp|stream|Leakage energy",
+    "xfmr>aux|stream|Aux winding",
+    "aux>fly|stream|Controller supply",
+    "xfmr>sr|stream|Secondary winding",
+    "sr>out|stream|Rectified output",
+    "out>vbus|stream|Regulated bus",
+    "out>tl|event|Voltage sense",
+    "tl>opto|event|Error current",
+    "opto>fly|event|Isolated feedback",
+    "fb>tl|event|Programmable reference",
+    "vbus>conn|stream|VBUS to cable",
+    "conn>cc|event|CC attach",
+    "cc>pdc|event|Source capabilities",
+    "ecm>pdc|event|Cable current rating",
+    "pdc>vbus|event|Enable switch",
+    "pdc>fb|event|Select 5 to 20 V",
+    "vbus>ocp|event|Output current",
+    "ocp>pdc|event|Overcurrent flag",
+    "ntc>pdc|event|Temperature",
+    "safety>xfmr|file|Insulation test report",
+    "emc>emi|file|Filter tuning data",
+    "cert>pdc|file|Protocol test logs",
+    "load>conn|stream|Load steps"
+  ],
+  "notes": [
+    "The PD controller changes the setpoint through the trim network, not by touching the flyback loop directly, so isolation is preserved on every voltage transition.",
+    "Check the e-marker before offering 5 A profiles; without it the adapter must cap current at 3 A."
+  ],
+  "level": "standard"
+}

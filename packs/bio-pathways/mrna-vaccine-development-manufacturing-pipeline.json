@@ -1,0 +1,110 @@
+{
+  "slug": "mrna-vaccine-development-manufacturing-pipeline",
+  "title": "mRNA vaccine development and manufacturing pipeline",
+  "description": "From antigen design for {{antigen}} through plasmid template, in vitro transcription, purification, lipid nanoparticle formulation, fill-finish and release testing to animal studies, phase 1 and regulatory submission. For biotech process development teams and students mapping the CMC path.",
+  "domain": "bio-pathways",
+  "domainName": "Biology & life-science pathways",
+  "level": "standard",
+  "tags": [
+    "mrna",
+    "vaccine",
+    "biomanufacturing",
+    "lnp",
+    "cmc",
+    "clinical"
+  ],
+  "params": [
+    {
+      "key": "antigen",
+      "label": "Target antigen",
+      "default": "SARS-CoV-2 spike",
+      "options": [
+        "SARS-CoV-2 spike",
+        "Influenza hemagglutinin",
+        "RSV prefusion F"
+      ]
+    }
+  ],
+  "tiers": [
+    {
+      "name": "Design",
+      "components": [
+        "ag|Antigen: {{antigen}}|document",
+        "seq|Codon-optimised sequence|document",
+        "utr|UTRs and poly(A) design|document",
+        "mod|Modified nucleoside plan|document"
+      ]
+    },
+    {
+      "name": "Drug substance",
+      "components": [
+        "plasmid|DNA plasmid template|storage",
+        "lin|Plasmid linearisation|wf_action",
+        "ivt|In vitro transcription and capping|container",
+        "dnase|DNase digest|wf_action",
+        "purif|Chromatography purification|wf_action",
+        "tff|Tangential flow filtration|wf_action"
+      ]
+    },
+    {
+      "name": "Formulation",
+      "components": [
+        "lnpmix|Microfluidic LNP mixing|container",
+        "lipid|Ionizable lipid and PEG-lipid mix|storage",
+        "fill|Sterile fill and finish|wf_action",
+        "cold|Ultra-cold storage|storage"
+      ]
+    },
+    {
+      "name": "QC and release",
+      "components": [
+        "qcrna|RNA integrity and purity|function",
+        "qclnp|LNP size and encapsulation|function",
+        "endo|Endotoxin and sterility|function",
+        "pot|Potency cell assay|function",
+        "rel|Batch release|diamond"
+      ]
+    },
+    {
+      "name": "Clinical",
+      "components": [
+        "tox|Animal immunogenicity|wf_action",
+        "ph1|Phase 1 safety|wf_action",
+        "reg|Regulatory submission|document"
+      ]
+    }
+  ],
+  "flows": [
+    "ag>seq|file|Sequence selected",
+    "seq>utr|file|Add regulatory elements",
+    "utr>mod|file|Reduce immunogenicity",
+    "mod>plasmid|file|Gene synthesis",
+    "plasmid>lin|file|Template",
+    "lin>ivt|file|Linear DNA",
+    "ivt>dnase|file|Crude mRNA",
+    "dnase>purif|file|Template removed",
+    "purif>tff|file|Purified mRNA",
+    "tff>lnpmix|file|Drug substance",
+    "lipid>lnpmix|file|Lipid phase",
+    "lnpmix>fill|file|Formulated LNP",
+    "fill>cold|file|Vials",
+    "purif>qcrna|file|Sample",
+    "lnpmix>qclnp|file|Sample",
+    "fill>endo|file|Sample",
+    "cold>pot|file|Stability sample",
+    "qcrna>rel|file|Result",
+    "qclnp>rel|file|Result",
+    "endo>rel|file|Result",
+    "pot>rel|file|Result",
+    "cold>tox|file|Pilot lot",
+    "rel>ph1|file|Clinical lot",
+    "tox>ph1|file|Dose rationale",
+    "ph1>reg|file|Clinical data",
+    "tox>reg|file|Nonclinical data",
+    "rel>reg|file|CMC dossier"
+  ],
+  "notes": [
+    "Replacing uridine with N1-methylpseudouridine lowers innate sensing and raises protein expression.",
+    "LNP size, polydispersity and encapsulation are critical quality attributes; release criteria are set per lot."
+  ]
+}

@@ -1,0 +1,112 @@
+{
+  "slug": "hipaa-patient-portal-phi-architecture",
+  "title": "HIPAA-ready patient portal with PHI safeguards",
+  "description": "Reference architecture for a patient portal on {{cloud}}: identity and MFA, API gateway, a PHI service behind private networking, encrypted storage with managed keys, minimum-necessary access, break-glass, and tamper-evident audit logging. For teams preparing a BAA-covered product for a security review.",
+  "domain": "healthcare-hipaa",
+  "domainName": "Healthcare & HIPAA workflows",
+  "level": "standard",
+  "style": "blueprint",
+  "tags": [
+    "hipaa",
+    "phi",
+    "patient-portal",
+    "audit",
+    "encryption",
+    "access-control"
+  ],
+  "params": [
+    {
+      "key": "cloud",
+      "label": "Cloud provider",
+      "default": "AWS",
+      "options": [
+        "AWS",
+        "Microsoft Azure",
+        "Google Cloud"
+      ]
+    }
+  ],
+  "tiers": [
+    {
+      "name": "Users",
+      "components": [
+        "pat|Patient|actor|web and mobile",
+        "clin|Clinician|actor|role-based access",
+        "adm|Privacy officer|actor|audit review"
+      ]
+    },
+    {
+      "name": "Edge",
+      "components": [
+        "waf|WAF and DDoS shield|gateway|TLS 1.2+ only",
+        "idp|Identity provider|service|MFA, session limits",
+        "gw|API gateway|gateway|JWT scopes, throttling"
+      ]
+    },
+    {
+      "name": "Application",
+      "components": [
+        "web|Portal frontend|browser|no PHI in local storage",
+        "phi|PHI service|service|minimum-necessary filtering",
+        "msg|Secure messaging|service|patient and care team",
+        "bg|Break-glass access|function|time-boxed, reason required"
+      ]
+    },
+    {
+      "name": "Data",
+      "components": [
+        "db|Encrypted clinical store|db|row-level security",
+        "obj|Document store|storage|signed URLs, short expiry",
+        "kms|Key management|service|per-tenant keys, rotation",
+        "bak|Encrypted backups|storage|cross-region copy"
+      ]
+    },
+    {
+      "name": "Integration",
+      "components": [
+        "ehr|EHR via FHIR API|service|BAA with vendor",
+        "mail|Notification relay|function|no PHI in message body"
+      ]
+    },
+    {
+      "name": "Compliance",
+      "components": [
+        "log|Tamper-evident audit log|storage|WORM retention 6 years",
+        "siem|SIEM and alerting|service|anomalous access",
+        "pol|Policy and training records|document|risk analysis evidence"
+      ]
+    }
+  ],
+  "flows": [
+    "pat>waf|http|HTTPS requests",
+    "clin>waf|http|HTTPS requests",
+    "waf>web|http|filtered traffic",
+    "web>idp|http|OIDC login with MFA",
+    "web>gw|http|bearer token calls",
+    "gw>phi|grpc|authorised requests",
+    "phi>db|sql|scoped queries",
+    "phi>obj|file|documents by signed URL",
+    "db>kms|grpc|data key unwrap",
+    "obj>kms|grpc|envelope encryption",
+    "db>bak|file|encrypted snapshots",
+    "bak>kms|grpc|backup key",
+    "phi>msg|grpc|thread access check",
+    "msg>mail|event|new message alert, no PHI",
+    "phi>ehr|http|FHIR read and write",
+    "clin>bg|http|request emergency access",
+    "bg>phi|grpc|elevated scope for 1 hour",
+    "bg>log|event|reason and approver",
+    "phi>log|event|every PHI read and write",
+    "gw>log|event|access decisions",
+    "idp>log|event|logins and failures",
+    "log>siem|stream|forward for detection",
+    "siem>adm|event|unusual access alert",
+    "adm>log|sql|review access reports",
+    "adm>pol|file|risk analysis and sanctions",
+    "mail>pat|event|notify to check portal"
+  ],
+  "notes": [
+    "Audit logs record who accessed which patient and why; send them to separate, append-only storage that application administrators cannot edit.",
+    "A BAA must exist with every vendor that can touch PHI, including the cloud provider, the messaging relay and the EHR integration."
+  ]
+}
