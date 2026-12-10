@@ -1,0 +1,105 @@
+{
+  "slug": "devops-signed-canary-delivery-rollback",
+  "title": "Signed artifact delivery with canary rollout and rollback",
+  "domain": "devops-cicd",
+  "domainName": "DevOps & CI/CD",
+  "description": "A CI/CD pipeline that builds an image once, scans it, records an SBOM, signs the digest with {{signer}}, then promotes it through an approval gate into a progressive canary rollout. Admission control rejects unsigned images, metrics-driven analysis decides promote or abort, and release history enables rollback to the last good digest.",
+  "tags": [
+    "ci-cd",
+    "canary",
+    "artifact-signing",
+    "rollback",
+    "supply-chain",
+    "progressive-delivery"
+  ],
+  "style": "paper",
+  "params": [
+    {
+      "key": "signer",
+      "label": "Signing method",
+      "default": "Cosign keyless",
+      "options": [
+        "Cosign keyless",
+        "Notary v2",
+        "KMS-backed key"
+      ]
+    }
+  ],
+  "tiers": [
+    {
+      "name": "Build and verify",
+      "components": [
+        "repo|Source repository|rect|Protected main branch",
+        "ci|Build runner|service|Ephemeral and hermetic",
+        "test|Test suite|function|Unit and integration",
+        "scan|Code and dependency scan|service|Vulnerabilities and secrets",
+        "sbom|SBOM and provenance|document|Build attestation"
+      ]
+    },
+    {
+      "name": "Artifact trust",
+      "components": [
+        "reg|Artifact registry|storage|Immutable digests",
+        "sign|Signing service|service|{{signer}} signatures",
+        "kms|Signing key vault|rect|Keys never leave",
+        "pol|Admission policy|document|Require valid signature"
+      ]
+    },
+    {
+      "name": "Delivery control",
+      "components": [
+        "cd|Deployment controller|service|Drives rollout steps",
+        "gate|Approval gate|diamond|Policy and human review",
+        "analysis|Canary analysis|service|Compares SLO metrics",
+        "router|Traffic splitter|lb|Weighted routing",
+        "hist|Release history|db|Last good digest",
+        "flag|Feature flag service|service|Runtime kill switch"
+      ]
+    },
+    {
+      "name": "Runtime",
+      "components": [
+        "adm|Admission controller|gateway|Verifies signatures",
+        "stable|Stable version|cluster|Current release",
+        "canary|Canary version|cluster|New release, small share",
+        "mon|Metrics store|cylinder|Latency and errors",
+        "users|End users|actor|Production traffic"
+      ]
+    }
+  ],
+  "flows": [
+    "repo>ci|event|Merge triggers build",
+    "ci>test|file|Run test suites",
+    "ci>scan|file|Scan code and dependencies",
+    "ci>sbom|file|Generate SBOM",
+    "ci>reg|http|Push image by digest",
+    "sbom>reg|http|Attach provenance",
+    "reg>sign|event|New digest to sign",
+    "sign>kms|grpc|Request signature",
+    "sign>reg|http|Store signature",
+    "scan>gate|event|Findings block approval",
+    "reg>cd|event|Signed candidate ready",
+    "cd>gate|event|Request promotion",
+    "gate>cd|event|Approve rollout",
+    "pol>adm|file|Distribute verify rules",
+    "cd>adm|http|Apply canary manifest",
+    "adm>reg|http|Fetch and verify signature",
+    "adm>canary|event|Admit signed pods",
+    "cd>router|grpc|Set canary weight",
+    "users>router|http|Production requests",
+    "router>stable|http|Majority of traffic",
+    "router>canary|http|Small traffic share",
+    "stable>mon|stream|Baseline metrics",
+    "canary>mon|stream|Canary metrics",
+    "mon>analysis|stream|Query SLO signals",
+    "analysis>cd|event|Promote or abort",
+    "cd>hist|sql|Record release",
+    "hist>cd|sql|Last good digest",
+    "flag>canary|grpc|Toggle risky features",
+    "flag>stable|grpc|Kill switch"
+  ],
+  "notes": [
+    "Build and sign the image once, then promote the same digest through every stage. Rollback then means redeploying a recorded, already-signed digest rather than rebuilding, so the rollback is fast and what runs is exactly what was tested."
+  ],
+  "level": "standard"
+}
