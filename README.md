@@ -13,6 +13,7 @@ Open, reusable diagram templates for [Quantangle](https://quantangle.ai). Each t
 ```bash
 npm run new -- my-domain my-template-slug   # scaffold
 npm run validate                             # the same check CI runs (Node 20+, no dependencies)
+npm run validate -- --strict                 # also fail when descriptions omit component labels
 ```
 
 Accepted templates are listed on the [Quantangle marketplace](https://quantangle.ai/templates) with your name on them, and you earn the existing value-tiered creator share when they are sold or installed (see [creator earnings](https://quantangle.ai/creators)). This repo does not define any payout terms of its own.

@@ -4,7 +4,7 @@ You need Node 20+ and a GitHub account. No other tooling.
 
 1. **Fork and clone** this repo, then scaffold: `npm run new -- <domain> <slug>` (domain = folder such as `healthcare-hipaa`, slug = file name such as `prior-authorization-flow`).
 2. **Edit** `packs/<domain>/<slug>.json` (format below).
-3. **Check**: `npm run validate` prints `OK` when the file is valid. This is exactly what CI runs.
+3. **Check**: `npm run validate` prints warnings when a description mentions fewer than two component labels. Use `npm run validate -- --strict` to treat those warnings as errors. This is exactly what CI runs without `--strict`.
 4. **Open a PR** using the template. CI validates your file; a maintainer reviews accuracy.
 
 ## File format

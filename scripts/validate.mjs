@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Dependency-free validator for template packs. Usage: node scripts/packs/validate.mjs [packsDir=templates-pack] [--changed file1 file2 ...]
+// Dependency-free validator for template packs. Usage: node scripts/validate.mjs [packsDir=packs] [--changed file1 file2 ...] [--strict]
 // Used by the app (npm run packs:validate), by tests/packs.test.ts and by the public Quant-angle-ai/templates CI.
 import { readdirSync, readFileSync, statSync, existsSync } from "node:fs";
 import path from "node:path";
@@ -71,6 +71,25 @@ export function validatePack(p, file = "") {
   return errs;
 }
 
+function descriptionWarnings(p, file) {
+  if (typeof p.description !== "string") return [];
+  const labels = new Set();
+  for (const tier of Array.isArray(p.tiers) ? p.tiers : []) {
+    for (const component of Array.isArray(tier?.components) ? tier.components : []) {
+      const label = String(component).split("|")[1]?.trim();
+      if (label) labels.add(label);
+    }
+  }
+
+  const description = p.description;
+  const matchesLabel = (label) => {
+    const escaped = label.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/\s+/g, "\\s+");
+    return new RegExp(`(^|[^\\p{L}\\p{N}])${escaped}($|[^\\p{L}\\p{N}])`, "iu").test(description);
+  };
+  const matchedCount = [...labels].filter(matchesLabel).length;
+  return matchedCount >= 2 ? [] : [`${file}: description should mention at least two component labels (found ${matchedCount})`];
+}
+
 export function loadPacks(dir) {
   const out = [];
   for (const d of readdirSync(dir).sort()) {
@@ -82,7 +101,7 @@ export function loadPacks(dir) {
 }
 
 export function validateAll(dir, onlyFiles) {
-  const errs = []; const slugs = new Map(); const titles = new Map();
+  const errs = []; const warnings = []; const slugs = new Map(); const titles = new Map();
   const files = onlyFiles?.length ? onlyFiles : loadPacks(dir);
   for (const file of loadPacks(dir)) {
     let p;
@@ -91,9 +110,12 @@ export function validateAll(dir, onlyFiles) {
     if (slugs.has(p.slug)) errs.push(`${rel}: slug ${p.slug} also used by ${slugs.get(p.slug)}`); else slugs.set(p.slug, rel);
     const tk = String(p.title).toLowerCase();
     if (titles.has(tk)) errs.push(`${rel}: title duplicates ${titles.get(tk)}`); else titles.set(tk, rel);
-    if (!onlyFiles?.length || onlyFiles.some((f) => path.resolve(f) === path.resolve(file))) errs.push(...validatePack(p, file).map((m) => m.replace(file, rel)));
+    if (!onlyFiles?.length || onlyFiles.some((f) => path.resolve(f) === path.resolve(file))) {
+      errs.push(...validatePack(p, file).map((m) => m.replace(file, rel)));
+      warnings.push(...descriptionWarnings(p, rel));
+    }
   }
-  return { errs, count: files.length };
+  return { errs, warnings, count: files.length };
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(new URL(import.meta.url).pathname)) {
@@ -101,8 +123,18 @@ if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(new URL(im
   const ci = args.indexOf("--changed");
   const changed = ci >= 0 ? args.slice(ci + 1).filter((f) => f.endsWith(".json")).map((f) => path.resolve(f)) : [];
   const dir = path.resolve(args.find((a, i) => !a.startsWith("--") && (ci < 0 || i < ci)) ?? "templates-pack");
+  const strict = args.includes("--strict");
   if (!existsSync(dir)) { console.error(`no such dir ${dir}`); process.exit(2); }
-  const { errs, count } = validateAll(dir, changed);
-  if (errs.length) { console.error(errs.join("\n")); console.error(`\n${errs.length} problem(s)`); process.exit(1); }
+  const { errs, warnings, count } = validateAll(dir, changed);
+  const messages = [
+    ...errs.map((message) => `ERROR: ${message}`),
+    ...warnings.map((message) => `${strict ? "ERROR" : "WARNING"}: ${message}`),
+  ];
+  if (messages.length) console.error(messages.join("\n"));
+  if (errs.length || (strict && warnings.length)) {
+    const problemCount = errs.length + (strict ? warnings.length : 0);
+    console.error(`\n${problemCount} problem(s)`);
+    process.exit(1);
+  }
   console.log(`OK: ${count} template pack file(s) valid`);
 }
