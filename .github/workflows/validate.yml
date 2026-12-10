@@ -17,3 +17,4 @@ jobs:
           node-version: 22
       - name: Validate every template (schema, graph integrity, uniqueness)
         run: node scripts/validate.mjs packs
+# policy test: no-op comment
