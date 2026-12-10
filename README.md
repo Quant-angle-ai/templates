@@ -10,6 +10,11 @@ Open, reusable diagram templates for [Quantangle](https://quantangle.ai). Each t
 
 <!-- stats:start -->**42 templates across 14 domains**, all CI-validated.<!-- stats:end -->
 
+<p align="center"><img src="docs/media/demo.gif" alt="An example Quantangle template with animated flows: a cloud reference architecture whose connections pulse as data moves between components" width="540"></p>
+<p align="center"><sub>An example template opened in <a href="https://quantangle.ai/templates">Quantangle</a>, captured from the live site. Every JSON file in this repo opens the same way.</sub></p>
+
+If this repo is useful to you, a ⭐ on GitHub helps other people find it. Thank you!
+
 **Add a template in 5 minutes:** see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ```bash
