@@ -1,0 +1,110 @@
+{
+  "slug": "devops-signed-progressive-rollout-rollback",
+  "title": "Signed artifact delivery with canary rollout and automatic rollback",
+  "domain": "devops-cicd",
+  "domainName": "DevOps & CI/CD",
+  "description": "A delivery pipeline from commit to production: ephemeral builds publish an image by digest with an SBOM, {{signer}} signs it, admission policy verifies the signature, and a controller promotes it through staging and a weighted canary. Metric analysis decides whether to promote further or roll back to the last good digest.",
+  "tags": [
+    "ci-cd",
+    "canary",
+    "artifact-signing",
+    "rollback",
+    "supply-chain",
+    "gitops"
+  ],
+  "style": "paper",
+  "params": [
+    {
+      "key": "signer",
+      "label": "Signing tool",
+      "default": "Sigstore cosign",
+      "options": [
+        "Sigstore cosign",
+        "Notation",
+        "GPG"
+      ]
+    }
+  ],
+  "tiers": [
+    {
+      "name": "Source and build",
+      "components": [
+        "repo|Source repository|rect|Protected main branch",
+        "pr|Pull request checks|service|Lint and review gates",
+        "runner|Ephemeral build runner|container|Clean, isolated build",
+        "test|Test suite|service|Unit and integration",
+        "sbom|SBOM and provenance|document|Build inputs recorded"
+      ]
+    },
+    {
+      "name": "Artifact trust",
+      "components": [
+        "reg|Artifact registry|storage|Images pinned by digest",
+        "sign|{{signer}} signing service|service|Signs digest",
+        "kms|Key management|rect|Short-lived or HSM keys",
+        "pol|Admission policy|gateway|Verify signature"
+      ]
+    },
+    {
+      "name": "Delivery control",
+      "components": [
+        "cd|Deployment controller|service|Drives each stage",
+        "appr|Promotion gate|diamond|Checks and approvals",
+        "cfg|Config repository|document|Desired digest in Git"
+      ]
+    },
+    {
+      "name": "Runtime",
+      "components": [
+        "stage|Staging cluster|cluster|Smoke and soak tests",
+        "split|Traffic splitter|lb|Weighted routing",
+        "canary|Canary release|container|New version, small share",
+        "stable|Stable release|container|Last known good",
+        "users|Users|actor|Live production traffic"
+      ]
+    },
+    {
+      "name": "Verification",
+      "components": [
+        "metrics|Metrics store|db|Latency, errors, saturation",
+        "judge|Canary analysis|function|Compare to baseline",
+        "rb|Rollback action|function|Restore last good"
+      ]
+    }
+  ],
+  "flows": [
+    "repo>pr|event|Push triggers checks",
+    "pr>runner|event|Schedule build",
+    "runner>test|http|Run test suite",
+    "runner>sbom|file|Generate SBOM",
+    "runner>reg|http|Push image by digest",
+    "sbom>sign|file|Provenance attestation",
+    "reg>sign|http|Request signing",
+    "sign>kms|grpc|Use signing key",
+    "sign>reg|http|Store signature",
+    "kms>pol|event|Trusted public keys",
+    "pol>reg|http|Verify signature and digest",
+    "test>cd|event|Green build promotes",
+    "cd>cfg|file|Bump image digest",
+    "cd>stage|http|Deploy to staging",
+    "stage>appr|event|Smoke tests passed",
+    "appr>cd|event|Approve promotion",
+    "pol>canary|event|Admit only signed images",
+    "pol>stable|event|Admit only signed images",
+    "cd>split|http|Set canary weight",
+    "users>split|http|Production requests",
+    "split>canary|http|Small traffic share",
+    "split>stable|http|Remaining traffic",
+    "canary>metrics|stream|Canary telemetry",
+    "stable>metrics|stream|Baseline telemetry",
+    "metrics>judge|stream|Compare canary to baseline",
+    "judge>cd|event|Healthy: next weight step",
+    "judge>rb|event|Threshold breach",
+    "rb>split|http|Shift weight back to zero",
+    "rb>cfg|file|Revert to last good digest"
+  ],
+  "notes": [
+    "Deploy by immutable digest, not a mutable tag, and verify the signature at admission: this ensures the exact bytes that passed tests are the ones that run, and a rollback is just re-pointing to a previously signed digest."
+  ],
+  "level": "standard"
+}
