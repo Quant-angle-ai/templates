@@ -4,6 +4,7 @@
   "type": "module",
   "scripts": {
     "validate": "node scripts/validate.mjs packs",
+    "test:fixtures": "node scripts/fixtures/check.mjs",
     "new": "node scripts/new-template.mjs"
   },
   "engines": { "node": ">=20" }

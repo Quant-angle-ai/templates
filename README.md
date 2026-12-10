@@ -20,6 +20,8 @@ If this repo is useful to you, a ⭐ on GitHub helps other people find it. Thank
 ```bash
 npm run new -- my-domain my-template-slug   # scaffold
 npm run validate                             # the same check CI runs (Node 20+, no dependencies)
+npm run validate -- --strict                 # also fail when descriptions omit component labels
+npm run test:fixtures                        # check description warnings and --strict behavior
 ```
 
 Accepted templates are listed on the [Quantangle marketplace](https://quantangle.ai/templates) with your name on them, and you earn the existing value-tiered creator share when they are sold or installed (see [creator earnings](https://quantangle.ai/creators)). This repo does not define any payout terms of its own.

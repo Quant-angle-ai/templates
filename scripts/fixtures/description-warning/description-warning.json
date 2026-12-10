@@ -1,0 +1,57 @@
+{
+  "slug": "description-warning",
+  "title": "Description warning fixture",
+  "description": "A sample system overview for teams reviewing service boundaries, data flow, and operational responsibilities across a small deployment.",
+  "domain": "description-warning",
+  "domainName": "Description warning fixtures",
+  "tags": ["test", "fixture", "validator"],
+  "tiers": [
+    {
+      "name": "Entry",
+      "components": [
+        "client|Client|actor",
+        "gateway|API gateway|gateway",
+        "web|Web server|service",
+        "cache|Cache|cache",
+        "database|Database|db"
+      ]
+    },
+    {
+      "name": "Processing",
+      "components": [
+        "queue|Queue|queue",
+        "worker|Worker|function",
+        "scheduler|Scheduler|wf_trigger",
+        "storage|Object store|storage",
+        "metrics|Metrics|service"
+      ]
+    },
+    {
+      "name": "Operations",
+      "components": [
+        "alerts|Alerting|service",
+        "admin|Admin console|browser",
+        "identity|Identity provider|service",
+        "audit|Audit log|db",
+        "backup|Backup service|storage"
+      ]
+    }
+  ],
+  "flows": [
+    "client>gateway|http|request",
+    "gateway>web|http|route",
+    "web>cache|sql|lookup",
+    "cache>database|sql|miss",
+    "database>queue|event|change",
+    "queue>worker|event|process",
+    "worker>scheduler|http|schedule",
+    "scheduler>storage|file|archive",
+    "storage>metrics|event|measure",
+    "metrics>alerts|event|threshold",
+    "alerts>admin|http|notify",
+    "admin>identity|http|sign in",
+    "identity>audit|event|record",
+    "audit>backup|file|retain"
+  ],
+  "notes": ["This fixture checks a description that mentions too few component labels."]
+}
