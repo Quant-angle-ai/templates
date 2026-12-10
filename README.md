@@ -8,6 +8,8 @@
 
 Open, reusable diagram templates for [Quantangle](https://quantangle.ai). Each template is one small JSON file: tiers of components plus the flows between them. Open one in Quantangle and it becomes an animated, editable diagram.
 
+<!-- stats:start -->**42 templates across 14 domains**, all CI-validated.<!-- stats:end -->
+
 **Add a template in 5 minutes:** see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ```bash
@@ -41,6 +43,8 @@ Accepted templates are listed on the [Quantangle marketplace](https://quantangle
 <a href="https://github.com/Quant-angle-ai/templates/graphs/contributors"><img src="https://contrib.rocks/image?repo=Quant-angle-ai/templates" alt="Contributors" /></a>
 
 The wall above is generated from real commits. Merged a template? You are on it automatically.
+
+<!-- wall:start -->Be the first name here: merge a template.<!-- wall:end -->
 
 ## Community
 
