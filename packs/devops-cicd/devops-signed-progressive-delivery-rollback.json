@@ -1,0 +1,108 @@
+{
+  "slug": "devops-signed-progressive-delivery-rollback",
+  "title": "Signed artifact delivery with canary rollout and automatic rollback",
+  "domain": "devops-cicd",
+  "domainName": "DevOps & CI/CD",
+  "description": "A CI/CD pipeline from commit to production: build, test and scan, push an image by digest, sign it with a KMS-held key and attach provenance and an SBOM. A delivery controller then rolls out through admission verification and a weighted canary, with metric analysis driving promotion or automatic rollback.",
+  "tags": [
+    "cicd",
+    "canary",
+    "artifact-signing",
+    "supply-chain",
+    "rollback",
+    "progressive-delivery"
+  ],
+  "style": "paper",
+  "params": [
+    {
+      "key": "orchestrator",
+      "label": "Runtime orchestrator",
+      "default": "Kubernetes",
+      "options": [
+        "Kubernetes",
+        "Nomad",
+        "Amazon ECS"
+      ]
+    }
+  ],
+  "tiers": [
+    {
+      "name": "Build and verify",
+      "components": [
+        "repo|Source repository|rect|Reviewed commits",
+        "ci|Build runner|service|Hermetic build",
+        "test|Test suites|service|Unit and integration",
+        "scan|Code and dependency scan|service|SAST and CVE checks",
+        "sbom|SBOM|document|Component inventory"
+      ]
+    },
+    {
+      "name": "Artifact trust",
+      "components": [
+        "reg|Artifact registry|storage|Immutable digests",
+        "sign|Signing service|service|Signs by digest",
+        "kms|Signing key in KMS|rect|Key never exported",
+        "prov|Build provenance|document|Signed attestation"
+      ]
+    },
+    {
+      "name": "Delivery control",
+      "components": [
+        "gate|Release gate|diamond|Checks and approval",
+        "cd|Delivery controller|service|Rollout state machine",
+        "adm|Admission policy|gateway|Verifies signature"
+      ]
+    },
+    {
+      "name": "Runtime rollout",
+      "components": [
+        "users|End users|actor|Live traffic",
+        "split|Weighted traffic splitter|lb|Canary percentage",
+        "stable|Stable {{orchestrator}} pool|cluster|Last good version",
+        "canary|Canary {{orchestrator}} pool|cluster|New version"
+      ]
+    },
+    {
+      "name": "Feedback and recovery",
+      "components": [
+        "met|Metrics store|db|Errors and latency",
+        "ana|Canary analysis|diamond|Baseline vs canary",
+        "rb|Rollback action|function|Restore last good"
+      ]
+    }
+  ],
+  "flows": [
+    "repo>ci|event|Commit triggers build",
+    "ci>test|event|Run tests",
+    "ci>scan|event|Scan code and deps",
+    "ci>sbom|file|Generate SBOM",
+    "ci>prov|file|Record build provenance",
+    "ci>reg|http|Push image by digest",
+    "sbom>reg|file|Attach SBOM",
+    "prov>reg|http|Attach attestation",
+    "reg>sign|event|New digest",
+    "sign>kms|grpc|Request signature",
+    "sign>reg|http|Store signature",
+    "test>gate|event|Test results",
+    "scan>gate|event|Scan results",
+    "gate>cd|event|Release approved",
+    "cd>adm|http|Request deploy",
+    "adm>reg|http|Verify signature",
+    "adm>canary|http|Admit signed digest",
+    "cd>split|grpc|Set canary weight",
+    "users>split|http|Requests",
+    "split>stable|stream|Majority traffic",
+    "split>canary|stream|Small traffic share",
+    "stable>met|stream|Baseline metrics",
+    "canary>met|stream|Canary metrics",
+    "ana>met|http|Query both series",
+    "ana>cd|event|Promote next step",
+    "ana>rb|event|Regression detected",
+    "rb>split|grpc|Shift weight to stable",
+    "rb>cd|event|Mark digest failed"
+  ],
+  "notes": [
+    "Sign and verify by immutable digest, not by tag, so the exact bytes that passed tests are the only bytes admission will run; a rollback then just re-points traffic to a previously verified digest."
+  ],
+  "level": "standard"
+}
