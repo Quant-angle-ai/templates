@@ -1,0 +1,107 @@
+{
+  "slug": "devops-signed-progressive-delivery",
+  "title": "Signed artifacts with progressive rollout and automatic rollback",
+  "domain": "devops-cicd",
+  "domainName": "DevOps & CI/CD",
+  "description": "A delivery pipeline on {{cloud}}: a Build runner produces an image and SBOM, the Signing service attests it in the Artifact registry, an Admission policy verifies the signature, and the Delivery controller shifts traffic to a Canary release while Canary analysis can trigger rollback.",
+  "tags": [
+    "ci-cd",
+    "progressive-delivery",
+    "artifact-signing",
+    "canary",
+    "rollback",
+    "supply-chain"
+  ],
+  "style": "paper",
+  "params": [
+    {
+      "key": "cloud",
+      "label": "Cloud provider",
+      "default": "AWS",
+      "options": [
+        "AWS",
+        "Google Cloud",
+        "Azure"
+      ]
+    }
+  ],
+  "tiers": [
+    {
+      "name": "Source and build",
+      "components": [
+        "dev|Developer|actor|Opens pull request",
+        "scm|Source repository|service|Protected main branch",
+        "ci|Build runner|container|Ephemeral and hermetic",
+        "test|Test suite|function|Unit and integration",
+        "scan|Security scan|service|SAST and dependency audit"
+      ]
+    },
+    {
+      "name": "Artifact trust",
+      "components": [
+        "reg|Artifact registry|storage|Immutable image digests",
+        "sbom|SBOM and provenance|document|Build attestation",
+        "sign|Signing service|service|Keyless signatures",
+        "tlog|Transparency log|db|Public signature record"
+      ]
+    },
+    {
+      "name": "Release control",
+      "components": [
+        "cd|Delivery controller|service|Progressive rollout engine",
+        "gate|Approval gate|diamond|Staging sign-off",
+        "pol|Admission policy|gateway|Verify signature before run"
+      ]
+    },
+    {
+      "name": "Runtime",
+      "components": [
+        "users|End users|actor|Production traffic",
+        "lb|Traffic splitter|lb|Weighted routing",
+        "stable|Stable version|cluster|Current release",
+        "canary|Canary release|cluster|Small traffic slice"
+      ]
+    },
+    {
+      "name": "Observability",
+      "components": [
+        "met|Metrics store|db|SLO signals",
+        "ana|Canary analysis|function|Compare to baseline",
+        "alert|Alert channel|queue|Pages on-call"
+      ]
+    }
+  ],
+  "flows": [
+    "dev>scm|http|Push commit",
+    "scm>ci|event|Trigger build",
+    "ci>test|event|Run tests",
+    "ci>scan|event|Scan code and dependencies",
+    "ci>reg|http|Push image by digest",
+    "ci>sbom|file|Generate attestation",
+    "sbom>sign|file|Attestation to sign",
+    "reg>sign|http|Image digest",
+    "sign>tlog|http|Record signature",
+    "sign>reg|http|Attach signature",
+    "test>cd|event|Quality result",
+    "scan>cd|event|Scan verdict",
+    "cd>gate|event|Request approval",
+    "gate>cd|event|Approve promotion",
+    "cd>pol|grpc|Request deployment",
+    "pol>reg|http|Fetch signature",
+    "pol>tlog|http|Verify record",
+    "pol>canary|grpc|Admit signed workload",
+    "cd>lb|grpc|Set canary weight or roll back",
+    "lb>stable|stream|Majority of traffic",
+    "lb>canary|stream|Small traffic slice",
+    "users>lb|http|Requests",
+    "stable>met|stream|Baseline telemetry",
+    "canary>met|stream|Canary telemetry",
+    "met>ana|stream|Query SLO metrics",
+    "ana>cd|event|Promote or roll back",
+    "ana>alert|event|Regression detected"
+  ],
+  "notes": [
+    "Deploy by immutable digest and verify the signature at admission, not just at build time, so an image that bypassed the pipeline cannot run. Keep the previous stable version running during the canary so rollback is a traffic-weight change rather than a redeploy."
+  ],
+  "level": "standard"
+}
