@@ -1,0 +1,101 @@
+{
+  "slug": "devops-progressive-delivery-signed-rollback",
+  "title": "Signed-artifact progressive delivery with automated rollback",
+  "domain": "devops-cicd",
+  "domainName": "DevOps & CI/CD",
+  "description": "A delivery pipeline from commit to production: an ephemeral CI build produces an image by digest, attaches an SBOM and provenance, and signs it with {{signer}}. The controller verifies the signature at admission, shifts traffic to a canary in weighted steps, compares telemetry with the stable baseline, and promotes or rolls back automatically.",
+  "tags": [
+    "ci-cd",
+    "canary",
+    "artifact-signing",
+    "rollback",
+    "supply-chain",
+    "progressive-delivery"
+  ],
+  "style": "paper",
+  "params": [
+    {
+      "key": "signer",
+      "label": "Signing method",
+      "default": "Sigstore cosign",
+      "options": [
+        "Sigstore cosign",
+        "Notation (Notary v2)",
+        "KMS-backed signing"
+      ]
+    }
+  ],
+  "tiers": [
+    {
+      "name": "Build",
+      "components": [
+        "dev|Developer|actor|Opens reviewed change",
+        "scm|Git repository|service|Protected main branch",
+        "ci|CI runner|container|Ephemeral, clean build",
+        "test|Test suites|service|Unit and integration",
+        "scan|Security scanner|service|SAST and dependency scan"
+      ]
+    },
+    {
+      "name": "Artifact trust",
+      "components": [
+        "reg|Artifact registry|storage|Immutable digests",
+        "sbom|SBOM and provenance|document|Build attestation",
+        "sign|{{signer}} signing|service|Signs the image digest",
+        "kms|Signing identity|rect|Short-lived or HSM-held",
+        "pol|Admission policy|diamond|Signature required"
+      ]
+    },
+    {
+      "name": "Rollout",
+      "components": [
+        "cd|Delivery controller|service|Drives rollout steps",
+        "gate|Promotion gate|diamond|Promote or halt",
+        "mesh|Traffic router|lb|Weighted split",
+        "canary|Canary pods|cluster|New version, small share",
+        "stable|Stable pods|cluster|Last good version"
+      ]
+    },
+    {
+      "name": "Feedback",
+      "components": [
+        "users|Users|actor|Live production traffic",
+        "metrics|Metrics store|db|Error rate and latency",
+        "analysis|Canary analysis|function|Compare against baseline",
+        "rb|Rollback action|rect|Restore last signed version"
+      ]
+    }
+  ],
+  "flows": [
+    "dev>scm|http|Push change",
+    "scm>ci|event|Trigger pipeline",
+    "ci>test|file|Run suites",
+    "ci>scan|file|Scan code and deps",
+    "ci>reg|http|Push image by digest",
+    "ci>sbom|file|Generate attestation",
+    "scan>sbom|file|Attach vulnerability report",
+    "sbom>sign|file|Attest digest",
+    "kms>sign|grpc|Provide signing key",
+    "sign>reg|http|Store signature",
+    "reg>cd|event|New signed digest",
+    "cd>pol|grpc|Request verification",
+    "pol>reg|http|Fetch signature",
+    "cd>canary|grpc|Deploy new version",
+    "cd>mesh|grpc|Set traffic weight",
+    "mesh>canary|stream|Small traffic share",
+    "mesh>stable|stream|Remaining traffic",
+    "users>mesh|http|Requests",
+    "canary>metrics|stream|Canary telemetry",
+    "stable>metrics|stream|Baseline telemetry",
+    "metrics>analysis|http|Query SLIs",
+    "analysis>gate|event|Healthy or degraded verdict",
+    "gate>cd|event|Advance to next step",
+    "gate>rb|event|Breach triggers rollback",
+    "rb>cd|event|Redeploy last good digest",
+    "cd>stable|grpc|Promote to full rollout"
+  ],
+  "notes": [
+    "Deploy by digest and verify the signature at admission, not just at build time. The tag a team reads is mutable, but the signed digest is what actually runs, and a rollback is safe because the previous digest was already verified."
+  ],
+  "level": "standard"
+}
