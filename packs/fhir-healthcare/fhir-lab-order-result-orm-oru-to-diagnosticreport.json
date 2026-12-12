@@ -1,0 +1,94 @@
+{
+ "slug": "fhir-lab-order-result-orm-oru-to-diagnosticreport",
+ "title": "Lab order and result flow from ORM and ORU to ServiceRequest and DiagnosticReport",
+ "description": "Laboratory interface: the EHR places an order (ORM^O01 mapped to FHIR ServiceRequest), the lab system collects the specimen and returns results as ORU^R01 with OBR and OBX segments, which map to DiagnosticReport and Observation resources coded with LOINC, with acknowledgements and critical-value alerts. For lab and EHR integration teams.",
+ "domain": "fhir-healthcare",
+ "domainName": "Healthcare HL7 & FHIR flows",
+ "level": "standard",
+ "tags": [
+  "hl7-v2",
+  "oru-r01",
+  "orm-o01",
+  "diagnosticreport",
+  "loinc",
+  "lab-interface"
+ ],
+ "tiers": [
+  {
+   "name": "Ordering",
+   "components": [
+    "prov|Ordering clinician|actor|places lab order",
+    "cpoe|EHR order entry|service|ServiceRequest",
+    "ehr|EHR results inbox|service|review and sign"
+   ]
+  },
+  {
+   "name": "Interface",
+   "components": [
+    "eng|Integration engine|gateway|routing and ACKs",
+    "map|Order and result mapper|function|OBR to DiagnosticReport",
+    "term|Terminology service|service|local code to LOINC",
+    "dlq|Error and replay queue|queue|unmapped or rejected"
+   ]
+  },
+  {
+   "name": "Laboratory",
+   "components": [
+    "lis|Lab information system|service|accessioning and QC",
+    "spec|Specimen collection|actor|label and draw",
+    "ana|Analyzer|rect|instrument results",
+    "path|Pathologist or tech|actor|verifies results"
+   ]
+  },
+  {
+   "name": "FHIR resources",
+   "components": [
+    "fhir|FHIR R4 server|service|clinical record",
+    "sr|ServiceRequest|document|order with status",
+    "dr|DiagnosticReport|document|panel and conclusion",
+    "obs|Observation|document|value, unit, reference range"
+   ]
+  },
+  {
+   "name": "Alerts",
+   "components": [
+    "crit|Critical value alert|service|detects HH and LL flags",
+    "pager|On-call paging|service|reaches ordering clinician"
+   ]
+  }
+ ],
+ "flows": [
+  "prov>cpoe|event|orders CBC and BMP",
+  "cpoe>eng|stream|ORM^O01 new order",
+  "eng>map|grpc|route orders and results",
+  "map>fhir|http|ServiceRequest and result bundle",
+  "fhir>sr|sql|status active",
+  "eng>lis|stream|ORM^O01 to lab, ACK back",
+  "lis>spec|event|collection label",
+  "spec>lis|event|specimen received",
+  "lis>ana|event|run tests",
+  "ana>lis|stream|raw results",
+  "lis>path|event|verify and release",
+  "path>eng|stream|ORU^R01 final results",
+  "map>term|http|translate local codes to LOINC",
+  "fhir>dr|sql|DiagnosticReport status final",
+  "fhir>obs|sql|Observation per OBX",
+  "fhir>ehr|event|new result notification",
+  "ehr>prov|event|review result",
+  "obs>crit|event|abnormal flag HH or LL",
+  "crit>pager|event|page on critical value",
+  "pager>prov|event|clinician acknowledges",
+  "eng>dlq|event|NACK or mapping failure"
+ ],
+ "notes": [
+  "One ORU can carry several OBR groups; each OBR becomes a DiagnosticReport and its OBX children become Observation resources it references via result.",
+  "Corrected results (OBR-25 C) must update the same resources and keep history, never append a second conflicting value.",
+  "Local test codes without a LOINC mapping are the top cause of results that arrive but cannot be trended; alert on unmapped codes."
+ ],
+ "sources": [
+  "HL7 Version 2.5.1 Messaging Standard (chapters 4 and 7), HL7 International",
+  "HL7 Version 2 to FHIR Implementation Guide, HL7 International",
+  "HL7 FHIR R4 (v4.0.1), HL7 International, 2019",
+  "LOINC, Regenstrief Institute, https://loinc.org"
+ ]
+}

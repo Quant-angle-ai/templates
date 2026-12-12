@@ -1,0 +1,98 @@
+{
+  "slug": "gcp-serverless-rest-api-cloud-run",
+  "title": "Google Cloud serverless REST API architecture with API Gateway, Cloud Run and Firestore",
+  "domain": "gcp-architectures",
+  "domainName": "Google Cloud reference architectures",
+  "description": "A serverless API on Google Cloud: Firebase Hosting serves the single-page app, Identity Platform issues tokens, API Gateway validates JWTs and routes to Cloud Run services backed by Firestore, Pub/Sub with a dead-letter topic and Cloud Tasks handle async work, and Cloud Storage uploads trigger a function. Includes CI/CD and observability.",
+  "tags": [
+    "gcp",
+    "serverless",
+    "rest-api",
+    "cloud-run",
+    "api-gateway",
+    "firestore",
+    "pub-sub",
+    "beginner"
+  ],
+  "style": "blueprint",
+  "tiers": [
+    {
+      "name": "Clients and identity",
+      "components": [
+        "user|Web and mobile clients|actor|SPA or native app",
+        "fh|Firebase Hosting|cdn|Static SPA on a global CDN",
+        "auth|Identity Platform|service|Issues ID tokens",
+        "agw|API Gateway|gateway|OpenAPI spec, JWT validation"
+      ]
+    },
+    {
+      "name": "Compute",
+      "components": [
+        "cr1|Cloud Run: orders|container|Autoscales to zero",
+        "cr2|Cloud Run: users|container|Autoscales to zero",
+        "crw|Cloud Run: worker|container|Pub/Sub push target",
+        "fn|Cloud Run function: thumbnails|function|Storage finalize trigger"
+      ]
+    },
+    {
+      "name": "Data and messaging",
+      "components": [
+        "fs|Firestore|db|Native mode, multi-region",
+        "gcs|Cloud Storage uploads|storage|Signed URL uploads",
+        "ps|Pub/Sub topic|queue|order.created events",
+        "dlq|Dead-letter topic|queue|Failed deliveries",
+        "ct|Cloud Tasks|queue|Rate-limited retries"
+      ]
+    },
+    {
+      "name": "Operations",
+      "components": [
+        "sm|Secret Manager|service|Third-party API keys",
+        "mon|Cloud Monitoring|service|SLOs and alerts",
+        "trace|Cloud Trace|service|Latency traces",
+        "log|Cloud Logging|service|Structured logs"
+      ]
+    },
+    {
+      "name": "Delivery",
+      "components": [
+        "ar|Artifact Registry|storage|Container images",
+        "cb|Cloud Build|service|Build and deploy revisions",
+        "sa|Service accounts|rect|One per service"
+      ]
+    }
+  ],
+  "flows": [
+    "user>fh|http|Load the SPA",
+    "user>auth|http|Sign in, receive ID token",
+    "user>agw|http|Call API with bearer token",
+    "agw>auth|http|Verify JWT",
+    "agw>cr1|http|Route /orders",
+    "agw>cr2|http|Route /users",
+    "cr1>fs|sql|Transactional writes",
+    "cr2>fs|sql|Profile documents",
+    "cr1>ps|event|Publish order.created",
+    "ps>crw|event|Push subscription",
+    "ps>dlq|event|After max delivery attempts",
+    "crw>ct|event|Defer slow external calls",
+    "ct>cr1|http|Delayed callbacks",
+    "crw>fs|sql|Update order status",
+    "cr2>gcs|file|Signed upload URL",
+    "gcs>fn|event|Object finalize event",
+    "fn>fs|sql|Store thumbnail path",
+    "sm>cr1|event|Mounted secret",
+    "cr1>trace|stream|Request traces",
+    "cr1>log|stream|Structured logs",
+    "log>mon|event|Log-based metrics",
+    "cb>ar|file|Push image",
+    "ar>cr1|file|Deploy revision",
+    "ar>cr2|file|Deploy revision",
+    "sa>cr1|event|Runtime identity"
+  ],
+  "notes": [
+    "Set max instances and concurrency per Cloud Run service. Without a cap, a traffic spike can overwhelm Firestore or downstream APIs.",
+    "Pub/Sub delivery is at-least-once, so handlers must be idempotent. Dead-letter topics need an alert on backlog.",
+    "Use min instances of 1 on latency-sensitive services to avoid cold starts; the cost is small versus the p99 gain."
+  ],
+  "level": "standard"
+}

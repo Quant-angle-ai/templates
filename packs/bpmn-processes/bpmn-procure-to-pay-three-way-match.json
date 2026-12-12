@@ -1,0 +1,78 @@
+{
+  "slug": "bpmn-procure-to-pay-three-way-match",
+  "title": "Procure-to-pay BPMN process with three-way match",
+  "description": "End-to-end procure-to-pay flow from requisition to supplier payment, drawn with lanes for requester, procurement, supplier and accounts payable. Shows approval gateway, purchase order, goods receipt, invoice capture, three-way match against PO and receipt, tolerance check and payment run. For finance ops and ERP teams documenting controls.",
+  "domain": "bpmn-processes",
+  "domainName": "BPMN business processes",
+  "level": "standard",
+  "kind": "workflow",
+  "direction": "RIGHT",
+  "tags": [
+    "procure-to-pay",
+    "bpmn",
+    "three-way-match",
+    "accounts-payable",
+    "procurement",
+    "p2p"
+  ],
+  "tiers": [
+    {
+      "name": "Requester",
+      "components": [
+        "need|Need identified|wf_trigger",
+        "req|Raise purchase requisition|wf_action"
+      ]
+    },
+    {
+      "name": "Procurement",
+      "components": [
+        "appr|Requisition approved?|wf_condition|budget and policy",
+        "po|Create purchase order|wf_action",
+        "send|Send PO to supplier|wf_action"
+      ]
+    },
+    {
+      "name": "Supplier and warehouse",
+      "components": [
+        "ship|Ship goods or deliver service|wf_action",
+        "grn|Post goods receipt|wf_action"
+      ]
+    },
+    {
+      "name": "Accounts payable",
+      "components": [
+        "inv|Capture supplier invoice|wf_action",
+        "match|Three-way match|wf_action|PO, receipt, invoice",
+        "tol|Within tolerance?|wf_condition",
+        "exc|Resolve mismatch|wf_action",
+        "due|Wait until due date|wf_wait",
+        "pay|Execute payment run|wf_action",
+        "gl|Post to ledger|db"
+      ]
+    }
+  ],
+  "flows": [
+    "need>req|event|Demand raised",
+    "req>appr|file|Submit requisition",
+    "appr>po|event|Yes: approved",
+    "appr>req|event|No: revise or cancel",
+    "po>send|file|Issue PO",
+    "send>ship|file|PO acknowledged",
+    "ship>grn|event|Goods arrive",
+    "ship>inv|file|Supplier invoices",
+    "inv>match|file|Invoice data",
+    "grn>match|file|Receipt quantity",
+    "po>match|file|Ordered price and qty",
+    "match>tol|event|Variance computed",
+    "tol>due|event|Yes: clean match",
+    "tol>exc|event|No: blocked",
+    "exc>match|event|Corrected, rematch",
+    "due>pay|event|Terms reached",
+    "pay>gl|sql|Settle payable"
+  ],
+  "notes": [
+    "Match on quantity and unit price with a tolerance (for example 2 percent or a fixed amount) so small freight or rounding differences do not block invoices.",
+    "Wait until the due date, not the invoice date, to pay: early payment destroys working capital unless an early-pay discount justifies it.",
+    "Segregation of duties: the requester, approver and payer must be different people."
+  ]
+}

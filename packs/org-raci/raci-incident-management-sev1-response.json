@@ -1,0 +1,94 @@
+{
+  "slug": "raci-incident-management-sev1-response",
+  "title": "RACI chart for incident management and Sev-1 response",
+  "description": "RACI for production incident response from detection to postmortem, naming one accountable role for each step: severity declaration, mitigation, customer communications, executive escalation, root cause analysis and action-item follow-through. Roles include incident commander, on-call engineer, comms lead, service owner and support. For SRE and engineering managers.",
+  "domain": "org-raci",
+  "domainName": "Org charts & RACI",
+  "level": "standard",
+  "kind": "workflow",
+  "tags": [
+    "raci",
+    "incident-management",
+    "sre",
+    "on-call",
+    "postmortem",
+    "sev1"
+  ],
+  "tiers": [
+    {
+      "name": "Roles",
+      "components": [
+        "ic|Incident commander|actor",
+        "oc|On-call engineer|actor",
+        "cm|Communications lead|actor",
+        "own|Service owner|actor",
+        "sup|Customer support|actor",
+        "exe|Engineering executive|actor"
+      ]
+    },
+    {
+      "name": "Detect and respond",
+      "components": [
+        "sev|Declare severity and page responders|wf_action",
+        "mit|Triage and mitigate impact|wf_action",
+        "esc|Escalate to executives and partners|wf_action"
+      ]
+    },
+    {
+      "name": "Communicate",
+      "components": [
+        "stat|Update status page and customers|wf_action",
+        "int|Brief internal stakeholders hourly|wf_action"
+      ]
+    },
+    {
+      "name": "Learn and prevent",
+      "components": [
+        "rca|Run root cause analysis|wf_action",
+        "pm|Publish blameless postmortem|wf_action",
+        "act|Track corrective actions to closure|wf_action"
+      ]
+    }
+  ],
+  "flows": [
+    "ic>sev|event|Accountable",
+    "oc>sev|file|Responsible",
+    "exe>sev|stream|Informed",
+    "ic>mit|event|Accountable",
+    "oc>mit|file|Responsible",
+    "own>mit|file|Responsible",
+    "cm>mit|http|Consulted",
+    "sup>mit|stream|Informed",
+    "ic>esc|event|Accountable",
+    "cm>esc|file|Responsible",
+    "exe>esc|stream|Informed",
+    "sup>esc|stream|Informed",
+    "cm>stat|event|Accountable and Responsible",
+    "sup>stat|file|Responsible",
+    "ic>stat|http|Consulted",
+    "exe>stat|stream|Informed",
+    "cm>int|event|Accountable and Responsible",
+    "ic>int|http|Consulted",
+    "own>int|http|Consulted",
+    "exe>int|stream|Informed",
+    "sup>int|stream|Informed",
+    "own>rca|event|Accountable and Responsible",
+    "oc>rca|file|Responsible",
+    "ic>rca|http|Consulted",
+    "exe>rca|stream|Informed",
+    "own>pm|event|Accountable and Responsible",
+    "ic>pm|http|Consulted",
+    "oc>pm|http|Consulted",
+    "sup>pm|http|Consulted",
+    "exe>pm|stream|Informed",
+    "exe>act|event|Accountable",
+    "own>act|file|Responsible",
+    "ic>act|http|Consulted",
+    "oc>act|stream|Informed"
+  ],
+  "notes": [
+    "The incident commander coordinates and decides; they should not be the person debugging. Split the roles as soon as the incident exceeds one responder.",
+    "Separate communications from command so customer updates stay on a fixed cadence (for example every 30 minutes) even when the technical picture is unclear.",
+    "Make an executive Accountable for corrective actions: postmortems without an owner with budget authority produce action items that never ship."
+  ]
+}

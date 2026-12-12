@@ -1,0 +1,77 @@
+{
+  "slug": "bpmn-employee-onboarding-process",
+  "title": "Employee onboarding BPMN process from offer to day 90",
+  "description": "Employee onboarding process in BPMN style across HR, IT, hiring manager and new hire lanes. Covers offer acceptance, background check gateway, pre-boarding paperwork, equipment provisioning, day-one orientation, 30-60-90 check-ins and probation review. For HR operations and people leaders standardising hiring handoffs.",
+  "domain": "bpmn-processes",
+  "domainName": "BPMN business processes",
+  "level": "standard",
+  "kind": "workflow",
+  "direction": "RIGHT",
+  "tags": [
+    "onboarding",
+    "bpmn",
+    "hr-process",
+    "new-hire",
+    "people-ops",
+    "workflow"
+  ],
+  "tiers": [
+    {
+      "name": "HR operations",
+      "components": [
+        "acc|Offer accepted|wf_trigger",
+        "bg|Background check clear?|wf_condition",
+        "paper|Send contract and forms|wf_action",
+        "orient|Run orientation|wf_action",
+        "probe|Probation review|wf_action"
+      ]
+    },
+    {
+      "name": "IT provisioning",
+      "components": [
+        "acct|Create accounts and access|wf_action",
+        "kit|Ship laptop and badge|wf_action",
+        "train|Security awareness training|wf_action"
+      ]
+    },
+    {
+      "name": "Hiring manager",
+      "components": [
+        "plan|Prepare 30-60-90 plan|wf_action",
+        "buddy|Assign onboarding buddy|wf_action",
+        "chk|Run 30-60-90 check-ins|wf_loop"
+      ]
+    },
+    {
+      "name": "New hire",
+      "components": [
+        "sign|Sign and return forms|wf_action",
+        "day1|Start date|wf_wait",
+        "ramp|Ramp up on role goals|wf_action"
+      ]
+    }
+  ],
+  "flows": [
+    "acc>bg|event|Start screening",
+    "bg>paper|event|Yes: cleared",
+    "bg>acc|event|No: rescind or escalate",
+    "paper>sign|file|Contract packet",
+    "sign>acct|file|Verified identity",
+    "paper>plan|event|Notify manager",
+    "plan>buddy|event|Plan drafted",
+    "acct>kit|event|Accounts ready",
+    "kit>day1|event|Kit delivered",
+    "buddy>day1|event|Buddy confirmed",
+    "day1>orient|event|Day one",
+    "orient>train|event|Assign courses",
+    "train>ramp|event|Access unlocked",
+    "ramp>chk|event|Goals set",
+    "chk>probe|file|Feedback summary",
+    "probe>ramp|event|Needs support plan"
+  ],
+  "notes": [
+    "Start IT provisioning at offer acceptance, not at the start date; day-one laptop and login failures are the top new-hire complaint.",
+    "Name a buddy who is not the manager so the new hire has a safe place to ask basic questions.",
+    "Gate the background check before sending equipment, and keep an explicit rescind path."
+  ]
+}

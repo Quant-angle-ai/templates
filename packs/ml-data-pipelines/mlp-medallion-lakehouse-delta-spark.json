@@ -1,0 +1,97 @@
+{
+  "slug": "mlp-medallion-lakehouse-delta-spark",
+  "title": "Medallion lakehouse architecture with Delta Lake and Spark",
+  "domain": "ml-data-pipelines",
+  "domainName": "Data & ML pipelines",
+  "description": "Bronze, silver and gold layers on Delta Lake: Debezium CDC, Airbyte syncs and Auto Loader land raw data, Spark Structured Streaming cleans it with expectations and a quarantine table, dbt builds gold marts, and Unity Catalog governs access. For data engineers designing a lakehouse.",
+  "tags": [
+    "medallion",
+    "lakehouse",
+    "delta-lake",
+    "spark",
+    "dbt",
+    "data-engineering"
+  ],
+  "tiers": [
+    {
+      "name": "Sources",
+      "components": [
+        "pg|Orders Postgres|db|OLTP source",
+        "saas|SaaS APIs|cloud|Salesforce, Stripe",
+        "files|Partner file drops|storage|CSV and JSON on S3"
+      ]
+    },
+    {
+      "name": "Ingestion",
+      "components": [
+        "dbz|Debezium CDC|service|Row-level change events",
+        "kafka|Kafka topics|queue|Raw change feed",
+        "airbyte|Airbyte connectors|service|Incremental API syncs",
+        "autoload|Auto Loader|function|Schema-inferred file ingest"
+      ]
+    },
+    {
+      "name": "Bronze",
+      "components": [
+        "bronze|Bronze Delta tables|storage|Raw, append-only history",
+        "orch|Workflow orchestrator|wf_trigger|Schedules and retries"
+      ]
+    },
+    {
+      "name": "Silver",
+      "components": [
+        "spark|Spark Structured Streaming|service|MERGE upserts",
+        "dq|Expectations|function|Null, range, dedupe rules",
+        "silver|Silver Delta tables|storage|Cleaned, typed, deduped",
+        "quar|Quarantine table|db|Rejected rows with reasons"
+      ]
+    },
+    {
+      "name": "Gold",
+      "components": [
+        "dbt|dbt models|service|Dimensional modeling",
+        "gold|Gold marts|storage|Business aggregates",
+        "feat|Feature tables|storage|Reused by ML"
+      ]
+    },
+    {
+      "name": "Governance and consumption",
+      "components": [
+        "uc|Unity Catalog|service|Lineage and ACLs",
+        "sql|SQL warehouse|service|Serverless queries",
+        "bi|BI dashboards|browser|Tableau or Looker",
+        "ml|ML training jobs|service|Reads feature tables"
+      ]
+    }
+  ],
+  "flows": [
+    "pg>dbz|sql|WAL changes",
+    "dbz>kafka|event|Change events",
+    "saas>airbyte|http|Incremental pulls",
+    "files>autoload|file|New files detected",
+    "kafka>bronze|stream|Append raw events",
+    "airbyte>bronze|file|Land raw batches",
+    "autoload>bronze|file|Land raw files",
+    "bronze>spark|stream|Read change feed",
+    "orch>spark|event|Schedule and retry",
+    "spark>dq|event|Validate micro-batch",
+    "dq>silver|sql|MERGE clean rows",
+    "dq>quar|sql|Route failures",
+    "silver>dbt|sql|Conformed entities",
+    "orch>dbt|event|Run after silver",
+    "dbt>gold|sql|Build marts",
+    "silver>feat|sql|Derive features",
+    "gold>sql|sql|Serve queries",
+    "sql>bi|http|Dashboard queries",
+    "feat>ml|file|Training sets",
+    "uc>silver|event|Row-level ACLs",
+    "uc>gold|event|Column masking"
+  ],
+  "notes": [
+    "Keep bronze append-only and keep the raw payload: when a silver rule turns out to be wrong you can replay history instead of re-extracting from sources.",
+    "Quarantine failed rows rather than dropping or failing the stream; one malformed record should never stall the pipeline, but it must stay visible and countable.",
+    "Silver MERGE on a business key makes streaming idempotent, so at-least-once delivery from Kafka does not create duplicates.",
+    "Gold is a contract with consumers: version marts and change them through dbt tests, not by editing tables."
+  ],
+  "level": "standard"
+}

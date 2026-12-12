@@ -1,0 +1,90 @@
+{
+  "slug": "mlp-realtime-fraud-feature-pipeline",
+  "title": "Real-time fraud detection feature pipeline with Flink and Feast",
+  "domain": "ml-data-pipelines",
+  "domainName": "Data & ML pipelines",
+  "description": "Card transactions flow through Kafka into Flink sliding-window aggregates and velocity checks, land in a Redis online store for sub-millisecond lookups and an Iceberg offline store for training. A scoring service combines an XGBoost model with rules, and chargeback labels close the loop. For fraud and payments ML teams.",
+  "tags": [
+    "fraud-detection",
+    "flink",
+    "kafka",
+    "feature-store",
+    "feast",
+    "real-time-ml"
+  ],
+  "tiers": [
+    {
+      "name": "Events",
+      "components": [
+        "app|Payments app|mobile|Card-present and online",
+        "gw|Payment gateway|gateway|Authorization requests",
+        "kafka|Transactions topic|queue|Keyed by card id"
+      ]
+    },
+    {
+      "name": "Stream processing",
+      "components": [
+        "flink|Flink feature job|service|Sliding-window aggregates",
+        "enrich|Enrichment join|function|Merchant and device risk",
+        "geo|Velocity checks|function|Impossible-travel flags"
+      ]
+    },
+    {
+      "name": "Feature store",
+      "components": [
+        "redis|Redis online store|cache|Sub-ms lookups",
+        "feast|Feast registry|service|Definitions and TTLs",
+        "iceberg|Iceberg offline store|storage|Point-in-time history"
+      ]
+    },
+    {
+      "name": "Scoring",
+      "components": [
+        "scorer|Fraud scoring service|service|Inside the auth path",
+        "model|XGBoost model|function|Versioned artifact",
+        "rules|Rules engine|service|Hard blocks, allowlists",
+        "dec|Decision|diamond|Approve, step-up, decline"
+      ]
+    },
+    {
+      "name": "Feedback loop",
+      "components": [
+        "case|Case management|browser|Analyst review",
+        "labels|Chargeback labels|db|Arrive days later",
+        "train|Retraining job|service|Weekly, point-in-time joins",
+        "mon|Drift monitor|service|PSI on feature values"
+      ]
+    }
+  ],
+  "flows": [
+    "app>gw|http|Payment attempt",
+    "gw>kafka|event|Publish transaction",
+    "kafka>flink|stream|Consume events",
+    "flink>enrich|stream|Windowed counts",
+    "enrich>geo|stream|Add device and merchant risk",
+    "geo>redis|stream|Upsert fresh features",
+    "flink>iceberg|file|Append for training",
+    "feast>redis|event|Schema and TTLs",
+    "feast>iceberg|event|Offline definitions",
+    "gw>scorer|grpc|Score request",
+    "scorer>redis|grpc|Fetch features",
+    "scorer>model|grpc|Predict probability",
+    "scorer>rules|grpc|Apply rules",
+    "model>dec|event|Risk score",
+    "rules>dec|event|Hard decisions",
+    "dec>gw|grpc|Return verdict",
+    "dec>case|event|Queue borderline cases",
+    "case>labels|sql|Analyst outcomes",
+    "labels>train|sql|Confirmed fraud",
+    "iceberg>train|file|Point-in-time joins",
+    "train>model|file|Promote new version",
+    "redis>mon|stream|Online distributions",
+    "mon>train|event|Trigger retrain"
+  ],
+  "notes": [
+    "The same Flink job should write the online and offline stores; two code paths for one feature is how training-serving skew appears.",
+    "Fraud labels arrive days late, so train on point-in-time features with a label-maturity cutoff or recent fraud will look like legitimate traffic.",
+    "Budget the whole auth path: feature fetch plus inference usually has 20 to 50 ms. Fail open to rules-only scoring if Redis is slow."
+  ],
+  "level": "advanced"
+}

@@ -1,0 +1,89 @@
+{
+ "slug": "ecom-order-management-system-oms-lifecycle",
+ "title": "Order management system (OMS) lifecycle from checkout to fulfilment",
+ "description": "Order lifecycle in an e-commerce OMS: cart checkout creates an order, payment authorization and fraud review gate it, inventory is allocated, a routing engine picks the fulfilment node, shipments are tracked and invoices captured. For architects designing order state machines and event flows.",
+ "domain": "ecommerce-systems",
+ "domainName": "E-commerce systems",
+ "level": "standard",
+ "tags": [
+  "oms",
+  "order-management",
+  "e-commerce",
+  "order-lifecycle",
+  "fulfillment",
+  "event-driven"
+ ],
+ "tiers": [
+  {
+   "name": "Customer channels",
+   "components": [
+    "web|Web storefront|browser|checkout and order status",
+    "app|Mobile app|mobile|same order API",
+    "cs|Customer service console|actor|edits and cancels orders"
+   ]
+  },
+  {
+   "name": "Order core",
+   "components": [
+    "api|Order API|gateway|validates and idempotent create",
+    "ord|Order service|service|order state machine",
+    "bus|Order event bus|queue|OrderPlaced, Allocated, Shipped",
+    "pri|Pricing and promotions|service|re-check price at placement"
+   ]
+  },
+  {
+   "name": "Gates",
+   "components": [
+    "pay|Payment service|service|authorize now, capture on ship",
+    "fraud|Fraud screening|function|accept, review, reject",
+    "inv|Inventory service|service|allocate stock"
+   ]
+  },
+  {
+   "name": "Fulfilment",
+   "components": [
+    "rte|Order routing engine|function|cost and speed rules",
+    "wms|Warehouse system|service|pick, pack, ship",
+    "car|Carrier integration|cloud|labels and tracking",
+    "store|Store pickup node|service|ship from store"
+   ]
+  },
+  {
+   "name": "After sale",
+   "components": [
+    "inv2|Invoicing and tax|service|invoice on shipment",
+    "note|Notification service|service|email and push updates",
+    "dw|Order analytics store|db|reporting"
+   ]
+  }
+ ],
+ "flows": [
+  "web>api|http|place order",
+  "app>api|http|place order",
+  "api>pri|grpc|validate prices",
+  "api>ord|grpc|create order with idempotency key",
+  "ord>pay|grpc|authorize payment",
+  "ord>fraud|grpc|screen order",
+  "fraud>ord|event|accept or hold for review",
+  "cs>ord|http|cancel or amend before pick",
+  "ord>inv|grpc|allocate stock",
+  "ord>bus|event|OrderPlaced",
+  "bus>rte|event|ready to route",
+  "rte>wms|grpc|release to warehouse",
+  "rte>store|grpc|release to store",
+  "wms>car|http|create shipment label",
+  "car>bus|event|tracking events",
+  "wms>bus|event|Shipped",
+  "bus>pay|event|capture on shipment",
+  "bus>inv2|event|create invoice",
+  "bus>note|event|ship confirmation",
+  "bus>dw|stream|order facts",
+  "note>web|event|order status update",
+  "store>bus|event|ready for pickup"
+ ],
+ "notes": [
+  "Capture payment on shipment, not placement: authorization holds funds while splits, backorders and cancellations remain cheap to reverse.",
+  "Make every transition an idempotent event with an order version; retries and warehouse callbacks will arrive twice and out of order.",
+  "Separate orders from shipments: one order commonly becomes several shipments, and each needs its own status, tracking and invoice line."
+ ]
+}

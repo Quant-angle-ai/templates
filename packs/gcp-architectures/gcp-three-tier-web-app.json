@@ -1,0 +1,94 @@
+{
+  "slug": "gcp-three-tier-web-app",
+  "title": "Google Cloud three-tier web app architecture with Load Balancing, Compute Engine and Cloud SQL",
+  "domain": "gcp-architectures",
+  "domainName": "Google Cloud reference architectures",
+  "description": "A classic three-tier web app on Google Cloud: Cloud DNS and a global external Application Load Balancer with Cloud Armor and Cloud CDN, a regional managed instance group with Memorystore and Pub/Sub workers, and a high-availability Cloud SQL primary with a read replica reached over private IP. A solid first production layout.",
+  "tags": [
+    "gcp",
+    "three-tier",
+    "web-app",
+    "cloud-load-balancing",
+    "compute-engine",
+    "cloud-sql",
+    "managed-instance-group",
+    "beginner"
+  ],
+  "style": "paper",
+  "tiers": [
+    {
+      "name": "Edge",
+      "components": [
+        "user|Users|actor|Browsers and mobile apps",
+        "dns|Cloud DNS|service|A record to anycast IP",
+        "armor|Cloud Armor|gateway|WAF and rate-limit policy",
+        "cdn|Cloud CDN|cdn|Caches static content",
+        "gcs|Cloud Storage bucket|storage|Static assets backend bucket"
+      ]
+    },
+    {
+      "name": "Load balancing and egress",
+      "components": [
+        "glb|External Application Load Balancer|lb|Global anycast, TLS termination",
+        "nat|Cloud NAT|gateway|Egress without public IPs"
+      ]
+    },
+    {
+      "name": "Application tier",
+      "components": [
+        "mig|Regional managed instance group|cluster|Autoscaled across 3 zones",
+        "redis|Memorystore for Redis|cache|Sessions and hot reads",
+        "ps|Pub/Sub topic|queue|Decouples slow jobs",
+        "wk|Worker instances|service|Pull subscription consumers",
+        "sm|Secret Manager|service|Database credentials",
+        "sa|Service account|rect|Least-privilege identity"
+      ]
+    },
+    {
+      "name": "Data tier",
+      "components": [
+        "sql|Cloud SQL primary (HA)|db|Regional, automatic failover",
+        "rep|Cloud SQL read replica|db|Read scaling",
+        "bkp|Automated backups|storage|Point-in-time recovery"
+      ]
+    },
+    {
+      "name": "Operations",
+      "components": [
+        "mon|Cloud Monitoring|service|Metrics, uptime checks, alerts",
+        "log|Cloud Logging|service|Request and app logs",
+        "iap|Identity-Aware Proxy|gateway|Admin SSH without a VPN"
+      ]
+    }
+  ],
+  "flows": [
+    "user>dns|http|Resolve domain",
+    "dns>glb|http|A record to anycast IP",
+    "user>glb|http|HTTPS request",
+    "armor>glb|event|Security policy attached",
+    "glb>cdn|http|Cache lookup",
+    "cdn>gcs|http|Static backend bucket",
+    "glb>mig|http|Dynamic backend service",
+    "mig>redis|sql|Session reads and writes",
+    "mig>sql|sql|Private IP via service access",
+    "mig>rep|sql|Read-only queries",
+    "sql>rep|stream|Async replication",
+    "sql>bkp|file|Backups and PITR logs",
+    "mig>ps|event|Publish jobs",
+    "ps>wk|event|Pull subscription",
+    "wk>sql|sql|Persist results",
+    "mig>nat|http|Outbound API calls",
+    "sm>mig|event|Secrets at startup",
+    "sa>mig|event|Attached identity",
+    "mig>mon|stream|Metrics and uptime",
+    "mig>log|stream|Application logs",
+    "glb>log|stream|Request logs",
+    "iap>mig|stream|Admin tunnels"
+  ],
+  "notes": [
+    "Instances have no public IPs: only the load balancer is internet-facing, and Cloud NAT provides egress.",
+    "Cloud SQL HA fails over to a standby in another zone automatically. The read replica is for read scaling, not failover.",
+    "Autoscale on load balancing utilization with a connection-draining period so deploys do not drop requests."
+  ],
+  "level": "standard"
+}

@@ -1,0 +1,87 @@
+{
+  "slug": "k8s-production-cluster-anatomy",
+  "title": "Kubernetes cluster architecture: control plane, nodes, CNI and CSI",
+  "description": "Anatomy of a production Kubernetes cluster: external load balancer and ingress controller, the control plane (kube-apiserver, etcd, scheduler, controller manager), worker nodes with kubelet and containerd, and the add-ons every cluster needs: CNI networking, CSI storage and CoreDNS. A first map for engineers learning how a request and a pod actually move.",
+  "domain": "kubernetes-platform",
+  "domainName": "Kubernetes & platform engineering",
+  "tags": [
+    "kubernetes",
+    "control-plane",
+    "etcd",
+    "kubelet",
+    "cni",
+    "csi",
+    "ingress"
+  ],
+  "level": "standard",
+  "kind": "architecture",
+  "tiers": [
+    {
+      "name": "Edge",
+      "components": [
+        "user|Client traffic|cloud|Internet users",
+        "lb|Cloud load balancer|lb|L4 entry, health checked",
+        "ing|Ingress controller|gateway|TLS, host and path routing"
+      ]
+    },
+    {
+      "name": "Control plane",
+      "components": [
+        "api|kube-apiserver|service|AuthN, authZ, admission",
+        "etcd|etcd|db|Raft quorum of 3 or 5",
+        "sched|kube-scheduler|service|Binds pods to nodes",
+        "cm|Controller manager|service|Reconciliation loops"
+      ]
+    },
+    {
+      "name": "Worker node",
+      "components": [
+        "kubelet|kubelet|service|Runs pods via CRI",
+        "cri|containerd|container|Container runtime",
+        "proxy|kube-proxy or eBPF|service|Service load balancing",
+        "pod|Application pods|cluster|Your workloads"
+      ]
+    },
+    {
+      "name": "Add-ons",
+      "components": [
+        "cni|CNI plugin|service|Pod IPs and policy",
+        "csi|CSI driver|service|Provision and attach volumes",
+        "dns|CoreDNS|service|Service discovery"
+      ]
+    },
+    {
+      "name": "Storage and images",
+      "components": [
+        "pv|Persistent volume|storage|Cloud block disk",
+        "reg|Container registry|storage|Signed images"
+      ]
+    }
+  ],
+  "flows": [
+    "user>lb|http|HTTPS requests",
+    "lb>ing|http|Forward to node ports",
+    "ing>pod|http|Route by host and path",
+    "api>etcd|grpc|Persist cluster state",
+    "sched>api|grpc|Watch pending pods, bind",
+    "cm>api|grpc|Watch objects, reconcile",
+    "kubelet>api|grpc|Watch assigned pods, report status",
+    "kubelet>cri|grpc|CRI: create sandbox and containers",
+    "cri>reg|http|Pull image layers",
+    "cri>pod|event|Start containers",
+    "kubelet>cni|grpc|Set up pod network",
+    "cni>pod|stream|Assign pod IP, enforce policy",
+    "proxy>api|grpc|Watch Services and EndpointSlices",
+    "proxy>pod|stream|Load-balance Service IPs",
+    "pod>dns|http|Resolve service names",
+    "dns>api|grpc|Watch Services",
+    "kubelet>csi|grpc|Request volume mount",
+    "csi>pv|event|Provision and attach",
+    "pv>pod|file|Mount into container"
+  ],
+  "notes": [
+    "Only the API server talks to etcd. Every other component goes through it, which is why API server availability and etcd disk latency (fsync under 10 ms) decide cluster health.",
+    "Run 3 control plane nodes across zones. etcd needs a majority: losing 2 of 3 members makes the cluster read-only until quorum returns.",
+    "The data path (client to ingress to pod) keeps working if the control plane is down; only changes (scaling, scheduling, new pods) stop."
+  ]
+}

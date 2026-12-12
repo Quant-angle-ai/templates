@@ -1,0 +1,91 @@
+{
+ "slug": "fin-3d-secure-2-card-checkout-flow",
+ "title": "3-D Secure 2 (EMV 3DS) card checkout authentication flow",
+ "description": "Browser-based EMV 3-D Secure 2 checkout: the 3DS Server builds the AReq, the card scheme Directory Server routes it to the issuer ACS, risk scoring decides frictionless approval or an OTP/biometric challenge, and the authentication value (CAVV/ECI) is passed into the authorization. For payments engineers adding SCA to a checkout.",
+ "domain": "fintech-flows",
+ "domainName": "Fintech payment flows",
+ "level": "standard",
+ "tags": [
+  "3d-secure",
+  "emv-3ds",
+  "sca",
+  "card-payments",
+  "psd2",
+  "checkout"
+ ],
+ "tiers": [
+  {
+   "name": "Cardholder side",
+   "components": [
+    "shop|Cardholder|actor|enters card and confirms",
+    "app|Merchant checkout page|browser|3DS Requestor environment",
+    "chal|Challenge screen|browser|OTP or biometric in iframe",
+    "dfp|Device data collector|function|browser fields for AReq"
+   ]
+  },
+  {
+   "name": "Merchant and acquirer",
+   "components": [
+    "mpi|3DS Server|service|builds AReq, validates ARes",
+    "ord|Order service|service|challenge preference and result",
+    "psp|Payment gateway|gateway|authorization with CAVV and ECI",
+    "acq|Acquirer processor|service|ISO 8583 or scheme API"
+   ]
+  },
+  {
+   "name": "Card scheme",
+   "components": [
+    "ds|Directory Server|service|routes by card range",
+    "net|Card network switch|cloud|authorization routing",
+    "rng|Card range registry|db|ACS and 3DS Server ranges"
+   ]
+  },
+  {
+   "name": "Issuer",
+   "components": [
+    "acs|Access Control Server|service|decides frictionless or challenge",
+    "risk|Issuer risk engine|function|device, history, amount",
+    "rba|Authenticator service|service|OTP or app push",
+    "auth|Issuer authorization host|service|funds and fraud checks",
+    "bank|Issuer banking app|mobile|push approval option"
+   ]
+  }
+ ],
+ "flows": [
+  "shop>app|http|card details and pay click",
+  "app>mpi|http|initiate authentication",
+  "mpi>app|http|3DS Method URL and challenge URL",
+  "app>acs|http|3DS Method iframe fingerprint",
+  "mpi>ds|http|AReq with device and order data",
+  "ds>acs|http|route AReq to issuer ACS",
+  "acs>risk|grpc|score transaction risk",
+  "risk>acs|grpc|low, medium or high risk",
+  "acs>ds|http|ARes: Y frictionless or C challenge",
+  "ds>mpi|http|ARes then RReq with status and CAVV",
+  "app>dfp|event|collect browser data",
+  "dfp>mpi|http|browser fields",
+  "ord>mpi|http|order data and preferences",
+  "ds>rng|sql|look up card range",
+  "rba>bank|event|push approval request",
+  "bank>rba|http|approve in app",
+  "app>chal|http|CReq in challenge iframe",
+  "chal>shop|event|prompt for OTP or fingerprint",
+  "chal>rba|http|submit the cardholder response",
+  "rba>acs|grpc|verified or failed",
+  "mpi>ord|event|authentication outcome",
+  "mpi>psp|http|authentication value and ECI",
+  "psp>acq|stream|authorization with 3DS data",
+  "acq>net|stream|ISO 8583 authorization request",
+  "net>auth|stream|route to issuing BIN",
+  "auth>net|stream|approve or decline code"
+ ],
+ "notes": [
+  "Frictionless flow skips the challenge entirely, so send as much browser and order data in the AReq as you can; richer data lowers challenge rates.",
+  "Only a fully authenticated result (ECI 05 or 02 equivalents) shifts fraud liability to the issuer; an attempted result does not always.",
+  "Never treat the front-channel return as proof: trust only the RReq or ARes validated by your 3DS Server."
+ ],
+ "sources": [
+  "EMVCo, EMV 3-D Secure Protocol and Core Functions Specification v2.3",
+  "EU Directive 2015/2366 (PSD2), strong customer authentication requirements"
+ ]
+}

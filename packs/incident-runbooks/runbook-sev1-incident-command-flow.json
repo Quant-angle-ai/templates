@@ -1,0 +1,86 @@
+{
+  "slug": "runbook-sev1-incident-command-flow",
+  "title": "SEV1 incident response runbook: command, comms and resolution",
+  "description": "A step-by-step SEV1 incident flow for engineering teams: page and acknowledge, declare and assign an Incident Commander with ops, comms and scribe roles, triage with a recent-change check, mitigate first, keep stakeholders updated on a fixed cadence, verify recovery, and schedule the postmortem.",
+  "domain": "incident-runbooks",
+  "domainName": "Incident runbooks",
+  "tags": [
+    "incident-response",
+    "sev1",
+    "incident-commander",
+    "on-call",
+    "runbook",
+    "sre"
+  ],
+  "level": "standard",
+  "kind": "workflow",
+  "tiers": [
+    {
+      "name": "Detect",
+      "components": [
+        "alert|SLO burn alert or customer report|wf_trigger|Fast-burn page",
+        "ack|On-call acknowledges|wf_action|Target under 5 minutes",
+        "sev|Customer-impacting outage?|wf_condition|SEV1 criteria met?",
+        "tkt|Handle as SEV2 or SEV3|wf_action|Normal ticket process"
+      ]
+    },
+    {
+      "name": "Declare",
+      "components": [
+        "decl|Declare incident, open channel|wf_action|Chat room and video bridge",
+        "ic|Assign Incident Commander|wf_action|IC coordinates, not debugs",
+        "roles|Assign ops, comms, scribe|wf_action|One person per role"
+      ]
+    },
+    {
+      "name": "Mitigate",
+      "components": [
+        "triage|Triage and form hypotheses|wf_action|Dashboards, logs, traces",
+        "chg|Recent change?|wf_condition|Deploys, flags, config",
+        "rb|Roll back or disable flag|wf_action|Fastest safe mitigation",
+        "fix|Failover, scale or shed load|wf_action|When no change is to blame"
+      ]
+    },
+    {
+      "name": "Communicate",
+      "components": [
+        "stat|Post status page update|wf_action|First post within 15 minutes",
+        "upd|Update every 30 minutes|wf_wait|Even when nothing changed",
+        "exec|Brief executives and support|wf_action|Impact, ETA, next update"
+      ]
+    },
+    {
+      "name": "Resolve",
+      "components": [
+        "ver|Recovered on SLIs?|wf_condition|Steady for 30 minutes",
+        "res|Resolve and stand down|wf_action|Close channel, final post",
+        "pm|Schedule postmortem|wf_action|Within 5 business days"
+      ]
+    }
+  ],
+  "flows": [
+    "alert>ack|event|Page delivered",
+    "ack>sev|event|Assess impact",
+    "sev>decl|event|Yes, SEV1",
+    "sev>tkt|event|No, lower severity",
+    "decl>ic|event|Page IC",
+    "ic>roles|event|Delegate roles",
+    "roles>triage|event|Ops lead investigates",
+    "roles>stat|event|Comms lead drafts post",
+    "triage>chg|event|Check change log",
+    "chg>rb|event|Yes, change found",
+    "chg>fix|event|No change found",
+    "rb>ver|event|Mitigation applied",
+    "fix>ver|event|Mitigation applied",
+    "ver>triage|event|Not recovered, retriage",
+    "stat>upd|event|Start update cadence",
+    "upd>exec|event|Send summary",
+    "ver>res|event|Yes, recovered",
+    "res>pm|event|Hand to owner"
+  ],
+  "notes": [
+    "Mitigate before you diagnose: rolling back or flipping a flag restores service in minutes, while finding root cause can take hours. Root cause belongs in the postmortem.",
+    "The Incident Commander does not touch keyboards: decisions, delegation and the 30-minute update cadence, with an explicit handover after about 2 hours.",
+    "Rehearse with game days quarterly. A runbook nobody has run is a hypothesis."
+  ]
+}

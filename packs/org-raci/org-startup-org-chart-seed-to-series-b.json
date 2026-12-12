@@ -1,0 +1,79 @@
+{
+  "slug": "org-startup-org-chart-seed-to-series-b",
+  "title": "Startup org chart from seed to Series B with hiring order",
+  "description": "How a software startup org chart typically grows from two founders at seed to a leadership layer at Series B. Shows which role to hire first at each stage, who reports to whom, and where founders hand off sales, engineering management and finance. For founders and chiefs of staff planning hiring and spans of control.",
+  "domain": "org-raci",
+  "domainName": "Org charts & RACI",
+  "level": "standard",
+  "kind": "flow",
+  "tags": [
+    "org-chart",
+    "startup",
+    "hiring-plan",
+    "series-b",
+    "span-of-control",
+    "leadership"
+  ],
+  "tiers": [
+    {
+      "name": "Founders (seed)",
+      "components": [
+        "ceo|CEO and co-founder|actor|sales, fundraising",
+        "cto|CTO and co-founder|actor|architecture, first code"
+      ]
+    },
+    {
+      "name": "First hires (seed to A)",
+      "components": [
+        "eng|Founding engineers|cluster|4-8 builders",
+        "des|Product designer|actor",
+        "am|Founder-led sales support|actor|first account exec"
+      ]
+    },
+    {
+      "name": "Functional heads (Series A)",
+      "components": [
+        "vpe|VP Engineering|actor",
+        "hop|Head of Product|actor",
+        "hos|Head of Sales|actor",
+        "hcs|Head of Customer Success|actor",
+        "hpo|Head of People and Ops|actor"
+      ]
+    },
+    {
+      "name": "Leadership layer (Series B)",
+      "components": [
+        "cfo|CFO or finance lead|actor",
+        "cmo|Head of Marketing|actor",
+        "sec|Security and compliance lead|actor",
+        "dat|Head of Data|actor",
+        "em|Engineering managers|cluster|teams of 5-8"
+      ]
+    }
+  ],
+  "flows": [
+    "ceo>cto|file|Co-founders",
+    "ceo>vpe|file|Delegates engineering org",
+    "cto>eng|file|Technical direction",
+    "cto>des|file|Product design input",
+    "ceo>am|file|Closes first deals",
+    "ceo>hos|file|Hands off sales",
+    "ceo>hop|file|Hands off roadmap",
+    "ceo>hpo|file|Hands off hiring and ops",
+    "ceo>cfo|file|Board and budget",
+    "vpe>em|file|Manages managers",
+    "eng>em|file|Teams form around leads",
+    "hop>des|file|Design lead moves here",
+    "hos>hcs|file|Renewal handoff",
+    "hos>cmo|file|Pipeline partnership",
+    "hpo>sec|file|Compliance programme",
+    "cfo>dat|file|Metrics and reporting",
+    "vpe>sec|file|Secure engineering",
+    "cto>vpe|file|Hands off day-to-day mgmt"
+  ],
+  "notes": [
+    "Hire your first people manager when an engineer would otherwise report to the CTO with more than 8 direct reports; most startups hit this between 20 and 30 people.",
+    "Founders should hand off sales last, not first: keep closing deals until a Head of Sales has a repeatable playbook to inherit.",
+    "A finance lead before Series A is usually fractional; a full-time CFO only makes sense once audits, board reporting and multi-entity accounting arrive."
+  ]
+}

@@ -1,0 +1,90 @@
+{
+ "slug": "fhir-smart-on-fhir-ehr-launch-oauth2-flow",
+ "title": "SMART on FHIR app launch with OAuth 2.0 and PKCE from the EHR",
+ "description": "SMART App Launch (EHR launch) sequence: the clinician opens an app inside the EHR, the app discovers endpoints from .well-known/smart-configuration, redirects to the authorization server with launch, scope and aud, receives a code, exchanges it with PKCE for a token and patient context, then reads FHIR R4 resources. For app developers and EHR integrators.",
+ "domain": "fhir-healthcare",
+ "domainName": "Healthcare HL7 & FHIR flows",
+ "level": "standard",
+ "tags": [
+  "smart-on-fhir",
+  "oauth2",
+  "fhir-r4",
+  "ehr-launch",
+  "pkce",
+  "healthcare-apps"
+ ],
+ "tiers": [
+  {
+   "name": "Clinician workspace",
+   "components": [
+    "doc|Clinician|actor|opens patient chart",
+    "ehr|EHR user interface|browser|launches app with iss and launch",
+    "app|SMART app|browser|public client with PKCE"
+   ]
+  },
+  {
+   "name": "Authorization",
+   "components": [
+    "cfg|SMART configuration|document|.well-known/smart-configuration",
+    "az|Authorization server|service|authorize and token endpoints",
+    "login|User login and consent|browser|scopes shown to the clinician",
+    "ctx|Launch context store|db|patient and encounter",
+    "tokep|Token endpoint|gateway|code exchange, PKCE verify",
+    "tok|Refresh token store|db|rotation and revocation",
+    "pc|Patient picker|browser|standalone launch fallback"
+   ]
+  },
+  {
+   "name": "FHIR API",
+   "components": [
+    "gw|FHIR API gateway|gateway|checks bearer token and scopes",
+    "fhir|FHIR R4 server|service|Patient, Observation, Condition",
+    "aud|AuditEvent log|storage|access trail",
+    "scope|Scope policy engine|function|scopes vs resource type"
+   ]
+  },
+  {
+   "name": "Identity",
+   "components": [
+    "idp|Enterprise identity provider|service|OpenID Connect sign-in",
+    "jwks|Public keys (JWKS)|document|verifies id_token"
+   ]
+  }
+ ],
+ "flows": [
+  "doc>ehr|event|opens chart and launches app",
+  "ehr>ctx|sql|store launch context",
+  "ehr>app|http|redirect with iss and launch",
+  "app>cfg|http|GET smart-configuration",
+  "cfg>app|http|authorization and token URLs",
+  "app>az|http|authorize with code_challenge and scope",
+  "az>login|http|authenticate and approve scopes",
+  "login>idp|http|OIDC sign-in",
+  "idp>az|event|identity assertion",
+  "az>app|http|redirect with authorization code",
+  "app>tokep|http|code and code_verifier",
+  "tokep>az|grpc|validate code and challenge",
+  "az>ctx|sql|resolve launch context",
+  "tokep>tok|sql|issue refresh token",
+  "tokep>app|http|access token, patient, id_token",
+  "az>pc|http|no context: choose patient",
+  "pc>az|event|selected patient",
+  "gw>scope|grpc|check scope for resource",
+  "az>jwks|file|sign id_token",
+  "az>gw|event|token introspection config",
+  "app>gw|http|GET Patient with bearer token",
+  "gw>fhir|http|scope-checked request",
+  "fhir>app|http|FHIR Bundle response",
+  "gw>aud|event|log access"
+ ],
+ "notes": [
+  "Request the narrowest scopes (for example patient/Observation.read) and always send aud, the FHIR base URL, so tokens cannot be replayed at another server.",
+  "Public clients must use PKCE; confidential clients authenticate with a signed JWT, not a shared secret in a mobile or browser app.",
+  "Launch context comes from the token response (patient, encounter), never from a URL parameter the user can edit."
+ ],
+ "sources": [
+  "HL7 SMART App Launch Implementation Guide, HL7 International",
+  "HL7 FHIR R4 (v4.0.1), HL7 International, 2019",
+  "IETF RFC 6749, The OAuth 2.0 Authorization Framework; RFC 7636, Proof Key for Code Exchange"
+ ]
+}

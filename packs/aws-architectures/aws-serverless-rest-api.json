@@ -1,0 +1,99 @@
+{
+  "slug": "aws-serverless-rest-api",
+  "title": "AWS serverless REST API architecture with API Gateway, Lambda and DynamoDB",
+  "domain": "aws-architectures",
+  "domainName": "AWS reference architectures",
+  "description": "A serverless REST backend on AWS: CloudFront serves the single-page app, Cognito issues JWTs, WAF and API Gateway front per-resource Lambda functions that read and write DynamoDB, SQS decouples fulfilment work with a dead-letter queue, and SNS with SES sends receipts. Includes tracing, secrets and an infrastructure-as-code pipeline.",
+  "tags": [
+    "aws",
+    "serverless",
+    "rest-api",
+    "lambda",
+    "api-gateway",
+    "dynamodb",
+    "cognito",
+    "beginner"
+  ],
+  "style": "blueprint",
+  "tiers": [
+    {
+      "name": "Clients and edge",
+      "components": [
+        "user|Web and mobile clients|actor|SPA or native app",
+        "cf|CloudFront|cdn|Static site and caching",
+        "s3|S3 static site|storage|SPA bundle",
+        "waf|AWS WAF|gateway|Rate limiting and bot rules"
+      ]
+    },
+    {
+      "name": "Auth and API",
+      "components": [
+        "cog|Cognito user pool|service|Issues JWT access tokens",
+        "apigw|API Gateway REST API|gateway|Authorizer, throttling, stages"
+      ]
+    },
+    {
+      "name": "Compute",
+      "components": [
+        "fo|Lambda: orders|function|Handler for /orders",
+        "fu|Lambda: users|function|Handler for /users",
+        "fw|Lambda: processor|function|SQS event source mapping"
+      ]
+    },
+    {
+      "name": "Data and messaging",
+      "components": [
+        "ddb|DynamoDB table|db|On-demand, single-table design",
+        "s3up|S3 uploads bucket|storage|Presigned PUT uploads",
+        "sqs|SQS queue|queue|Buffers async work",
+        "dlq|Dead-letter queue|queue|Poison messages after retries",
+        "sns|SNS topic|queue|Fan-out notifications",
+        "ses|SES|service|Transactional email"
+      ]
+    },
+    {
+      "name": "Operations",
+      "components": [
+        "xr|X-Ray|service|End-to-end traces",
+        "cw|CloudWatch Logs|service|Structured JSON logs",
+        "sm|Secrets Manager|service|Third-party API keys",
+        "iam|Execution roles|rect|One role per function",
+        "cicd|SAM or CDK pipeline|service|Versioned deploys"
+      ]
+    }
+  ],
+  "flows": [
+    "user>cf|http|Load the single-page app",
+    "cf>s3|http|Static origin",
+    "user>cog|http|Sign in, receive JWT",
+    "user>waf|http|API call with bearer token",
+    "waf>apigw|http|Filtered requests",
+    "apigw>cog|http|Validate token",
+    "apigw>fo|http|Invoke orders",
+    "apigw>fu|http|Invoke users",
+    "fo>ddb|sql|Conditional writes",
+    "fu>ddb|sql|Profile reads and updates",
+    "fu>s3up|http|Issue presigned upload URL",
+    "user>s3up|file|Upload directly to S3",
+    "fo>sqs|event|Enqueue fulfilment",
+    "sqs>fw|event|Batch poll",
+    "sqs>dlq|event|After maxReceiveCount",
+    "fw>ddb|sql|Update order status",
+    "fw>sns|event|Publish order.completed",
+    "sns>ses|event|Email receipt",
+    "sm>fw|event|Load keys at cold start",
+    "iam>fo|event|Scoped execution role",
+    "iam>fu|event|Scoped execution role",
+    "fo>xr|stream|Trace segments",
+    "fo>cw|stream|Application logs",
+    "apigw>cw|stream|Access logs",
+    "cicd>apigw|file|Deploy stages",
+    "cicd>fo|file|Publish versions and aliases"
+  ],
+  "notes": [
+    "Design DynamoDB around access patterns first: choose partition keys that spread load and add GSIs only for query shapes you really run.",
+    "Set Lambda reserved concurrency on the processor and a redrive policy to the DLQ, so a traffic spike or poison message cannot exhaust account concurrency.",
+    "API Gateway caching and usage plans protect the backend, but the real cost driver at scale is request count. Compare REST and HTTP API before committing."
+  ],
+  "level": "standard"
+}

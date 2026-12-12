@@ -1,0 +1,102 @@
+{
+  "slug": "azure-three-tier-web-app",
+  "title": "Azure three-tier web app architecture with Front Door, App Service and Azure SQL",
+  "domain": "azure-architectures",
+  "domainName": "Azure reference architectures",
+  "description": "A zone-redundant three-tier web application on Azure: Azure DNS and Front Door with WAF, Application Gateway, App Service with deployment slots and Redis cache, Service Bus and Functions for background work, and an Azure SQL database with an active geo-replica reached over private endpoints. Includes managed identity, Key Vault and Application Insights.",
+  "tags": [
+    "azure",
+    "three-tier",
+    "web-app",
+    "app-service",
+    "front-door",
+    "azure-sql",
+    "application-gateway",
+    "beginner"
+  ],
+  "style": "paper",
+  "tiers": [
+    {
+      "name": "Edge",
+      "components": [
+        "user|Users|actor|Browsers and mobile apps",
+        "dns|Azure DNS|service|CNAME to Front Door",
+        "fd|Azure Front Door|cdn|Global entry and caching",
+        "waf|WAF policy|gateway|Managed rule sets",
+        "blob|Blob Storage|storage|Static assets and uploads"
+      ]
+    },
+    {
+      "name": "Network",
+      "components": [
+        "agw|Application Gateway v2|lb|Zone-redundant, regional L7",
+        "vnet|Virtual network|cluster|Private endpoint subnets",
+        "nat|NAT Gateway|gateway|Static outbound IPs"
+      ]
+    },
+    {
+      "name": "Application tier",
+      "components": [
+        "app|App Service|service|Zone-redundant plan, autoscale",
+        "slot|Staging slot|service|Warm-up then swap",
+        "redis|Azure Cache for Redis|cache|Sessions and hot reads",
+        "mi|Managed identity|rect|Passwordless access",
+        "kv|Key Vault|service|Secrets and certificates"
+      ]
+    },
+    {
+      "name": "Background work",
+      "components": [
+        "sb|Service Bus queue|queue|Reliable job hand-off",
+        "fn|Functions worker|function|Queue-triggered processing"
+      ]
+    },
+    {
+      "name": "Data tier",
+      "components": [
+        "sql|Azure SQL Database|db|Zone-redundant primary",
+        "geo|Active geo-replica|db|Read scale and regional DR",
+        "bkp|Automated backups|storage|Point-in-time restore"
+      ]
+    },
+    {
+      "name": "Operations",
+      "components": [
+        "mon|Azure Monitor|service|Metrics and alerts",
+        "ai|Application Insights|service|Traces and dependency map"
+      ]
+    }
+  ],
+  "flows": [
+    "user>dns|http|Resolve domain",
+    "dns>fd|http|CNAME to Front Door",
+    "user>fd|http|HTTPS request",
+    "waf>fd|event|Policy attached",
+    "fd>blob|http|Static origin",
+    "fd>agw|http|Dynamic origin",
+    "agw>app|http|Backend pool",
+    "app>redis|sql|Session reads and writes",
+    "app>sql|sql|Private endpoint",
+    "app>geo|sql|Read-only intent queries",
+    "sql>geo|stream|Async replication",
+    "sql>bkp|file|Automated backups",
+    "app>sb|event|Enqueue jobs",
+    "sb>fn|event|Queue trigger",
+    "fn>sql|sql|Persist results",
+    "mi>kv|event|RBAC to secrets",
+    "kv>app|event|Key Vault references",
+    "mi>app|event|Passwordless identity",
+    "slot>app|event|Swap after warm-up",
+    "app>nat|http|Outbound calls",
+    "vnet>app|event|Regional VNet integration",
+    "app>ai|stream|Telemetry",
+    "app>mon|stream|Platform metrics",
+    "ai>mon|stream|Workspace-based logs"
+  ],
+  "notes": [
+    "Disable public network access on SQL, Key Vault and storage and use private endpoints. Only the edge should be internet reachable.",
+    "Zone redundancy needs Premium v3 App Service plans and zone-redundant SQL tiers. Check the SLA you actually get.",
+    "Deploy to a staging slot, warm it up and swap, so a release has no cold start and can be swapped back instantly."
+  ],
+  "level": "standard"
+}
