@@ -1,0 +1,122 @@
+{
+  "slug": "llm-fine-tuning-rlhf-pipeline-sft-reward-model-ppo-dpo",
+  "title": "LLM fine-tuning and RLHF pipeline: SFT, reward model, PPO and DPO",
+  "description": "End-to-end LLM alignment pipeline. It runs from data curation (PII and toxicity filtering, dedup, benchmark decontamination) through supervised fine-tuning, preference labelling and reward model training with a held-out accuracy gate. It then branches to actor-critic PPO with a KL penalty over an RL prompt set, or offline DPO. It adds over-optimisation monitoring on both paths and capability plus red-team evals, then ends in a release gate, canary, full rollout and rollback. For ML platform and alignment teams.",
+  "domain": "mlops-platform",
+  "domainName": "MLOps platform",
+  "level": "advanced",
+  "style": "default",
+  "author": "Quantangle Template Factory",
+  "tags": [
+    "llm-fine-tuning",
+    "rlhf",
+    "reward-model",
+    "ppo",
+    "dpo",
+    "model-evaluation",
+    "mlops",
+    "pro"
+  ],
+  "tiers": [
+    {
+      "name": "SFT data curation",
+      "components": [
+        "raw|Raw prompts and demos|db|Human-written and logged prompts",
+        "filt|PII and toxicity filters|function",
+        "dedup|Dedup and eval decontamination|function|Remove benchmark overlap",
+        "sftds|Curated SFT dataset|storage|Versioned instruction pairs"
+      ]
+    },
+    {
+      "name": "Supervised fine-tuning",
+      "components": [
+        "base|Pretrained base model|storage",
+        "sft|SFT training run|wf_action|Next-token loss on responses",
+        "sftck|SFT policy and reference copy|container|Reference stays frozen"
+      ]
+    },
+    {
+      "name": "Preference and reward modelling",
+      "components": [
+        "samp|Sample paired completions|wf_action|Two or more outputs per prompt",
+        "label|Human or AI preference labels|actor",
+        "prefds|Preference pairs dataset|db|Chosen vs rejected",
+        "rm|Reward model|service|Bradley-Terry scalar score",
+        "rmval|RM held-out accuracy check|wf_condition"
+      ]
+    },
+    {
+      "name": "Policy optimisation",
+      "components": [
+        "algo|PPO or DPO?|diamond",
+        "rlp|RL prompt set|db|Decontaminated · unlabelled",
+        "ppo|PPO with KL penalty|wf_loop|Actor-critic · per-token KL",
+        "dpo|DPO on preference pairs|wf_action|Offline loss with beta",
+        "hack|Reward hacking monitor|function|Proxy reward vs KL vs human eval",
+        "cand|Candidate policy|container"
+      ]
+    },
+    {
+      "name": "Evaluation and safe rollout",
+      "components": [
+        "evals|Capability benchmark suite|service",
+        "redteam|Safety and red-team evals|wf_action",
+        "gate|Release gate|wf_condition|No regression and safety pass",
+        "reg|Model registry|db|Versioned and rollback-ready",
+        "canary|Canary rollout|wf_action|Small traffic slice",
+        "mon|Canary and prod monitor|function",
+        "full|Full production rollout|wf_action|Promote after canary passes"
+      ]
+    }
+  ],
+  "flows": [
+    "raw>filt|file|Raw samples",
+    "filt>dedup|file|Clean samples",
+    "dedup>sftds|file|Curated demos",
+    "dedup>rlp|file|Disjoint RL prompts",
+    "dedup>samp|file|Preference prompts",
+    "sftds>sft|file|Instruction pairs",
+    "base>sft|file|Initial weights",
+    "sft>sftck|file|Fine-tuned weights",
+    "sftck>samp|file|Policy for sampling",
+    "samp>label|file|Completion pairs",
+    "label>prefds|file|Chosen vs rejected",
+    "prefds>rm|file|Pairwise training data",
+    "sftck>rm|file|Initial RM backbone",
+    "rm>rmval|event|Held-out pair scores",
+    "rmval>label|event|Low accuracy: audit labels",
+    "prefds>algo|file|Labelled pairs ready",
+    "algo>ppo|event|Online RL path",
+    "algo>dpo|event|Offline preference path",
+    "rmval>ppo|event|Validated reward signal",
+    "rlp>ppo|file|Rollout prompts",
+    "rm>ppo|event|Reward per rollout",
+    "sftck>ppo|file|Init policy and frozen ref",
+    "prefds>dpo|file|Chosen and rejected pairs",
+    "sftck>dpo|file|Init policy and frozen ref",
+    "ppo>hack|stream|Reward and KL curves",
+    "dpo>hack|stream|Implicit reward margins",
+    "label>hack|event|Gold eval ratings",
+    "ppo>cand|file|Policy weights",
+    "hack>cand|event|Select pre-hack checkpoint",
+    "dpo>cand|file|Policy weights",
+    "cand>evals|file|Checkpoint under test",
+    "cand>redteam|file|Checkpoint under test",
+    "evals>gate|event|Capability scores",
+    "redteam>gate|event|Safety findings",
+    "gate>raw|event|Fail: add targeted data",
+    "gate>reg|file|Approved version",
+    "reg>canary|file|Release artifact",
+    "canary>mon|stream|Live quality metrics",
+    "mon>full|event|Healthy: promote",
+    "full>mon|stream|Production metrics",
+    "mon>reg|event|Rollback to prior version",
+    "mon>raw|event|Flagged prompts to curate"
+  ],
+  "notes": [
+    "DPO skips the explicit reward model but still needs a frozen SFT reference; beta plays the role of the RLHF KL coefficient.",
+    "Rising proxy reward with flat or falling human-eval quality signals reward hacking; bound KL and keep earlier checkpoints.",
+    "Decontaminate SFT, preference and RL prompt data against eval benchmarks or release-gate scores will be inflated.",
+    "Inter-annotator agreement sets a soft ceiling on measurable RM accuracy; check it before blaming the model or optimiser."
+  ]
+}
