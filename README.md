@@ -8,7 +8,7 @@
 
 Open, reusable diagram templates for [Quantangle](https://quantangle.ai). Each template is one small JSON file: tiers of components plus the flows between them. Open one in Quantangle and it becomes an animated, editable diagram.
 
-<!-- stats:start -->**42 templates across 14 domains**, all CI-validated.<!-- stats:end -->
+<!-- stats:start -->**82 templates across 31 domains**, all CI-validated.<!-- stats:end -->
 
 <p align="center"><img src="docs/media/demo.gif" alt="An example Quantangle template with animated flows: a cloud reference architecture whose connections pulse as data moves between components" width="540"></p>
 <p align="center"><sub>An example template opened in <a href="https://quantangle.ai/templates">Quantangle</a>, captured from the live site. Every JSON file in this repo opens the same way.</sub></p>
@@ -31,18 +31,35 @@ Accepted templates are listed on the [Quantangle marketplace](https://quantangle
 | Folder | Domain | Templates |
 |---|---|---|
 | `appsec-models` | Security threat models | 3 |
+| `aws-architectures` | AWS reference architectures | 2 |
+| `azure-architectures` | Azure reference architectures | 2 |
 | `bio-pathways` | Biology & life-science pathways | 3 |
+| `bpmn-processes` | BPMN business processes | 3 |
 | `cloud-reference` | Cloud reference architectures | 3 |
 | `data-pipelines` | Data pipelines | 3 |
+| `ecommerce-systems` | E-commerce systems | 3 |
+| `fhir-healthcare` | Healthcare HL7 & FHIR flows | 3 |
+| `fintech-flows` | Fintech payment flows | 2 |
+| `gcp-architectures` | Google Cloud reference architectures | 2 |
 | `healthcare-hipaa` | Healthcare & HIPAA workflows | 3 |
+| `incident-runbooks` | Incident runbooks | 2 |
+| `kubernetes-platform` | Kubernetes & platform engineering | 2 |
 | `legal-process` | Legal processes | 3 |
+| `llm-rag-agents` | LLM, RAG & agent architectures | 2 |
+| `ml-data-pipelines` | Data & ML pipelines | 2 |
 | `mlops-platform` | MLOps & AI infrastructure | 3 |
+| `network-topologies` | Network topologies | 2 |
+| `neuroscience` | Neuroscience | 3 |
 | `org-okr` | Org charts & OKRs | 3 |
+| `org-raci` | Org charts & RACI | 3 |
 | `payments-rails` | Payments & fintech rails | 3 |
 | `pcb-hardware` | PCB & hardware design | 3 |
 | `physics-science` | Physics & science systems | 3 |
 | `product-roadmap` | Product roadmaps | 3 |
+| `roadmaps-okrs` | Product roadmaps & OKRs | 3 |
+| `stride-threat-models` | STRIDE threat models | 3 |
 | `supply-chain` | Supply chain & logistics | 3 |
+| `system-design-interview` | System design interview kit | 1 |
 | `ux-journeys` | UX journeys | 3 |
 
 ## Contributors
