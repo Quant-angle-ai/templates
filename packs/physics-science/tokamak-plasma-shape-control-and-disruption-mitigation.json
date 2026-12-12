@@ -1,0 +1,116 @@
+{
+  "slug": "tokamak-plasma-shape-control-and-disruption-mitigation",
+  "title": "Tokamak plasma control system: magnetics to disruption mitigation",
+  "description": "Real-time magnetic control loop of a tokamak. Pickup coils, flux loops and Rogowski coils feed integrators and a real-time Grad-Shafranov equilibrium fit, while saddle coils sense locked modes. Isoflux shape control, a fast vertical stability loop and plasma current control drive the PF coils, central solenoid and in-vessel coils. A disruption predictor chooses between a controlled ramp-down and massive gas or shattered pellet injection, with the thermal quench, current quench and runaway risks shown. For fusion physicists, control engineers and students.",
+  "domain": "physics-science",
+  "domainName": "Physics & science",
+  "level": "advanced",
+  "style": "blueprint",
+  "author": "Quantangle Template Factory",
+  "tags": [
+    "tokamak",
+    "plasma-control",
+    "equilibrium-reconstruction",
+    "magnetic-diagnostics",
+    "disruption-mitigation",
+    "fusion-energy",
+    "pro"
+  ],
+  "tiers": [
+    {
+      "name": "Magnetic diagnostics",
+      "components": [
+        "plasma|Plasma equilibrium|ellipse|Elongated D-shaped current ring",
+        "pickup|Poloidal field pickup coils|parallelogram|Measure dB/dt at the wall",
+        "flux|Flux loops|parallelogram|Poloidal flux at fixed points",
+        "rog|Rogowski coil|parallelogram|Total toroidal current",
+        "saddle|Saddle coils|parallelogram|n=1 radial field · locked modes",
+        "integ|Real-time integrators|function|Drift-corrected signals"
+      ]
+    },
+    {
+      "name": "Equilibrium reconstruction",
+      "components": [
+        "rtefit|Real-time equilibrium fit|service|Grad-Shafranov fit every few ms",
+        "bound|Boundary and X-point|function|Last closed flux surface",
+        "gaps|Control-point flux errors|function|Boundary flux minus point flux",
+        "zvel|Vertical position estimator|function|Z and dZ/dt from magnetics"
+      ]
+    },
+    {
+      "name": "Shape and position control",
+      "components": [
+        "ref|Discharge reference waveforms|document|Ip and shape schedule",
+        "isoflux|Isoflux shape controller|function|MIMO on control-point flux",
+        "vsc|Vertical stability loop|wf_loop|Fast loop above growth rate",
+        "ipctl|Plasma current controller|function|Feedback on measured Ip",
+        "lim|Within coil current limits?|diamond"
+      ]
+    },
+    {
+      "name": "Actuators",
+      "components": [
+        "pfps|PF coils and power supplies|gateway|Shaping and vertical field",
+        "cs|Central solenoid|storage|Inductive flux swing",
+        "vscoil|In-vessel vertical coils|gateway|Fast radial field"
+      ]
+    },
+    {
+      "name": "Disruption avoidance and mitigation",
+      "components": [
+        "pred|Disruption predictor|function|Locked mode VDE and limits",
+        "trig|Disruption imminent?|wf_condition",
+        "softrd|Controlled ramp-down|wf_action|Avoidance path",
+        "spi|Massive gas or shattered pellet|wf_action|Mitigation path",
+        "tq|Thermal quench|ellipse|Stored energy radiated",
+        "cq|Current quench|ellipse|Eddy and halo currents",
+        "re|Runaway electron beam|ellipse|Avalanche from seed electrons"
+      ]
+    }
+  ],
+  "flows": [
+    "plasma>pickup|stream|Poloidal field",
+    "plasma>flux|stream|Poloidal flux",
+    "plasma>rog|stream|Toroidal plasma current",
+    "plasma>saddle|stream|Non-axisymmetric field",
+    "pickup>integ|stream|dB/dt voltages",
+    "flux>integ|stream|Loop voltages",
+    "rog>integ|stream|dI/dt voltage",
+    "saddle>integ|stream|dBr/dt voltages",
+    "integ>rtefit|stream|Integrated B and flux",
+    "pfps>rtefit|stream|Measured coil currents",
+    "rtefit>bound|event|Flux map on grid",
+    "bound>gaps|event|Boundary flux and X-point",
+    "integ>zvel|stream|Up-down field difference",
+    "integ>ipctl|stream|Measured Ip",
+    "ref>isoflux|event|Target control points",
+    "gaps>isoflux|stream|Flux and X-point errors",
+    "isoflux>lim|event|PF voltage requests",
+    "lim>pfps|event|Commands within limits",
+    "lim>softrd|event|Limit exceeded",
+    "pfps>plasma|stream|Shaping field",
+    "zvel>vsc|stream|Z and dZ/dt",
+    "vsc>vscoil|stream|Fast voltage command",
+    "vscoil>plasma|stream|Radial field correction",
+    "ref>ipctl|event|Ip reference",
+    "ipctl>cs|stream|Loop voltage demand",
+    "cs>plasma|stream|Inductive electric field",
+    "integ>pred|stream|n=1 locked-mode amplitude",
+    "zvel>pred|stream|Vertical drift rate",
+    "rtefit>pred|event|li q95 and beta",
+    "pred>trig|event|Disruption risk",
+    "trig>softrd|event|Avoidable: ramp down",
+    "trig>spi|event|Imminent: fire injector",
+    "softrd>ref|event|Modified waveforms",
+    "spi>tq|event|Radiative energy loss",
+    "tq>cq|event|Cold plasma current decay",
+    "cq>re|event|Seed electrons accelerated",
+    "spi>re|event|Raised density limits avalanche"
+  ],
+  "notes": [
+    "Integrator drift grows over long pulses; null offsets before breakdown or the equilibrium fit slowly misplaces the plasma.",
+    "Elongated plasmas are vertically unstable; the VS loop must act faster than the growth time set by wall eddy currents.",
+    "Too fast a current quench raises eddy forces and runaway risk; too slow raises halo currents. Mitigation aims for a window.",
+    "Sources: Lao L.L. et al. 1985; Ferron J.R. et al. 1998; Hender T.C. et al. 2007; Lehnen M. et al. 2015"
+  ]
+}
