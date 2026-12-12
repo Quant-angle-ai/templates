@@ -1,0 +1,84 @@
+{
+  "slug": "roadmap-quarterly-product-themes",
+  "title": "Quarterly product roadmap organised by themes and outcomes",
+  "description": "Outcome-based quarterly roadmap that groups work into themes instead of feature dates: each theme ties a customer problem to a target metric, then to committed and exploratory initiatives across four quarters. Shows dependencies and review gates. For product managers presenting a roadmap to executives and sales without promising dates.",
+  "domain": "roadmaps-okrs",
+  "domainName": "Product roadmaps & OKRs",
+  "level": "standard",
+  "kind": "flow",
+  "direction": "RIGHT",
+  "tags": [
+    "product-roadmap",
+    "themes",
+    "outcomes",
+    "quarterly-planning",
+    "prioritization",
+    "product-management"
+  ],
+  "tiers": [
+    {
+      "name": "Company goals",
+      "components": [
+        "g1|Grow net revenue retention|document",
+        "g2|Expand into mid-market|document"
+      ]
+    },
+    {
+      "name": "Themes",
+      "components": [
+        "t1|Theme: onboarding and activation|rect|metric: activation rate",
+        "t2|Theme: collaboration|rect|metric: weekly active teams",
+        "t3|Theme: enterprise readiness|rect|metric: deals unblocked"
+      ]
+    },
+    {
+      "name": "Q1 and Q2 committed",
+      "components": [
+        "a1|Guided setup checklist|wf_action",
+        "a2|Shared workspaces|wf_action",
+        "a3|SSO and audit log|wf_action"
+      ]
+    },
+    {
+      "name": "Q3 and Q4 exploratory",
+      "components": [
+        "b1|Template gallery|wf_wait|needs discovery",
+        "b2|Real-time co-editing|wf_wait|needs spike",
+        "b3|Granular admin roles|wf_wait|needs customer calls"
+      ]
+    },
+    {
+      "name": "Review gates",
+      "components": [
+        "gate|Quarterly roadmap review|wf_trigger",
+        "kpi|Outcome scorecard|document",
+        "cust|Customer advisory input|actor"
+      ]
+    }
+  ],
+  "flows": [
+    "g1>t1|file|Drives",
+    "g1>t2|file|Drives",
+    "g2>t3|file|Drives",
+    "t1>a1|event|Committed bet",
+    "t2>a2|event|Committed bet",
+    "t3>a3|event|Committed bet",
+    "a1>b1|event|Learnings feed",
+    "a2>b2|event|Learnings feed",
+    "a3>b3|event|Learnings feed",
+    "a2>a3|event|Needs workspace model",
+    "gate>kpi|file|Measures outcomes",
+    "kpi>t1|file|Reprioritize theme",
+    "kpi>t2|file|Reprioritize theme",
+    "kpi>t3|file|Reprioritize theme",
+    "kpi>b1|event|Promote or drop",
+    "gate>b2|event|Decide to commit",
+    "gate>b3|event|Decide to commit",
+    "cust>t3|file|Problem evidence"
+  ],
+  "notes": [
+    "Commit to themes and outcomes for the next two quarters, and label everything beyond as exploratory; dated feature promises are what make roadmaps lose credibility.",
+    "Every theme needs one measurable outcome. If you cannot name the metric that should move, the theme is a wish list.",
+    "Review the roadmap against the outcome scorecard each quarter and be willing to kill initiatives that did not move the metric."
+  ]
+}

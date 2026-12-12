@@ -1,0 +1,87 @@
+{
+ "slug": "stride-web-app-rest-api-threat-model",
+ "title": "STRIDE threat model for a web application and REST API",
+ "description": "Data-flow diagram of a browser SPA, API gateway, application service and database across internet, DMZ and internal trust boundaries, with each threat tagged Spoofing, Tampering, Repudiation, Information disclosure, Denial of service or Elevation of privilege and paired with a concrete mitigation. For teams running a first threat modeling session.",
+ "domain": "stride-threat-models",
+ "domainName": "STRIDE threat models",
+ "level": "starter",
+ "tags": [
+  "stride",
+  "threat-modeling",
+  "web-security",
+  "rest-api",
+  "data-flow-diagram",
+  "trust-boundary"
+ ],
+ "tiers": [
+  {
+   "name": "Internet (untrusted)",
+   "components": [
+    "usr|User browser|browser|SPA with session token",
+    "atk|Attacker|actor|external adversary"
+   ]
+  },
+  {
+   "name": "DMZ",
+   "components": [
+    "waf|WAF and CDN|gateway|TLS termination, rate limits",
+    "gw|API gateway|gateway|authN, schema validation"
+   ]
+  },
+  {
+   "name": "Internal network",
+   "components": [
+    "app|Application service|service|business logic",
+    "idp|Identity provider|service|OIDC tokens",
+    "log|Audit log service|service|append-only events",
+    "q|Job queue|queue|async work"
+   ]
+  },
+  {
+   "name": "Data tier",
+   "components": [
+    "db|Application database|db|customer records",
+    "obj|File storage|storage|uploads"
+   ]
+  },
+  {
+   "name": "Threats and mitigations",
+   "components": [
+    "t1|S: stolen session token|diamond|Short TTL, bind to device, MFA",
+    "t2|T: parameter tampering|diamond|Server-side validation, signed IDs",
+    "t3|R: user denies action|diamond|Signed audit events, time sync",
+    "t4|I: IDOR data leak|diamond|Per-object authz checks",
+    "t5|D: request flood|diamond|Rate limits, autoscale, queues",
+    "t6|E: broken role check|diamond|Deny by default, central policy"
+   ]
+  }
+ ],
+ "flows": [
+  "usr>waf|http|HTTPS requests",
+  "atk>waf|http|forged and flooded requests",
+  "waf>gw|http|filtered traffic",
+  "gw>idp|http|validate token",
+  "gw>app|http|authorized calls",
+  "app>db|sql|parameterized queries",
+  "app>obj|file|upload and download",
+  "app>q|event|background jobs",
+  "app>log|event|who did what",
+  "usr>t1|event|Spoofing",
+  "gw>t2|event|Tampering",
+  "log>t3|event|Repudiation",
+  "db>t4|event|Information disclosure",
+  "waf>t5|event|Denial of service",
+  "app>t6|event|Elevation of privilege",
+  "t1>idp|event|mitigated by token controls",
+  "t4>app|event|mitigated by authz in code"
+ ],
+ "notes": [
+  "Draw trust boundaries first; every flow that crosses one is where STRIDE questions get asked.",
+  "IDOR (information disclosure) and broken role checks (elevation) account for most real API findings; test them per endpoint, not once per app.",
+  "A mitigation without an owner and a test is a wish; record which control and which test covers each threat."
+ ],
+ "sources": [
+  "Shostack, Threat Modeling: Designing for Security, Wiley, 2014",
+  "OWASP Application Security Verification Standard 4.0, OWASP Foundation, 2019"
+ ]
+}

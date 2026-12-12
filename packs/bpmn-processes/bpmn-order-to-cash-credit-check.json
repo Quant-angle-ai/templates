@@ -1,0 +1,77 @@
+{
+  "slug": "bpmn-order-to-cash-credit-check",
+  "title": "Order-to-cash BPMN process with credit check and dunning",
+  "description": "Order-to-cash process from customer order to cash application across sales, credit, fulfillment and finance lanes. Includes credit check gateway, stock availability branch, shipment, invoicing, payment wait and a dunning loop for overdue invoices. Useful for finance and operations leaders mapping DSO drivers.",
+  "domain": "bpmn-processes",
+  "domainName": "BPMN business processes",
+  "level": "standard",
+  "kind": "workflow",
+  "direction": "RIGHT",
+  "tags": [
+    "order-to-cash",
+    "bpmn",
+    "credit-check",
+    "dunning",
+    "accounts-receivable",
+    "o2c"
+  ],
+  "tiers": [
+    {
+      "name": "Sales",
+      "components": [
+        "ord|Customer order received|wf_trigger",
+        "entry|Validate and enter order|wf_action"
+      ]
+    },
+    {
+      "name": "Credit",
+      "components": [
+        "cred|Credit limit OK?|wf_condition",
+        "hold|Credit review or prepay|wf_action"
+      ]
+    },
+    {
+      "name": "Fulfillment",
+      "components": [
+        "stock|Stock available?|wf_condition",
+        "back|Backorder and reschedule|wf_action",
+        "pick|Pick and pack|wf_action",
+        "ship|Ship and confirm delivery|wf_action"
+      ]
+    },
+    {
+      "name": "Finance",
+      "components": [
+        "bill|Issue invoice|wf_action",
+        "wait|Wait for payment terms|wf_wait",
+        "paid|Payment received?|wf_condition",
+        "dun|Send dunning reminder|wf_action",
+        "apply|Apply cash to invoice|wf_action",
+        "close|Order closed|wf_action"
+      ]
+    }
+  ],
+  "flows": [
+    "ord>entry|event|Order captured",
+    "entry>cred|file|Order for approval",
+    "cred>stock|event|Yes: within limit",
+    "cred>hold|event|No: over limit",
+    "hold>stock|event|Cleared",
+    "stock>pick|event|Yes: reserved",
+    "stock>back|event|No: short",
+    "back>stock|event|Replenished",
+    "pick>ship|file|Packed goods",
+    "ship>bill|event|Proof of delivery",
+    "bill>wait|file|Invoice sent",
+    "wait>paid|event|Due date reached",
+    "paid>apply|event|Yes: matched",
+    "paid>dun|event|No: overdue",
+    "dun>wait|event|Re-check after grace",
+    "apply>close|event|Receivable cleared"
+  ],
+  "notes": [
+    "Bill on proof of delivery rather than shipment confirmation; disputes over delivery are the main cause of late payment.",
+    "Run dunning in stages (friendly reminder, firm notice, collections hand-off) with fixed day counts so collectors are not improvising.",
+    "Track DSO by branch of this flow: credit hold time, backorder time and dunning cycles each add days."
+  ]
+}

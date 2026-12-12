@@ -1,0 +1,97 @@
+{
+  "slug": "neuro-hippocampal-trisynaptic-loop",
+  "title": "Hippocampal trisynaptic loop circuit diagram with perforant path",
+  "description": "Hippocampal formation circuit: entorhinal cortex layer II to dentate gyrus via the perforant path, mossy fibers to CA3, Schaffer collaterals to CA1, then subiculum and entorhinal deep layers. Includes CA3 recurrent collaterals, the temporoammonic path from EC III and septal modulation. After Amaral & Witter, 1989; Andersen et al., 2007.",
+  "domain": "neuroscience",
+  "domainName": "Neuroscience",
+  "level": "advanced",
+  "style": "paper",
+  "kind": "architecture",
+  "tags": [
+    "hippocampus",
+    "trisynaptic-loop",
+    "perforant-path",
+    "memory",
+    "dentate-gyrus",
+    "neuroanatomy"
+  ],
+  "tiers": [
+    {
+      "name": "Entorhinal and neocortical input",
+      "components": [
+        "neo|Neocortical association areas|cloud|Via perirhinal and parahippocampal",
+        "ec2|Entorhinal cortex layer II|cloud|Stellate cells, grid cells",
+        "ec3|Entorhinal cortex layer III|cloud|Pyramidal cells"
+      ]
+    },
+    {
+      "name": "Dentate gyrus",
+      "components": [
+        "pp|Perforant path|queue|EC II axons through subiculum",
+        "dg|Dentate granule cells|rect|Sparse code, pattern separation",
+        "mc|Hilar mossy cells|ellipse|Excitatory feedback to DG"
+      ]
+    },
+    {
+      "name": "CA3",
+      "components": [
+        "mfib|Mossy fibers|queue|Giant boutons, strong synapses",
+        "ca3|CA3 pyramidal cells|rect|Autoassociative network",
+        "rec|CA3 recurrent collaterals|queue|Pattern completion"
+      ]
+    },
+    {
+      "name": "CA1 and subiculum",
+      "components": [
+        "sc|Schaffer collaterals|queue|CA3 axons to CA1 stratum radiatum",
+        "ta|Temporoammonic path|queue|EC III to CA1 distal dendrites",
+        "ca1|CA1 pyramidal cells|rect|Classic LTP site",
+        "sub|Subiculum|rect|Major hippocampal output"
+      ]
+    },
+    {
+      "name": "Output and modulation",
+      "components": [
+        "ec5|Entorhinal deep layers V/VI|cloud|Output back to neocortex",
+        "int|GABAergic interneurons|ellipse|Basket, OLM and other cells",
+        "ms|Medial septum|ellipse|Theta pacemaker input"
+      ]
+    }
+  ],
+  "flows": [
+    "neo>ec2|stream|Glutamate, excitatory",
+    "neo>ec3|stream|Glutamate, excitatory",
+    "ec2>pp|stream|Glutamate, excitatory",
+    "pp>dg|stream|Glutamate to granule cells",
+    "pp>ca3|stream|Direct EC II input, excitatory",
+    "dg>mfib|stream|Granule cell axons",
+    "mfib>ca3|stream|Glutamate, powerful excitation",
+    "dg>mc|stream|Glutamate, excitatory",
+    "mc>dg|stream|Glutamate, excitatory",
+    "ca3>rec|stream|Glutamate, excitatory",
+    "rec>ca3|stream|Recurrent excitation",
+    "ca3>sc|stream|CA3 axons exit",
+    "sc>ca1|stream|Glutamate, excitatory",
+    "sc>int|stream|Feedforward drive, excitatory",
+    "ec3>ta|stream|Glutamate, excitatory",
+    "ta>ca1|stream|Distal dendrites, excitatory",
+    "ca1>sub|stream|Glutamate, excitatory",
+    "ca1>ec5|stream|Glutamate, excitatory",
+    "sub>ec5|stream|Glutamate, excitatory",
+    "ec5>neo|stream|Consolidation to neocortex",
+    "int>ca1|stream|GABA, inhibitory",
+    "ms>int|stream|GABA, disinhibits pyramidal cells",
+    "ms>ca1|event|ACh, modulatory"
+  ],
+  "notes": [
+    "The loop is not strictly serial: EC II also projects to CA3 and EC III to CA1, so CA1 compares CA3 output with direct cortical input.",
+    "Pattern separation (DG) and pattern completion (CA3) are computational interpretations, still debated.",
+    "Dorsal and ventral hippocampus differ in connectivity; this shows the generic transverse circuit."
+  ],
+  "sources": [
+    "Amaral DG, Witter MP. The three-dimensional organization of the hippocampal formation: a review of anatomical data. Neuroscience 31:571-591, 1989.",
+    "Andersen P, Morris R, Amaral D, Bliss T, O'Keefe J. The Hippocampus Book. Oxford University Press, 2007.",
+    "Treves A, Rolls ET. Computational analysis of the role of the hippocampus in memory. Hippocampus 4:374-391, 1994.",
+    "Kandel ER, Koester JD, Mack SH, Siegelbaum SA. Principles of Neural Science, 6th ed. McGraw-Hill, 2021."
+  ]
+}

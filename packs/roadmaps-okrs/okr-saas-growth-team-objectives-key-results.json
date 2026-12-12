@@ -1,0 +1,82 @@
+{
+  "slug": "okr-saas-growth-team-objectives-key-results",
+  "title": "OKR tree for a SaaS growth team with objectives and key results",
+  "description": "A worked OKR tree for a B2B SaaS growth team: three objectives (acquire, activate, expand), nine measurable key results with baselines and targets, and the initiatives and weekly metrics that drive them. Good template for growth leads writing their first outcome-based OKRs. Includes guardrail metrics to prevent gaming.",
+  "domain": "roadmaps-okrs",
+  "domainName": "Product roadmaps & OKRs",
+  "level": "standard",
+  "kind": "flow",
+  "tags": [
+    "okr",
+    "saas",
+    "growth-team",
+    "key-results",
+    "activation",
+    "plg"
+  ],
+  "tiers": [
+    {
+      "name": "Company objective",
+      "components": [
+        "co|Reach 20M ARR sustainably|document",
+        "nsm|North star: weekly active accounts|rect"
+      ]
+    },
+    {
+      "name": "Team objectives",
+      "components": [
+        "o1|O1: Fill the funnel with qualified signups|document",
+        "o2|O2: Get new accounts to first value|document",
+        "o3|O3: Expand seats inside existing accounts|document"
+      ]
+    },
+    {
+      "name": "Key results",
+      "components": [
+        "k1|KR: signups 8k to 12k per month|rect",
+        "k2|KR: signup-to-qualified 22% to 30%|rect",
+        "k3|KR: activation in 7 days 31% to 45%|rect",
+        "k4|KR: time to first value 3d to 1d|rect",
+        "k5|KR: seat expansion 8% to 14%|rect"
+      ]
+    },
+    {
+      "name": "Initiatives",
+      "components": [
+        "i1|Programmatic SEO pages|wf_action",
+        "i2|Interactive onboarding checklist|wf_action",
+        "i3|Invite teammate prompt|wf_action"
+      ]
+    },
+    {
+      "name": "Guardrails",
+      "components": [
+        "gr1|Guardrail: CAC payback under 12 months|rect",
+        "gr2|Guardrail: churn under 3%|rect"
+      ]
+    }
+  ],
+  "flows": [
+    "co>o1|file|Supports",
+    "co>o2|file|Supports",
+    "co>o3|file|Supports",
+    "o1>k1|file|Measured by",
+    "o1>k2|file|Measured by",
+    "o2>k3|file|Measured by",
+    "o2>k4|file|Measured by",
+    "o3>k5|file|Measured by",
+    "k1>i1|event|Initiative",
+    "k2>i1|event|Initiative",
+    "k3>i2|event|Initiative",
+    "k4>i2|event|Initiative",
+    "k5>i3|event|Initiative",
+    "nsm>o2|stream|Tracks activation",
+    "gr1>o1|event|Limits spend",
+    "gr2>o3|event|Prevents over-selling"
+  ],
+  "notes": [
+    "Write key results as outcomes with a baseline and a target; shipping a feature is an initiative, not a key result.",
+    "Pair each growth objective with a guardrail so a team cannot hit signups by buying poor traffic or hit expansion by discounting into churn.",
+    "Aim for 3 objectives and 3-5 key results each; set stretch targets so a 0.7 score is a good result."
+  ]
+}

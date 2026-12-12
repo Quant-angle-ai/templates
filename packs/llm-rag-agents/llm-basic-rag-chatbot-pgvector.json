@@ -1,0 +1,83 @@
+{
+  "slug": "llm-basic-rag-chatbot-pgvector",
+  "title": "RAG chatbot architecture with pgvector and an LLM",
+  "domain": "llm-rag-agents",
+  "domainName": "LLM, RAG & agent architectures",
+  "description": "A first retrieval-augmented generation chatbot: documents are parsed, chunked, embedded and stored in Postgres with pgvector, questions are embedded and matched by cosine similarity, and a grounded prompt produces a cited streaming answer. Includes tracing and user feedback. For developers shipping their first RAG app.",
+  "tags": [
+    "rag",
+    "pgvector",
+    "chatbot",
+    "embeddings",
+    "llm",
+    "vector-search"
+  ],
+  "tiers": [
+    {
+      "name": "Ingestion",
+      "components": [
+        "sched|Reindex job|wf_trigger|Nightly sync",
+        "docs|Knowledge base docs|document|PDF, wiki, HTML",
+        "loader|Document loader|function|Parse and clean",
+        "chunk|Text splitter|function|500 tokens, 50 overlap",
+        "embedm|Embedding model|service|text-embedding-3-small"
+      ]
+    },
+    {
+      "name": "Storage",
+      "components": [
+        "pgv|Postgres with pgvector|db|HNSW cosine index",
+        "obj|Object storage|storage|Original files"
+      ]
+    },
+    {
+      "name": "Query",
+      "components": [
+        "browser|Chat UI|browser|Streaming answers",
+        "api|Chat API|service|FastAPI backend",
+        "hist|Conversation store|db|Recent turns",
+        "qemb|Query embedding|function|Same model as ingest",
+        "ret|Retriever|function|Top-5 chunks",
+        "prompt|Prompt builder|function|Context plus question",
+        "llm|LLM|cloud|Chat completion",
+        "cite|Citation formatter|function|Map chunks to sources"
+      ]
+    },
+    {
+      "name": "Observability",
+      "components": [
+        "trace|Tracing|service|Langfuse spans",
+        "fb|User feedback|function|Thumbs up or down"
+      ]
+    }
+  ],
+  "flows": [
+    "sched>loader|event|Detect changed files",
+    "docs>loader|file|Raw documents",
+    "loader>chunk|file|Clean text",
+    "chunk>embedm|http|Batch chunks",
+    "embedm>pgv|sql|Upsert vectors",
+    "docs>obj|file|Archive originals",
+    "browser>api|http|Question",
+    "api>hist|sql|Load history",
+    "api>qemb|http|Embed question",
+    "qemb>ret|event|Query vector",
+    "ret>pgv|sql|Cosine top-k",
+    "ret>prompt|event|Retrieved chunks",
+    "hist>prompt|sql|Recent turns",
+    "prompt>llm|http|Grounded prompt",
+    "llm>cite|stream|Answer tokens",
+    "cite>obj|file|Resolve source links",
+    "cite>api|stream|Answer with sources",
+    "api>browser|stream|SSE tokens",
+    "api>trace|event|Spans and latency",
+    "browser>fb|http|Rating",
+    "fb>trace|event|Attach score"
+  ],
+  "notes": [
+    "Embed queries and documents with the same model and version; switching one without re-indexing the other quietly destroys retrieval quality.",
+    "Chunk size is the main tuning knob: too small loses context, too large dilutes the embedding. Start near 500 tokens with overlap and measure.",
+    "Tell the model to answer only from the context and to say when it cannot, and show citations so users can verify."
+  ],
+  "level": "standard"
+}

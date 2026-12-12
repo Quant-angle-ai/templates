@@ -1,0 +1,78 @@
+{
+  "slug": "k8s-gitops-argocd-flux-delivery",
+  "title": "GitOps delivery pipeline with Argo CD or Flux on Kubernetes",
+  "description": "A pull-based GitOps flow: developers merge application code, CI builds and signs an image, a bot opens a config-repo pull request, and an in-cluster Argo CD or Flux controller reconciles the desired state. Includes admission policy, secrets handling, drift detection with self-heal, and deploy notifications. For teams moving off push-based kubectl pipelines.",
+  "domain": "kubernetes-platform",
+  "domainName": "Kubernetes & platform engineering",
+  "tags": [
+    "gitops",
+    "argocd",
+    "flux",
+    "kubernetes",
+    "ci-cd",
+    "drift-detection"
+  ],
+  "level": "starter",
+  "kind": "flow",
+  "direction": "RIGHT",
+  "tiers": [
+    {
+      "name": "Source",
+      "components": [
+        "dev|Developer|actor|Opens a pull request",
+        "app|Application repository|document|Code and Dockerfile",
+        "ci|CI pipeline|wf_action|Test, scan, build, sign",
+        "reg|Image registry|storage|Immutable digests"
+      ]
+    },
+    {
+      "name": "Config repo",
+      "components": [
+        "pr|Image tag bump PR|wf_action|Opened by CI bot",
+        "rev|Review and policy checks|wf_condition|Approved and green?",
+        "cfg|Config repository|document|Desired state in Git"
+      ]
+    },
+    {
+      "name": "Cluster",
+      "components": [
+        "ctl|Argo CD or Flux controller|service|Pull-based reconcile",
+        "kapi|Kubernetes API server|service|Server-side apply",
+        "pol|Admission policy|service|Kyverno or Gatekeeper",
+        "sec|External secrets operator|service|Secrets never in Git",
+        "wl|Workloads|cluster|Deployments and services"
+      ]
+    },
+    {
+      "name": "Feedback",
+      "components": [
+        "drift|Live differs from Git?|wf_condition|Compared every sync",
+        "notif|Notifications|service|Chat and commit status"
+      ]
+    }
+  ],
+  "flows": [
+    "dev>app|file|Merge to main",
+    "app>ci|event|Trigger build",
+    "ci>reg|file|Push image by digest",
+    "ci>pr|event|Propose new tag",
+    "pr>rev|event|Open review",
+    "rev>cfg|file|Merge on approval",
+    "cfg>ctl|http|Webhook or poll, about 3 min",
+    "ctl>kapi|http|Apply rendered manifests",
+    "kapi>pol|http|Admission webhook check",
+    "kapi>wl|event|Roll out new revision",
+    "reg>wl|file|Kubelet pulls image",
+    "sec>kapi|http|Create Secrets from vault",
+    "wl>drift|stream|Live state",
+    "ctl>drift|event|Compare to Git",
+    "drift>notif|event|Out of sync, self-heal",
+    "ctl>notif|event|Sync result",
+    "notif>dev|event|Deploy status"
+  ],
+  "notes": [
+    "The cluster pulls from Git; CI never holds cluster credentials. That removes the most attractive secret in a push-based pipeline.",
+    "Keep app code and environment config in separate repos so a config change does not rebuild the image and a rollback is a git revert.",
+    "Enable self-heal and prune deliberately: manual kubectl edits are reverted within one sync interval, which is the point."
+  ]
+}

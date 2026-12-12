@@ -1,0 +1,88 @@
+{
+ "slug": "ecom-returns-rma-reverse-logistics-flow",
+ "title": "Returns and RMA workflow with refunds and restocking",
+ "description": "Return merchandise authorization flow: customer starts a return in a portal, eligibility rules issue an RMA and label, the carrier delivers to a returns center, inspection decides grade and disposition (restock, refurbish, liquidate), and refunds or exchanges are issued. For commerce and operations teams.",
+ "domain": "ecommerce-systems",
+ "domainName": "E-commerce systems",
+ "level": "standard",
+ "tags": [
+  "returns",
+  "rma",
+  "reverse-logistics",
+  "refunds",
+  "e-commerce",
+  "restocking"
+ ],
+ "tiers": [
+  {
+   "name": "Customer",
+   "components": [
+    "cust|Customer|actor|wants to return an item",
+    "por|Returns portal|browser|reason and resolution choice",
+    "mail|Email and SMS updates|service|label, receipt, refund notices"
+   ]
+  },
+  {
+   "name": "Policy and authorization",
+   "components": [
+    "pol|Return policy engine|function|window, condition, category",
+    "rma|RMA service|service|authorization number",
+    "fraud|Returns abuse detection|function|serial returners"
+   ]
+  },
+  {
+   "name": "Logistics",
+   "components": [
+    "lab|Prepaid label service|cloud|carrier return label",
+    "car|Carrier network|cloud|inbound tracking",
+    "rc|Returns center|service|receive and scan",
+    "qa|Inspection station|actor|grade A, B or C"
+   ]
+  },
+  {
+   "name": "Disposition",
+   "components": [
+    "inv|Inventory service|service|restock grade A",
+    "ref|Refurbish and repair|service|grade B",
+    "liq|Liquidation channel|cloud|grade C and overstock",
+    "vend|Vendor RTV|service|return to vendor claim"
+   ]
+  },
+  {
+   "name": "Finance",
+   "components": [
+    "pay|Payment refund service|service|original method or credit",
+    "oms|Order management|service|order and return lines",
+    "ledger|Finance ledger|db|returns reserve and credits"
+   ]
+  }
+ ],
+ "flows": [
+  "cust>por|http|select items and reason",
+  "por>oms|http|fetch order and delivery date",
+  "por>pol|grpc|check eligibility",
+  "pol>fraud|grpc|score return behaviour",
+  "fraud>pol|event|allow or manual review",
+  "pol>rma|grpc|issue RMA number",
+  "rma>lab|http|generate prepaid label",
+  "lab>mail|event|label and instructions",
+  "mail>cust|event|drop-off details",
+  "cust>car|stream|ships parcel",
+  "car>rc|stream|delivered to returns center",
+  "rc>qa|event|scan against RMA",
+  "qa>inv|event|grade A restock",
+  "qa>ref|event|grade B refurbish",
+  "qa>liq|event|grade C liquidate",
+  "qa>vend|event|defective: vendor claim",
+  "inv>oms|event|stock updated",
+  "qa>pay|event|inspection accepted",
+  "pay>ledger|sql|post refund and reserve",
+  "pay>mail|event|refund issued",
+  "ref>inv|event|back to sellable stock"
+ ],
+ "notes": [
+  "Refund on inspection for high-value or abuse-prone items, but on carrier scan for trusted customers; the policy choice moves cost and conversion in opposite directions.",
+  "Grade at the dock and drive disposition from data: restocking everything as new inflates inventory and creates the next return.",
+  "Return reasons are product data; feed them back to catalog and vendor scorecards, not just to finance."
+ ]
+}

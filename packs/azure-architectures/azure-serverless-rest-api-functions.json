@@ -1,0 +1,95 @@
+{
+  "slug": "azure-serverless-rest-api-functions",
+  "title": "Azure serverless REST API architecture with API Management, Functions and Cosmos DB",
+  "domain": "azure-architectures",
+  "domainName": "Azure reference architectures",
+  "description": "A serverless API on Azure: Static Web Apps hosts the front end, Microsoft Entra issues OAuth tokens, API Management validates them and routes to Azure Functions that read and write Cosmos DB, Service Bus with a dead-letter queue and Event Grid drive async work, with Key Vault, managed identities, Application Insights and GitHub Actions deployment.",
+  "tags": [
+    "azure",
+    "serverless",
+    "rest-api",
+    "azure-functions",
+    "api-management",
+    "cosmos-db",
+    "event-grid",
+    "beginner"
+  ],
+  "style": "blueprint",
+  "tiers": [
+    {
+      "name": "Clients and API",
+      "components": [
+        "user|Web and mobile clients|actor|SPA or native app",
+        "swa|Static Web Apps|cdn|Global static hosting",
+        "entra|Microsoft Entra ID|service|OAuth 2.0 and OIDC tokens",
+        "apim|API Management|gateway|Policies, throttling, versions"
+      ]
+    },
+    {
+      "name": "Compute",
+      "components": [
+        "fo|Functions: orders|function|HTTP trigger",
+        "fu|Functions: users|function|HTTP trigger",
+        "fw|Functions: processor|function|Queue and event triggers"
+      ]
+    },
+    {
+      "name": "Data and messaging",
+      "components": [
+        "cos|Cosmos DB for NoSQL|db|Autoscale throughput",
+        "blob|Blob Storage uploads|storage|SAS-based uploads",
+        "sbq|Service Bus queue|queue|Ordered, reliable delivery",
+        "dlq|Dead-letter queue|queue|Messages over max delivery",
+        "eg|Event Grid|queue|BlobCreated events"
+      ]
+    },
+    {
+      "name": "Integration",
+      "components": [
+        "acs|Communication Services|service|Email receipts",
+        "kv|Key Vault|service|Secrets and keys",
+        "mi|Managed identities|rect|No stored credentials"
+      ]
+    },
+    {
+      "name": "Operations",
+      "components": [
+        "ai|Application Insights|service|Distributed traces",
+        "mon|Log Analytics|service|Central logs and queries",
+        "gh|GitHub Actions|service|OIDC deployment"
+      ]
+    }
+  ],
+  "flows": [
+    "user>swa|http|Load the SPA",
+    "user>entra|http|Sign in with PKCE",
+    "user>apim|http|Call API with bearer token",
+    "apim>entra|http|validate-jwt policy",
+    "apim>fo|http|Route /orders",
+    "apim>fu|http|Route /users",
+    "fo>cos|sql|Point writes",
+    "fu>cos|sql|Partition-key reads",
+    "fo>sbq|event|Enqueue fulfilment",
+    "sbq>fw|event|Queue trigger",
+    "sbq>dlq|event|After max delivery count",
+    "fw>cos|sql|Update order status",
+    "fw>acs|http|Send receipt",
+    "fu>blob|file|Issue SAS upload URL",
+    "blob>eg|event|BlobCreated event",
+    "eg>fw|event|Process upload",
+    "mi>kv|event|RBAC to secrets",
+    "kv>fw|event|Key Vault references",
+    "mi>fo|event|Cosmos DB data-plane RBAC",
+    "fo>ai|stream|Traces and exceptions",
+    "apim>mon|stream|Gateway logs",
+    "ai>mon|stream|Workspace-based telemetry",
+    "gh>fo|file|Deploy function apps",
+    "gh>apim|file|Publish API definitions"
+  ],
+  "notes": [
+    "Choose the Cosmos DB partition key from your most common query filter. A bad key creates hot partitions that autoscale cannot fix.",
+    "Use managed identities and Cosmos DB RBAC instead of connection strings, so there are no keys to leak or rotate.",
+    "Pick the Functions plan for your latency need: Consumption has cold starts, Flex Consumption or Premium keeps instances warm."
+  ],
+  "level": "standard"
+}

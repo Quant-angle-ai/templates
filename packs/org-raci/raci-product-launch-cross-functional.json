@@ -1,0 +1,97 @@
+{
+  "slug": "raci-product-launch-cross-functional",
+  "title": "RACI matrix for a cross-functional product launch",
+  "description": "A RACI chart for a product launch that names exactly one accountable role per activity, from positioning and pricing to enablement, launch communications and post-launch review. Roles are shown as actors and activities as tasks with Responsible, Accountable, Consulted and Informed links. For PMMs and launch managers.",
+  "domain": "org-raci",
+  "domainName": "Org charts & RACI",
+  "level": "standard",
+  "kind": "workflow",
+  "tags": [
+    "raci",
+    "product-launch",
+    "go-to-market",
+    "pmm",
+    "responsibility-matrix",
+    "launch-plan"
+  ],
+  "tiers": [
+    {
+      "name": "Roles",
+      "components": [
+        "pm|Product manager|actor",
+        "pmm|Product marketing|actor",
+        "eng|Engineering lead|actor",
+        "sales|Sales enablement|actor",
+        "cs|Customer support|actor",
+        "leg|Legal and compliance|actor"
+      ]
+    },
+    {
+      "name": "Plan and position",
+      "components": [
+        "pos|Define positioning and messaging|wf_action",
+        "pri|Set pricing and packaging|wf_action",
+        "rdy|Declare launch readiness|wf_action"
+      ]
+    },
+    {
+      "name": "Enable and prepare",
+      "components": [
+        "enb|Train sales and partners|wf_action",
+        "kb|Publish help docs and support macros|wf_action",
+        "rev|Legal review of claims and terms|wf_action"
+      ]
+    },
+    {
+      "name": "Launch and learn",
+      "components": [
+        "ann|Execute launch announcement|wf_action",
+        "ret|Run 30-day launch retrospective|wf_action"
+      ]
+    }
+  ],
+  "flows": [
+    "pmm>pos|event|Accountable and Responsible",
+    "pm>pos|http|Consulted",
+    "sales>pos|http|Consulted",
+    "eng>pos|stream|Informed",
+    "pm>pri|event|Accountable and Responsible",
+    "pmm>pri|file|Responsible",
+    "sales>pri|http|Consulted",
+    "leg>pri|http|Consulted",
+    "cs>pri|stream|Informed",
+    "pm>rdy|event|Accountable",
+    "eng>rdy|file|Responsible",
+    "cs>rdy|http|Consulted",
+    "leg>rdy|http|Consulted",
+    "sales>rdy|stream|Informed",
+    "sales>enb|event|Accountable and Responsible",
+    "pmm>enb|file|Responsible",
+    "pm>enb|http|Consulted",
+    "cs>enb|stream|Informed",
+    "cs>kb|event|Accountable and Responsible",
+    "eng>kb|http|Consulted",
+    "pm>kb|http|Consulted",
+    "sales>kb|stream|Informed",
+    "leg>rev|event|Accountable and Responsible",
+    "pmm>rev|http|Consulted",
+    "pm>rev|stream|Informed",
+    "pmm>ann|event|Accountable and Responsible",
+    "pm>ann|file|Responsible",
+    "eng>ann|http|Consulted",
+    "leg>ann|http|Consulted",
+    "sales>ann|stream|Informed",
+    "cs>ann|stream|Informed",
+    "pm>ret|event|Accountable and Responsible",
+    "pmm>ret|file|Responsible",
+    "eng>ret|http|Consulted",
+    "sales>ret|http|Consulted",
+    "cs>ret|http|Consulted",
+    "leg>ret|stream|Informed"
+  ],
+  "notes": [
+    "Exactly one Accountable per row: when two roles both think they own pricing, the launch date slips in the argument.",
+    "The launch readiness decision belongs to product with engineering responsible for the evidence; marketing should not be able to declare a product ready.",
+    "Informed does not mean cc on every email: define the channel (launch doc, Slack) so Informed roles get one clear update."
+  ]
+}

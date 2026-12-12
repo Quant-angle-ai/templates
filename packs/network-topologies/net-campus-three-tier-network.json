@@ -1,0 +1,91 @@
+{
+  "slug": "net-campus-three-tier-network",
+  "title": "Enterprise campus network: three-tier core, distribution and access",
+  "description": "The classic three-tier campus design: redundant core switches, distribution pairs with routed uplinks and first-hop gateways, access switches with PoE and 802.1X, a perimeter firewall to the ISP, plus DHCP, RADIUS and a wireless controller. For network engineers planning or documenting a building or campus LAN.",
+  "domain": "network-topologies",
+  "domainName": "Network topologies",
+  "tags": [
+    "campus-network",
+    "three-tier",
+    "core-distribution-access",
+    "vlan",
+    "802-1x",
+    "wireless"
+  ],
+  "level": "standard",
+  "kind": "architecture",
+  "tiers": [
+    {
+      "name": "Edge",
+      "components": [
+        "isp|ISP uplink|cloud|Internet circuit",
+        "fw|Perimeter firewall|gateway|NAT and inspection"
+      ]
+    },
+    {
+      "name": "Core",
+      "components": [
+        "c1|Core switch A|rect|Layer 3, high speed",
+        "c2|Core switch B|rect|Redundant peer"
+      ]
+    },
+    {
+      "name": "Distribution",
+      "components": [
+        "d1|Distribution switch 1|rect|SVIs, ACLs, HSRP active",
+        "d2|Distribution switch 2|rect|HSRP standby"
+      ]
+    },
+    {
+      "name": "Access",
+      "components": [
+        "a1|Access switch floor 1|rect|PoE, 802.1X, port security",
+        "a2|Access switch floor 2|rect|PoE, 802.1X, port security"
+      ]
+    },
+    {
+      "name": "Endpoints",
+      "components": [
+        "pc|Workstations|browser|Data VLAN 10",
+        "ph|IP phones|mobile|Voice VLAN 20",
+        "ap|Wireless access points|rect|CAPWAP tunnels"
+      ]
+    },
+    {
+      "name": "Services",
+      "components": [
+        "dhcp|DHCP and DNS|service|Helper relay from SVIs",
+        "radius|RADIUS server|service|Network access control",
+        "wlc|Wireless controller|service|Roaming, RF management"
+      ]
+    }
+  ],
+  "flows": [
+    "isp>fw|stream|Internet circuit",
+    "fw>c1|stream|Routed uplink",
+    "fw>c2|stream|Routed uplink",
+    "c1>c2|stream|Inter-core L3 link",
+    "c1>d1|stream|Routed point-to-point",
+    "c1>d2|stream|Routed point-to-point",
+    "c2>d1|stream|Routed point-to-point",
+    "c2>d2|stream|Routed point-to-point",
+    "d1>d2|stream|Distribution interlink",
+    "d1>a1|stream|802.1Q trunk",
+    "d1>a2|stream|802.1Q trunk",
+    "d2>a1|stream|802.1Q trunk",
+    "d2>a2|stream|802.1Q trunk",
+    "a1>pc|stream|Access port, VLAN 10",
+    "a1>ph|stream|PoE, voice VLAN 20",
+    "a2>ap|stream|PoE trunk",
+    "d1>dhcp|http|DHCP relay and DNS",
+    "a1>radius|event|802.1X via EAP",
+    "radius>wlc|event|WPA2-Enterprise auth",
+    "wlc>ap|stream|CAPWAP tunnel",
+    "d2>wlc|stream|Controller uplink"
+  ],
+  "notes": [
+    "Route between distribution and core (layer 3 point-to-point links) so spanning tree never spans the whole campus and a loop stays inside one access block.",
+    "Use a first-hop redundancy protocol (HSRP or VRRP) with tracked uplinks and failover under one second using BFD, so users keep their gateway when a distribution switch dies.",
+    "Keep VLANs local to a building or floor. Large layer 2 domains turn a broadcast storm into a campus-wide outage."
+  ]
+}

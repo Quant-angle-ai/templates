@@ -1,0 +1,104 @@
+{
+  "slug": "neuro-basal-ganglia-direct-indirect-pathways",
+  "title": "Basal ganglia direct and indirect pathway circuit diagram",
+  "description": "Cortico-basal ganglia-thalamocortical motor loop with the direct (D1 MSN), indirect (D2 MSN) and hyperdirect (cortex-STN) pathways. Every projection is labelled glutamatergic (excitatory) or GABAergic (inhibitory), with dopaminergic modulation from SNc. After Alexander, DeLong & Strick, 1986; Albin et al., 1989; Nambu et al., 2002.",
+  "domain": "neuroscience",
+  "domainName": "Neuroscience",
+  "level": "advanced",
+  "style": "blueprint",
+  "kind": "architecture",
+  "tags": [
+    "basal-ganglia",
+    "striatum",
+    "parkinsons",
+    "motor-circuit",
+    "dopamine",
+    "neuroanatomy"
+  ],
+  "tiers": [
+    {
+      "name": "Cortex and dopamine",
+      "components": [
+        "ctx|Motor cortex (layer V)|cloud|Glutamatergic corticostriatal input",
+        "snc|SNc dopamine neurons|ellipse|Nigrostriatal projection",
+        "pd|Parkinsonism: SNc cell loss|ellipse|Reduces striatal dopamine"
+      ]
+    },
+    {
+      "name": "Striatum",
+      "components": [
+        "fsi|PV fast-spiking interneurons|ellipse|Feedforward inhibition",
+        "d1|D1 medium spiny neurons|rect|Direct pathway, Gs-coupled",
+        "d2|D2 medium spiny neurons|rect|Indirect pathway, Gi-coupled",
+        "cin|Cholinergic interneurons|ellipse|Tonic ACh"
+      ]
+    },
+    {
+      "name": "Pallidum and STN",
+      "components": [
+        "gpe|Globus pallidus externa|rect|Tonic GABAergic",
+        "stn|Subthalamic nucleus|rect|Glutamatergic, drives output"
+      ]
+    },
+    {
+      "name": "Output nuclei",
+      "components": [
+        "gpi|GPi / SNr|rect|Tonic GABAergic output",
+        "bstem|Brainstem PPN / superior colliculus|rect|Locomotion, orienting"
+      ]
+    },
+    {
+      "name": "Thalamus and motor output",
+      "components": [
+        "thal|Motor thalamus (VA/VL)|ellipse|Glutamatergic to cortex",
+        "mot|Corticospinal motor command|actor|Movement execution"
+      ]
+    },
+    {
+      "name": "Pathway logic",
+      "components": [
+        "dir|Direct: disinhibits thalamus|function|Facilitates selected action",
+        "ind|Indirect: inhibits thalamus|function|Suppresses competing actions",
+        "hyp|Hyperdirect: fast STN drive|function|Global brake, about 5 ms"
+      ]
+    }
+  ],
+  "flows": [
+    "ctx>d1|stream|Glutamate, excitatory",
+    "ctx>d2|stream|Glutamate, excitatory",
+    "ctx>fsi|stream|Glutamate, excitatory",
+    "ctx>stn|stream|Hyperdirect: glutamate, excitatory",
+    "fsi>d1|stream|GABA, inhibitory",
+    "fsi>d2|stream|GABA, inhibitory",
+    "cin>d1|event|ACh via M4, inhibitory",
+    "cin>d2|event|ACh via M1, excitatory",
+    "snc>d1|event|DA via D1: Gs, excitatory",
+    "snc>d2|event|DA via D2: Gi, inhibitory",
+    "d1>gpi|stream|Direct: GABA, inhibitory",
+    "d2>gpe|stream|Indirect: GABA, inhibitory",
+    "gpe>stn|stream|GABA, inhibitory",
+    "gpe>gpi|stream|GABA, inhibitory",
+    "stn>gpe|stream|Glutamate, excitatory",
+    "stn>gpi|stream|Glutamate, excitatory",
+    "stn>snc|stream|Glutamate, excitatory",
+    "gpi>thal|stream|Tonic GABA, inhibitory",
+    "gpi>bstem|stream|GABA, inhibitory",
+    "thal>ctx|stream|Glutamate, excitatory",
+    "ctx>mot|stream|Glutamate, excitatory",
+    "d1>dir|event|Inhibits GPi, so thalamus released",
+    "d2>ind|event|Disinhibits STN and GPi",
+    "stn>hyp|event|Excites GPi before striatal input",
+    "pd>snc|event|Degeneration lowers DA tone"
+  ],
+  "notes": [
+    "D1 receptors (Gs) facilitate the direct pathway and D2 receptors (Gi) dampen the indirect one, so dopamine favours movement either way.",
+    "In Parkinson's disease, low DA overactivates the indirect pathway and over-inhibits thalamus; the rate model does not explain tremor.",
+    "STN deep brain stimulation treats the output side of this circuit, not the dopamine loss."
+  ],
+  "sources": [
+    "Alexander GE, DeLong MR, Strick PL. Parallel organization of functionally segregated circuits linking basal ganglia and cortex. Annu Rev Neurosci 9:357-381, 1986.",
+    "Albin RL, Young AB, Penney JB. The functional anatomy of basal ganglia disorders. Trends Neurosci 12:366-375, 1989.",
+    "Alexander GE, Crutcher MD. Functional architecture of basal ganglia circuits: neural substrates of parallel processing. Trends Neurosci 13:266-271, 1990.",
+    "Nambu A, Tokuno H, Takada M. Functional significance of the cortico-subthalamo-pallidal 'hyperdirect' pathway. Neurosci Res 43:111-117, 2002."
+  ]
+}

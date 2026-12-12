@@ -1,0 +1,78 @@
+{
+  "slug": "net-home-smb-network",
+  "title": "Home and small business network with VLAN segmentation",
+  "description": "A secure small office or home network: ISP modem, a router with stateful firewall and DNS filtering, a managed PoE switch, Wi-Fi access point with separate SSIDs, and four VLANs for trusted devices, servers, IoT and guests. Adds a NAS with offsite backup, camera recorder, WireGuard remote access and a UPS.",
+  "domain": "network-topologies",
+  "domainName": "Network topologies",
+  "tags": [
+    "home-network",
+    "small-business",
+    "vlan",
+    "wireguard",
+    "wifi",
+    "nas",
+    "segmentation"
+  ],
+  "level": "starter",
+  "kind": "architecture",
+  "tiers": [
+    {
+      "name": "Edge",
+      "components": [
+        "isp|ISP modem or ONT|cloud|Bridge mode",
+        "rtr|Router and firewall|gateway|NAT, default deny inbound",
+        "dns|DNS filtering|service|Blocks malware domains",
+        "vpn|WireGuard VPN|gateway|Remote access"
+      ]
+    },
+    {
+      "name": "Switching",
+      "components": [
+        "sw|Managed PoE switch|rect|VLAN trunks",
+        "ap|Wi-Fi access point|rect|WPA3, one SSID per VLAN",
+        "ups|UPS battery|rect|Clean shutdown"
+      ]
+    },
+    {
+      "name": "Segments",
+      "components": [
+        "lan|Trusted VLAN 10|cluster|Laptops and phones",
+        "srv|Server VLAN 20|cluster|NAS and printer",
+        "iot|IoT VLAN 30|cluster|TVs, plugs, cameras",
+        "guest|Guest VLAN 40|cluster|Internet only"
+      ]
+    },
+    {
+      "name": "Services",
+      "components": [
+        "nas|NAS|storage|File shares and snapshots",
+        "nvr|Camera recorder|service|RTSP from cameras",
+        "bk|Offsite backup|cloud|Encrypted third copy"
+      ]
+    }
+  ],
+  "flows": [
+    "isp>rtr|stream|DHCP or PPPoE WAN",
+    "rtr>dns|http|Filtered lookups",
+    "rtr>sw|stream|802.1Q trunk",
+    "rtr>vpn|event|UDP 51820 allowed",
+    "vpn>lan|stream|Remote access to trusted VLAN",
+    "sw>ap|stream|PoE trunk, all VLANs",
+    "ups>rtr|event|Backup power",
+    "ups>sw|event|Backup power",
+    "sw>lan|stream|Wired VLAN 10",
+    "sw>srv|stream|Wired VLAN 20",
+    "ap>lan|stream|SSID Home",
+    "ap>iot|stream|SSID Devices",
+    "ap>guest|stream|SSID Guest, isolated",
+    "lan>nas|file|SMB file shares",
+    "iot>nvr|stream|Camera video streams",
+    "nvr>nas|file|Recordings stored",
+    "nas>bk|file|Nightly encrypted copy"
+  ],
+  "notes": [
+    "Default-deny between VLANs: IoT and guest get internet only. Most home compromises spread through cheap IoT gear.",
+    "Follow 3-2-1 backups: three copies, two media, one offsite. A NAS in the same room is not a backup against fire, theft or ransomware.",
+    "Put the ISP modem in bridge mode (or disable its Wi-Fi) so a single router owns NAT and firewall rules, avoiding double NAT."
+  ]
+}

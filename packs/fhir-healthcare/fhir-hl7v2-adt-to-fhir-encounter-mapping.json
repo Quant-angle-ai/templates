@@ -1,0 +1,84 @@
+{
+ "slug": "fhir-hl7v2-adt-to-fhir-encounter-mapping",
+ "title": "HL7 v2 ADT feed to FHIR Patient and Encounter mapping",
+ "description": "ADT event pipeline: registration, admit (A01), transfer (A02), discharge (A03) and update (A08) messages arrive over MLLP, are parsed, matched against the master patient index and mapped from PID and PV1 segments to FHIR R4 Patient and Encounter resources with status transitions. For integration engineers modernizing ADT interfaces.",
+ "domain": "fhir-healthcare",
+ "domainName": "Healthcare HL7 & FHIR flows",
+ "level": "standard",
+ "tags": [
+  "hl7-v2",
+  "adt",
+  "fhir-encounter",
+  "fhir-patient",
+  "mllp",
+  "interoperability"
+ ],
+ "tiers": [
+  {
+   "name": "Source",
+   "components": [
+    "reg|Registration and ADT system|service|A01, A02, A03, A04, A08",
+    "bed|Bed management|service|location changes",
+    "clin|Clinical systems|service|subscribe to ADT"
+   ]
+  },
+  {
+   "name": "Interface engine",
+   "components": [
+    "mllp|MLLP listener|gateway|ACK AA, AE, AR",
+    "par|HL7 v2 parser|function|MSH, EVN, PID, PV1",
+    "mpi|Master patient index|db|MRN to Patient ID",
+    "map|v2 to FHIR mapper|function|PID to Patient, PV1 to Encounter",
+    "dlq|Error queue|queue|failed messages and replay",
+    "cfg|Mapping rule versions|db|per facility and event"
+   ]
+  },
+  {
+   "name": "FHIR server",
+   "components": [
+    "fhir|FHIR R4 server|service|conditional create and update",
+    "enc|Encounter resource|document|status, class, location",
+    "pat|Patient resource|document|identifier, name, birthDate",
+    "loc|Location resource|document|ward and bed"
+   ]
+  },
+  {
+   "name": "Consumers",
+   "components": [
+    "sub|Subscription notifier|queue|Encounter change topic",
+    "bi|Analytics and census|service|bed and flow metrics",
+    "app|Care coordination app|mobile|discharge alerts"
+   ]
+  }
+ ],
+ "flows": [
+  "reg>mllp|stream|ADT^A01, A03, A04, A08",
+  "bed>mllp|stream|ADT^A02 transfer",
+  "mllp>par|grpc|raw message",
+  "par>mpi|sql|match PID-3 identifier",
+  "mpi>map|grpc|Patient reference",
+  "par>map|grpc|segments and event type",
+  "map>fhir|http|upsert Patient and Encounter",
+  "cfg>map|sql|mapping rules by facility",
+  "fhir>pat|sql|Patient version",
+  "fhir>enc|sql|Encounter status in-progress or finished",
+  "fhir>loc|sql|bed and ward",
+  "par>dlq|event|parse or validation failure",
+  "fhir>dlq|event|409 or 422 response",
+  "dlq>par|event|replay after fix",
+  "fhir>sub|event|Encounter changed",
+  "sub>app|event|discharge notification",
+  "fhir>bi|file|bulk or event feed",
+  "mllp>clin|stream|ACK and onward routing"
+ ],
+ "notes": [
+  "ADT events are ordered state changes: apply by event time and Encounter version, so a late A01 never reopens an Encounter already closed by A03.",
+  "A08 updates demographics, not visits; map it to Patient, and map A02 to Encounter.location with period, not to a new Encounter.",
+  "Resolve identity before writing: PID-3 may carry several identifiers, and the MRN assigning authority decides which Patient it is."
+ ],
+ "sources": [
+  "HL7 Version 2 to FHIR Implementation Guide, HL7 International",
+  "HL7 FHIR R4 (v4.0.1), HL7 International, 2019",
+  "HL7 Version 2.5.1 Messaging Standard (ADT chapter 3), HL7 International"
+ ]
+}

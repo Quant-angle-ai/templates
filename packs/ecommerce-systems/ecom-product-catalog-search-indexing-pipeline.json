@@ -1,0 +1,82 @@
+{
+ "slug": "ecom-product-catalog-search-indexing-pipeline",
+ "title": "Product catalog and search indexing pipeline",
+ "description": "How product data reaches shoppers: supplier and PIM feeds are normalized and enriched, the catalog service publishes changes as events, an indexer builds a search index with facets, price and availability are joined, and query-time ranking uses behaviour signals. For teams building onsite search.",
+ "domain": "ecommerce-systems",
+ "domainName": "E-commerce systems",
+ "level": "standard",
+ "tags": [
+  "product-catalog",
+  "search-indexing",
+  "pim",
+  "elasticsearch",
+  "e-commerce-search",
+  "facets"
+ ],
+ "tiers": [
+  {
+   "name": "Sources",
+   "components": [
+    "sup|Supplier feeds|document|CSV, XML, EDI",
+    "pim|PIM system|service|enrichment and approval",
+    "img|Digital asset store|storage|images and video",
+    "merch|Merchandisers|actor|rules, boosts, synonyms"
+   ]
+  },
+  {
+   "name": "Catalog core",
+   "components": [
+    "ing|Feed ingestion|function|validate and normalize",
+    "cat|Catalog service|service|source of truth",
+    "cdc|Change events|queue|ProductUpdated stream",
+    "tax|Taxonomy and attributes|db|categories and facets"
+   ]
+  },
+  {
+   "name": "Indexing",
+   "components": [
+    "idx|Index builder|function|denormalize documents",
+    "emb|Embedding service|function|semantic vectors",
+    "se|Search cluster|cluster|inverted and vector index",
+    "price|Price and availability feed|queue|near-real-time overlays"
+   ]
+  },
+  {
+   "name": "Query side",
+   "components": [
+    "gw|Search API|gateway|query parsing and filters",
+    "rank|Ranking service|function|relevance and business rules",
+    "beh|Behaviour signals|queue|clicks, carts, purchases",
+    "shop|Shopper|actor|types a query"
+   ]
+  }
+ ],
+ "flows": [
+  "sup>ing|file|nightly and delta feeds",
+  "ing>pim|http|raw product records",
+  "merch>pim|http|approve and enrich",
+  "pim>cat|grpc|publish approved product",
+  "img>cat|file|asset references",
+  "cat>tax|sql|map to category attributes",
+  "cat>cdc|event|ProductUpdated",
+  "cdc>idx|event|rebuild affected documents",
+  "cdc>emb|event|new text for embeddings",
+  "emb>idx|grpc|vectors per product",
+  "idx>se|stream|bulk upsert documents",
+  "price>se|stream|partial price and stock updates",
+  "shop>gw|http|query and filters",
+  "gw>se|http|lexical plus vector retrieval",
+  "se>rank|grpc|candidate set",
+  "rank>gw|grpc|re-ranked results",
+  "gw>shop|http|results and facets",
+  "shop>beh|event|click and purchase events",
+  "beh>rank|stream|popularity signals",
+  "merch>rank|http|pins, boosts, synonyms",
+  "tax>idx|sql|facet definitions"
+ ],
+ "notes": [
+  "Never update a live index in place: build a new versioned index, validate document counts, then swap an alias.",
+  "Price and stock change far faster than descriptions, so overlay them as partial updates instead of reindexing whole documents.",
+  "Zero-result and low-click queries are the merchandiser to-do list; log them with the attribute that failed to match."
+ ]
+}

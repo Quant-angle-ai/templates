@@ -1,0 +1,90 @@
+{
+  "slug": "llm-advanced-rag-hybrid-search-reranker",
+  "title": "Advanced RAG architecture with hybrid search and reranking",
+  "domain": "llm-rag-agents",
+  "domainName": "LLM, RAG & agent architectures",
+  "description": "A production RAG pipeline: layout-aware parsing, contextual chunk enrichment, dense plus BM25 hybrid retrieval fused with reciprocal rank fusion, cross-encoder reranking, parent-chunk expansion, query routing and rewriting, grounding checks, and a Ragas evaluation gate in CI. For teams moving past naive RAG.",
+  "tags": [
+    "rag",
+    "hybrid-search",
+    "reranker",
+    "bm25",
+    "rag-evaluation",
+    "query-rewriting"
+  ],
+  "tiers": [
+    {
+      "name": "Ingestion",
+      "components": [
+        "parse|Layout-aware parser|function|Tables and headings kept",
+        "chunk|Hierarchical chunker|function|Parent and child chunks",
+        "ctx|Contextual enrichment|service|LLM adds document context",
+        "emb|Embedding model|service|bge-m3 dense vectors"
+      ]
+    },
+    {
+      "name": "Indexes",
+      "components": [
+        "vec|Vector index|db|pgvector HNSW",
+        "bm25|Keyword index|db|OpenSearch BM25",
+        "parent|Parent chunk store|storage|Wider context for answers"
+      ]
+    },
+    {
+      "name": "Query pipeline",
+      "components": [
+        "user|Chat UI|browser|Asks a question",
+        "router|Query router|function|Classifies intent",
+        "rewrite|Query rewriting|service|Multi-query and HyDE",
+        "hybrid|Hybrid retrieval|service|Dense plus keyword",
+        "rrf|Reciprocal rank fusion|function|Merges result lists",
+        "rerank|Cross-encoder reranker|service|Top-50 down to top-5",
+        "gen|LLM generator|cloud|Claude or GPT",
+        "guard|Grounding check|function|Cites or abstains"
+      ]
+    },
+    {
+      "name": "Evaluation",
+      "components": [
+        "golden|Golden question set|document|Curated questions, answers",
+        "eval|Ragas evaluation|service|Faithfulness and recall",
+        "ci|CI regression gate|function|Blocks quality drops",
+        "trace|Tracing and feedback|service|Langfuse"
+      ]
+    }
+  ],
+  "flows": [
+    "parse>chunk|file|Structured text",
+    "chunk>ctx|file|Child chunks",
+    "ctx>emb|http|Enriched chunks",
+    "emb>vec|sql|Dense vectors",
+    "chunk>bm25|file|Index terms",
+    "chunk>parent|file|Store parent text",
+    "user>router|http|Question",
+    "router>rewrite|event|Retrieval needed",
+    "router>gen|event|Chit-chat, no retrieval",
+    "rewrite>hybrid|event|Sub-queries",
+    "hybrid>vec|sql|ANN search",
+    "hybrid>bm25|http|Keyword search",
+    "vec>rrf|stream|Dense hits",
+    "bm25>rrf|stream|Sparse hits",
+    "rrf>rerank|event|Fused top-50",
+    "rerank>parent|sql|Expand to parent",
+    "rerank>gen|event|Best passages",
+    "parent>gen|file|Expanded context",
+    "gen>guard|stream|Draft answer",
+    "guard>user|stream|Cited answer",
+    "gen>trace|event|Traces and token cost",
+    "trace>golden|event|Promote failures",
+    "golden>eval|file|Questions and references",
+    "eval>ci|event|Metric deltas",
+    "golden>gen|http|Offline replay"
+  ],
+  "notes": [
+    "Dense vectors miss exact identifiers such as SKUs and error codes; BM25 misses paraphrases. Fusing both with RRF is cheap and rarely worse than either alone.",
+    "Retrieve wide, rerank narrow: a cross-encoder over 50 candidates costs tens of milliseconds and often lifts precision more than a bigger embedding model.",
+    "Index small child chunks for matching but return their parent: precision for retrieval, context for generation.",
+    "Without a golden set in CI, every change to chunking or prompts is a guess. Track faithfulness, context recall and answer relevance."
+  ],
+  "level": "advanced"
+}

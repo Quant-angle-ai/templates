@@ -1,0 +1,85 @@
+{
+ "slug": "fin-subscription-billing-dunning-retry-flow",
+ "title": "Subscription billing with smart retries and dunning",
+ "description": "Recurring billing engine from plan and usage rating through invoice generation, card charge, soft-decline retry schedule, account updater, dunning emails and grace-period cancellation, with revenue recognition posting. For SaaS teams reducing involuntary churn.",
+ "domain": "fintech-flows",
+ "domainName": "Fintech payment flows",
+ "level": "standard",
+ "tags": [
+  "subscription-billing",
+  "dunning",
+  "recurring-payments",
+  "saas",
+  "churn",
+  "invoicing"
+ ],
+ "tiers": [
+  {
+   "name": "Customer",
+   "components": [
+    "cust|Customer|actor|subscribed account",
+    "portal|Billing portal|browser|update card, view invoices",
+    "mail|Dunning email and in-app notices|service|pre-expiry and failed notices"
+   ]
+  },
+  {
+   "name": "Billing engine",
+   "components": [
+    "plan|Plans and entitlements|db|price, term, proration",
+    "usage|Usage meter|queue|metered events",
+    "inv|Invoice generator|function|taxes and credits",
+    "sched|Billing scheduler|function|cycle and retry timers",
+    "dun|Dunning policy engine|function|retry cadence by decline type"
+   ]
+  },
+  {
+   "name": "Payments",
+   "components": [
+    "psp|Payment processor|gateway|charge saved method",
+    "upd|Account updater|service|new card number and expiry",
+    "net|Card network|cloud|decline codes"
+   ]
+  },
+  {
+   "name": "Finance",
+   "components": [
+    "gl|Revenue recognition|service|deferred revenue schedule",
+    "ar|Accounts receivable|db|open invoices",
+    "ent|Entitlement service|service|grace, suspend, cancel",
+    "tax|Tax engine|service|VAT and sales tax",
+    "crm|Customer success tools|service|save offers for key accounts"
+   ]
+  }
+ ],
+ "flows": [
+  "cust>portal|http|choose plan or change card",
+  "portal>plan|sql|apply plan and proration",
+  "usage>inv|stream|metered quantities",
+  "plan>inv|sql|recurring charges",
+  "sched>inv|event|cycle end generates invoice",
+  "inv>ar|sql|open invoice",
+  "inv>tax|http|calculate tax",
+  "dun>crm|event|high value account flag",
+  "crm>cust|event|personal outreach",
+  "inv>psp|http|charge saved payment method",
+  "psp>net|stream|authorization",
+  "net>psp|stream|approve or decline code",
+  "psp>dun|event|decline result",
+  "dun>upd|http|request updated card details",
+  "upd>psp|http|new credentials",
+  "dun>sched|event|schedule next retry",
+  "sched>psp|http|retry at best time",
+  "dun>mail|event|failed payment notice",
+  "mail>cust|event|update your card link",
+  "psp>ar|event|payment applied",
+  "ar>gl|sql|recognize revenue",
+  "dun>ent|event|grace period ended",
+  "ent>cust|event|suspend or cancel",
+  "portal>psp|http|tokenize new card"
+ ],
+ "notes": [
+  "Retry by decline type: insufficient funds retries on payday-like timing, a stolen-card code never retries, and a soft authentication decline needs the customer.",
+  "Run the account updater and network tokens before dunning emails; many failed renewals recover silently.",
+  "Keep entitlements in a grace state while dunning runs; hard cutoff on the first failure turns recoverable payments into churn."
+ ]
+}

@@ -1,0 +1,82 @@
+{
+  "slug": "roadmap-go-to-market-launch-plan-phases",
+  "title": "Go-to-market launch plan with phases from beta to general availability",
+  "description": "Phased go-to-market plan for a new B2B product: private beta, public beta, launch and post-launch scaling, with the marketing, sales, product and support workstreams in each phase, exit criteria gates and the feedback loop back into the roadmap. For product marketers and GTM leads planning a launch calendar.",
+  "domain": "roadmaps-okrs",
+  "domainName": "Product roadmaps & OKRs",
+  "level": "standard",
+  "kind": "flow",
+  "direction": "RIGHT",
+  "tags": [
+    "go-to-market",
+    "launch-plan",
+    "product-launch",
+    "beta-program",
+    "gtm",
+    "product-marketing"
+  ],
+  "tiers": [
+    {
+      "name": "Private beta",
+      "components": [
+        "icp|Define ICP and beta criteria|wf_trigger",
+        "pb|Recruit 15 design partners|wf_action",
+        "pbf|Weekly feedback sessions|wf_loop",
+        "g1|Exit: activation and NPS met?|wf_condition"
+      ]
+    },
+    {
+      "name": "Public beta",
+      "components": [
+        "pub|Open waitlist and publish docs|wf_action",
+        "msg|Positioning and messaging|wf_action",
+        "case|Collect two reference customers|wf_action",
+        "sales|Train sales and set pricing|wf_action",
+        "sec|Security and privacy review|wf_action",
+        "g2|Exit: support and reliability OK?|wf_condition"
+      ]
+    },
+    {
+      "name": "Launch and scale",
+      "components": [
+        "supp|Support readiness and runbooks|wf_action",
+        "ga|General availability announcement|wf_trigger",
+        "camp|Launch campaign and press|wf_action",
+        "enab|Partner and channel enablement|wf_action",
+        "rev|90-day launch review|wf_action",
+        "fb|Roadmap feedback loop|document"
+      ]
+    }
+  ],
+  "flows": [
+    "icp>pb|event|Target profile",
+    "pub>msg|event|Draft story",
+    "msg>camp|file|Core narrative",
+    "sec>g2|file|Review passed",
+    "pub>sec|event|Assess data handling",
+    "rev>fb|file|Insights",
+    "fb>icp|event|Next cohort profile",
+    "g2>supp|event|Staff and train",
+    "supp>ga|event|Ready to launch",
+    "pb>pbf|event|Onboarded",
+    "pbf>g1|event|Evidence",
+    "g1>pbf|event|No: iterate",
+    "g1>pub|event|Yes: widen access",
+    "pub>case|event|Early adopters",
+    "pub>sales|event|Demand signals",
+    "case>g2|file|Proof points",
+    "sales>g2|file|Pipeline ready",
+    "g2>pub|event|No: harden",
+    "g2>ga|event|Yes: launch",
+    "ga>camp|event|Go live",
+    "ga>enab|event|Go live",
+    "camp>rev|file|Funnel results",
+    "enab>rev|file|Partner sourced",
+    "rev>pbf|event|Feeds next beta cohort"
+  ],
+  "notes": [
+    "Decide gate criteria before the beta starts (activation, retention, severity-1 bugs, support tickets per account) so go/no-go is evidence rather than opinion.",
+    "Collect reference customers during public beta, not after launch; press and sales both need named proof on day one.",
+    "Hold a 90-day review with sales, support and product together; most launch learnings sit in support tickets and lost deals."
+  ]
+}

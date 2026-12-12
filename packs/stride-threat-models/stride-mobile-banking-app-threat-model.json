@@ -1,0 +1,91 @@
+{
+ "slug": "stride-mobile-banking-app-threat-model",
+ "title": "STRIDE threat model for a mobile banking app",
+ "description": "Threat model of a mobile banking app talking to an API through a mobile gateway, with device, network, backend and core-banking trust boundaries. Covers device binding, certificate pinning, transaction signing and push OTP, with STRIDE threats and mitigations such as jailbreak detection and server-side limits. For mobile and banking security reviews.",
+ "domain": "stride-threat-models",
+ "domainName": "STRIDE threat models",
+ "level": "standard",
+ "tags": [
+  "stride",
+  "mobile-security",
+  "banking",
+  "threat-modeling",
+  "certificate-pinning",
+  "masvs"
+ ],
+ "tiers": [
+  {
+   "name": "User device",
+   "components": [
+    "cust|Customer|actor|owns the phone",
+    "app|Banking app|mobile|biometric unlock",
+    "ks|Secure enclave keystore|storage|device-bound key",
+    "mal|Malicious app or overlay|actor|screen scraping"
+   ]
+  },
+  {
+   "name": "Network",
+   "components": [
+    "net|Public Wi-Fi and cellular|cloud|hostile network",
+    "mgw|Mobile API gateway|gateway|pinned TLS, token check"
+   ]
+  },
+  {
+   "name": "Bank backend",
+   "components": [
+    "auth|Authentication service|service|device binding, step-up",
+    "pay|Payments service|service|limits and signing",
+    "fraud|Fraud engine|function|behavioural scoring",
+    "push|Push OTP service|service|out-of-band confirmation"
+   ]
+  },
+  {
+   "name": "Core systems",
+   "components": [
+    "core|Core banking|db|accounts and ledger",
+    "aud|Audit store|storage|immutable trail"
+   ]
+  },
+  {
+   "name": "Threats and mitigations",
+   "components": [
+    "t1|S: cloned device or SIM swap|diamond|Device binding, push OTP",
+    "t2|T: MITM alters transfer|diamond|Pinning, signed payloads",
+    "t3|R: customer disowns payment|diamond|Transaction signing, audit",
+    "t4|I: token in backups or logs|diamond|Keystore storage, no PII logs",
+    "t5|D: login lockout abuse|diamond|Progressive delay, not account lock",
+    "t6|E: rooted device tampering|diamond|Attestation, server checks"
+   ]
+  }
+ ],
+ "flows": [
+  "cust>app|event|unlock with biometrics",
+  "app>ks|event|sign with device key",
+  "mal>app|event|overlay and tap hijack",
+  "app>net|http|requests over pinned TLS",
+  "net>mgw|http|HTTPS to gateway",
+  "mgw>auth|grpc|verify device and session",
+  "mgw>pay|grpc|payment instruction",
+  "pay>fraud|grpc|score transfer",
+  "fraud>push|event|challenge when risky",
+  "push>cust|event|approve on trusted device",
+  "pay>core|sql|post transfer",
+  "pay>aud|file|signed transaction record",
+  "auth>aud|file|login events",
+  "app>t1|event|Spoofing",
+  "net>t2|event|Tampering",
+  "pay>t3|event|Repudiation",
+  "app>t4|event|Information disclosure",
+  "auth>t5|event|Denial of service",
+  "app>t6|event|Elevation of privilege"
+ ],
+ "notes": [
+  "Never trust the client for limits or authorization: the app is attacker-controlled hardware, so enforce every rule on the server.",
+  "Bind sessions and keys to the device using the secure enclave, and treat a device change as a high-risk event.",
+  "Pinning protects against hostile networks but needs a rotation plan; ship backup pins or a bad certificate bricks the app."
+ ],
+ "sources": [
+  "Shostack, Threat Modeling: Designing for Security, Wiley, 2014",
+  "OWASP Mobile Application Security Verification Standard (MASVS), OWASP Foundation"
+ ]
+}

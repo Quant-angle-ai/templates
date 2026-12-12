@@ -1,0 +1,98 @@
+{
+  "slug": "neuro-neurotransmitter-systems-map",
+  "title": "Neurotransmitter systems map: dopamine, serotonin, norepinephrine, ACh, histamine",
+  "description": "Map of the major ascending neuromodulatory systems: dopamine (VTA, SNc, arcuate), serotonin (raphe), norepinephrine (locus coeruleus), acetylcholine (basal forebrain, PPT/LDT) and histamine (tuberomammillary nucleus), with projection targets and receptor families. After Dahlstrom & Fuxe, 1964; Haas et al., 2008; Kandel et al.",
+  "domain": "neuroscience",
+  "domainName": "Neuroscience",
+  "level": "standard",
+  "style": "default",
+  "kind": "architecture",
+  "tags": [
+    "neurotransmitters",
+    "dopamine",
+    "serotonin",
+    "norepinephrine",
+    "acetylcholine",
+    "neuromodulation"
+  ],
+  "tiers": [
+    {
+      "name": "Dopamine nuclei",
+      "components": [
+        "vta|Ventral tegmental area (A10)|ellipse|Dopamine",
+        "snc|Substantia nigra pars compacta (A9)|ellipse|Dopamine",
+        "arc|Arcuate nucleus (A12)|ellipse|Dopamine"
+      ]
+    },
+    {
+      "name": "Other modulatory nuclei",
+      "components": [
+        "raphe|Dorsal and median raphe|ellipse|Serotonin (5-HT)",
+        "lc|Locus coeruleus|ellipse|Norepinephrine",
+        "nbm|Basal forebrain, nucleus basalis|ellipse|Acetylcholine",
+        "ppt|PPT / LDT|ellipse|Acetylcholine",
+        "tmn|Tuberomammillary nucleus|ellipse|Histamine"
+      ]
+    },
+    {
+      "name": "Projection targets",
+      "components": [
+        "nac|Nucleus accumbens, limbic system|rect|Reward, motivation",
+        "pfc|Prefrontal cortex|rect|Working memory, executive control",
+        "dstr|Dorsal striatum|rect|Motor control, habits",
+        "pit|Anterior pituitary|rect|Lactotrophs",
+        "ctx|Neocortex and hippocampus|cloud|Diffuse innervation",
+        "thal|Thalamus and hypothalamus|cloud|Arousal, sleep-wake"
+      ]
+    },
+    {
+      "name": "Receptor families",
+      "components": [
+        "dar|DA: D1/D5 Gs, D2/D3/D4 Gi|rect|All GPCRs",
+        "htr|5-HT1 Gi, 5-HT2 Gq, 5-HT3 channel|rect|Also 5-HT4/6/7 Gs",
+        "adr|Adrenergic: alpha1 Gq, alpha2 Gi, beta Gs|rect|GPCRs",
+        "achr|ACh: nicotinic channel, M1/3/5 Gq, M2/4 Gi|rect|Ionotropic and GPCR",
+        "hisr|Histamine: H1 Gq, H2 Gs, H3 Gi|rect|H3 is presynaptic autoreceptor"
+      ]
+    }
+  ],
+  "flows": [
+    "vta>nac|stream|Mesolimbic dopamine",
+    "vta>pfc|stream|Mesocortical dopamine",
+    "snc>dstr|stream|Nigrostriatal dopamine",
+    "arc>pit|stream|Tuberoinfundibular DA, inhibits PRL",
+    "raphe>ctx|stream|Serotonin, diffuse ascending",
+    "raphe>thal|stream|Serotonin, ascending",
+    "lc>ctx|stream|Norepinephrine, arousal",
+    "lc>pfc|stream|NE, alpha2A tunes working memory",
+    "lc>thal|stream|Norepinephrine, vigilance",
+    "nbm>ctx|stream|ACh, attention and plasticity",
+    "ppt>thal|stream|ACh, REM sleep and arousal",
+    "ppt>vta|event|Excites DA neurons (ACh, glutamate)",
+    "tmn>ctx|stream|Histamine, wakefulness",
+    "tmn>thal|stream|Histamine, wakefulness",
+    "nac>dar|event|Postsynaptic receptors",
+    "pfc>dar|event|Postsynaptic receptors",
+    "dstr>dar|event|Postsynaptic receptors",
+    "pit>dar|event|D2 on lactotrophs",
+    "ctx>htr|event|Postsynaptic receptors",
+    "ctx>adr|event|Postsynaptic receptors",
+    "pfc>adr|event|Postsynaptic receptors",
+    "ctx>achr|event|Postsynaptic receptors",
+    "thal>achr|event|Postsynaptic receptors",
+    "thal>htr|event|Postsynaptic receptors",
+    "ctx>hisr|event|Postsynaptic receptors",
+    "thal>hisr|event|Postsynaptic receptors"
+  ],
+  "notes": [
+    "Each nucleus is small (human locus coeruleus about 50,000 cells) yet innervates the whole neuraxis; receptor subtype sets the effect.",
+    "Most monoamine receptors are GPCRs; nicotinic ACh receptors and 5-HT3 are ligand-gated channels.",
+    "Medial septum and striatal interneurons are also cholinergic but are not shown."
+  ],
+  "sources": [
+    "Dahlstrom A, Fuxe K. Evidence for the existence of monoamine-containing neurons in the central nervous system. I. Acta Physiol Scand Suppl 232:1-55, 1964.",
+    "Haas HL, Sergeeva OA, Selbach O. Histamine in the nervous system. Physiol Rev 88:1183-1241, 2008.",
+    "Cooper JR, Bloom FE, Roth RH. The Biochemical Basis of Neuropharmacology, 8th ed. Oxford University Press, 2003.",
+    "Kandel ER, Koester JD, Mack SH, Siegelbaum SA. Principles of Neural Science, 6th ed. McGraw-Hill, 2021."
+  ]
+}

@@ -1,0 +1,93 @@
+{
+ "slug": "stride-iot-device-fleet-threat-model",
+ "title": "STRIDE threat model for an IoT device fleet and cloud backend",
+ "description": "Data-flow threat model for connected devices: firmware, local radio, cloud broker, device registry, OTA update service and the customer app, across device, network and cloud boundaries. Maps STRIDE threats such as cloned identities, firmware tampering and command abuse to mitigations like secure boot and per-device certificates. For IoT product security teams.",
+ "domain": "stride-threat-models",
+ "domainName": "STRIDE threat models",
+ "level": "standard",
+ "tags": [
+  "stride",
+  "iot-security",
+  "threat-modeling",
+  "firmware",
+  "mqtt",
+  "ota-updates"
+ ],
+ "tiers": [
+  {
+   "name": "Device",
+   "components": [
+    "dev|IoT device|rect|sensors and actuators",
+    "sb|Secure boot and TPM|storage|per-device identity key",
+    "fw|Firmware image|document|signed releases",
+    "loc|Local radio and BLE|cloud|pairing and provisioning"
+   ]
+  },
+  {
+   "name": "Cloud edge",
+   "components": [
+    "brk|MQTT broker|gateway|mutual TLS, topic ACLs",
+    "reg|Device registry|db|identity and shadow state"
+   ]
+  },
+  {
+   "name": "Cloud services",
+   "components": [
+    "rule|Rules and telemetry pipeline|service|ingest and alerts",
+    "ota|OTA update service|service|signed campaign rollout",
+    "api|Customer API|service|device commands",
+    "sign|Code signing service|service|HSM-held release key"
+   ]
+  },
+  {
+   "name": "Users",
+   "components": [
+    "app|Customer app|mobile|control and view",
+    "own|Device owner|actor|pairs and uses",
+    "atk|Attacker nearby or remote|actor|radio and network access"
+   ]
+  },
+  {
+   "name": "Threats and mitigations",
+   "components": [
+    "t1|S: cloned device identity|diamond|Per-device certs in TPM",
+    "t2|T: malicious firmware|diamond|Signed images, rollback guard",
+    "t3|R: unattributed command|diamond|Command audit with user ID",
+    "t4|I: telemetry interception|diamond|mTLS, encrypted payloads",
+    "t5|D: botnet or flood from fleet|diamond|Quotas per device, backoff",
+    "t6|E: debug port root access|diamond|Disable JTAG and UART in prod"
+   ]
+  }
+ ],
+ "flows": [
+  "own>app|event|pairs and commands",
+  "app>api|http|device command",
+  "api>brk|stream|publish to command topic",
+  "brk>dev|stream|command delivery",
+  "dev>brk|stream|telemetry over mTLS",
+  "brk>reg|sql|identity and shadow update",
+  "brk>rule|stream|telemetry stream",
+  "sign>fw|file|signs release image",
+  "fw>ota|file|upload to campaign",
+  "ota>brk|event|update notification",
+  "dev>sb|event|verify image and key",
+  "sb>fw|event|boot only if signed",
+  "atk>loc|event|radio sniffing and spoofing",
+  "loc>dev|event|provisioning exchange",
+  "dev>t1|event|Spoofing",
+  "fw>t2|event|Tampering",
+  "api>t3|event|Repudiation",
+  "brk>t4|event|Information disclosure",
+  "rule>t5|event|Denial of service",
+  "dev>t6|event|Elevation of privilege"
+ ],
+ "notes": [
+  "Identity is the root of IoT security: one key per device in hardware, never a shared fleet secret in the firmware.",
+  "OTA is both the best control and the biggest risk; sign images, stage rollouts and keep a tested rollback path.",
+  "Plan end-of-life: unsupported devices with live credentials become permanent footholds, so revoke by registry."
+ ],
+ "sources": [
+  "Shostack, Threat Modeling: Designing for Security, Wiley, 2014",
+  "ETSI EN 303 645, Cyber Security for Consumer Internet of Things: Baseline Requirements"
+ ]
+}

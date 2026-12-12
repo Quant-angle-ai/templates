@@ -1,0 +1,93 @@
+{
+  "slug": "aws-three-tier-web-app",
+  "title": "AWS three-tier web application architecture with ALB, EC2 Auto Scaling and RDS",
+  "domain": "aws-architectures",
+  "domainName": "AWS reference architectures",
+  "description": "The classic AWS three-tier web application: Route 53 and CloudFront with WAF in front, an Application Load Balancer in public subnets, an EC2 Auto Scaling group in private subnets, ElastiCache for sessions, SQS workers for slow jobs, and a Multi-AZ RDS database with a read replica. Good starting point for a first production workload.",
+  "tags": [
+    "aws",
+    "three-tier",
+    "web-app",
+    "alb",
+    "ec2",
+    "rds",
+    "auto-scaling",
+    "beginner"
+  ],
+  "style": "paper",
+  "tiers": [
+    {
+      "name": "Edge",
+      "components": [
+        "user|Users|actor|Browsers and mobile apps",
+        "r53|Route 53|service|Alias record to CloudFront",
+        "cf|CloudFront|cdn|TLS and caching at the edge",
+        "waf|AWS WAF|gateway|Managed rules, rate limits",
+        "s3|S3 static assets|storage|Origin locked with OAC"
+      ]
+    },
+    {
+      "name": "Public subnets",
+      "components": [
+        "alb|Application Load Balancer|lb|Spans 2+ AZs, ACM certificate",
+        "nat|NAT gateways|gateway|One per AZ for egress"
+      ]
+    },
+    {
+      "name": "Application tier",
+      "components": [
+        "asg|EC2 Auto Scaling group|cluster|Private subnets, 2+ AZs",
+        "cache|ElastiCache for Redis|cache|Sessions and hot reads",
+        "sqs|SQS queue|queue|Offloads slow jobs",
+        "worker|Worker instances|service|Consume queue messages",
+        "sm|Secrets Manager|service|Database credentials"
+      ]
+    },
+    {
+      "name": "Data tier",
+      "components": [
+        "rds|RDS Multi-AZ primary|db|Isolated subnets",
+        "rrep|RDS read replica|db|Read scaling",
+        "bkp|Automated backups|storage|Point-in-time recovery"
+      ]
+    },
+    {
+      "name": "Operations",
+      "components": [
+        "cw|CloudWatch|service|Metrics, logs, alarms",
+        "ct|CloudTrail|service|API audit trail",
+        "iam|IAM instance profile|rect|Least-privilege role"
+      ]
+    }
+  ],
+  "flows": [
+    "user>r53|http|Resolve domain name",
+    "user>cf|http|HTTPS request",
+    "r53>cf|http|Alias to distribution",
+    "cf>waf|http|Inspect and filter",
+    "cf>s3|http|Static asset origin",
+    "cf>alb|http|Dynamic origin",
+    "alb>asg|http|Round-robin target group",
+    "asg>cache|sql|Session and cache reads",
+    "asg>rds|sql|Writes and strong reads",
+    "asg>rrep|sql|Read-only queries",
+    "rds>rrep|stream|Async replication",
+    "rds>bkp|file|Snapshots and logs",
+    "asg>sqs|event|Enqueue slow jobs",
+    "sqs>worker|event|Poll messages",
+    "worker>rds|sql|Persist job results",
+    "asg>nat|http|Outbound API calls",
+    "sm>asg|event|Fetch credentials at boot",
+    "iam>asg|event|Instance role credentials",
+    "asg>cw|stream|Metrics and logs",
+    "alb>cw|stream|Request and 5xx metrics",
+    "ct>cw|stream|Audit events",
+    "cw>asg|event|Scale on CPU or request count"
+  ],
+  "notes": [
+    "Put only the load balancer and NAT in public subnets. Application and database subnets stay private, and security groups reference each other instead of CIDR ranges.",
+    "Multi-AZ RDS gives automatic failover (typically 60-120 seconds) for availability. A read replica is for read scaling, not for failover protection.",
+    "Scale on ALBRequestCountPerTarget rather than CPU alone, and keep instances stateless so the group can replace any node."
+  ],
+  "level": "standard"
+}

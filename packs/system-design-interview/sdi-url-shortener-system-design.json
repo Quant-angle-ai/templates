@@ -1,0 +1,84 @@
+{
+  "slug": "sdi-url-shortener-system-design",
+  "title": "URL shortener system design with Redis cache and Base62 IDs",
+  "domain": "system-design-interview",
+  "domainName": "System design interview kit",
+  "description": "A classic system design interview answer for a TinyURL-style service: Base62 short codes from a distributed ID generator, a read-heavy redirect path through CDN and Redis, a key-value store for mappings, Kafka and Flink click analytics, link expiry and abuse scanning. Includes the trade-offs interviewers probe.",
+  "tags": [
+    "url-shortener",
+    "system-design",
+    "interview",
+    "redis",
+    "base62",
+    "caching"
+  ],
+  "tiers": [
+    {
+      "name": "Clients",
+      "components": [
+        "browser|Browser|browser|Opens short links",
+        "mobile|Mobile app|mobile|Creates short links"
+      ]
+    },
+    {
+      "name": "Edge",
+      "components": [
+        "cdn|CDN|cdn|Caches hot redirects",
+        "gw|API gateway|gateway|Auth and rate limits",
+        "lb|Load balancer|lb|Round robin"
+      ]
+    },
+    {
+      "name": "Services",
+      "components": [
+        "write|Shortening service|service|Creates mappings",
+        "read|Redirect service|service|Stateless, read-heavy",
+        "idg|ID generator|service|Counter ranges to Base62",
+        "zk|ZooKeeper|service|Leases ID ranges",
+        "abuse|Abuse scanner|service|Blocks malicious targets"
+      ]
+    },
+    {
+      "name": "Data",
+      "components": [
+        "cache|Redis cache|cache|Hot short codes, LRU",
+        "db|Key-value store|db|DynamoDB or Cassandra"
+      ]
+    },
+    {
+      "name": "Analytics and cleanup",
+      "components": [
+        "kafka|Click events|queue|One event per redirect",
+        "agg|Stream aggregator|service|Flink rollups",
+        "ch|Analytics store|db|ClickHouse",
+        "ttl|Expiry job|function|Deletes expired links"
+      ]
+    }
+  ],
+  "flows": [
+    "browser>cdn|http|GET /abc123",
+    "mobile>gw|http|POST /shorten",
+    "cdn>lb|http|Cache miss",
+    "gw>lb|http|Forward",
+    "lb>read|http|Redirect lookup",
+    "lb>write|http|Create link",
+    "write>idg|grpc|Next ID",
+    "idg>zk|grpc|Lease ID range",
+    "write>abuse|grpc|Scan target URL",
+    "write>db|sql|Persist mapping",
+    "write>cache|sql|Warm cache",
+    "read>cache|sql|Lookup first",
+    "read>db|sql|Fallback on miss",
+    "read>kafka|event|Click event",
+    "kafka>agg|stream|Consume",
+    "agg>ch|sql|Rollups",
+    "ttl>db|sql|Delete expired",
+    "ttl>cache|sql|Evict keys"
+  ],
+  "notes": [
+    "Reads outnumber writes roughly 100 to 1, so design the redirect path first: CDN, then Redis, then the database. Seven Base62 characters give about 3.5 trillion codes.",
+    "Counters never collide but are guessable; hashes look random but need collision checks. Leased ID ranges avoid per-write coordination.",
+    "301 is cached by browsers and cuts load but hides later clicks from analytics; 302 keeps every click visible. State your choice and why."
+  ],
+  "level": "starter"
+}

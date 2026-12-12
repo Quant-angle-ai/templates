@@ -1,0 +1,75 @@
+{
+  "slug": "runbook-bad-deploy-rollback",
+  "title": "Bad deploy rollback runbook: detect, decide, roll back and verify",
+  "description": "Runbook for a regression after a deploy: monitor SLIs during bake time, pause the rollout on regression, page the owner, choose between turning off a feature flag and rolling back the release, handle database migrations safely, verify recovery against baseline, unfreeze deploys and open a blameless review.",
+  "domain": "incident-runbooks",
+  "domainName": "Incident runbooks",
+  "tags": [
+    "rollback",
+    "deployment",
+    "canary",
+    "feature-flags",
+    "runbook",
+    "release-engineering"
+  ],
+  "level": "starter",
+  "kind": "workflow",
+  "tiers": [
+    {
+      "name": "Signal",
+      "components": [
+        "dep|Deploy completes|wf_trigger|Canary at 5 percent",
+        "mon|Bake and watch SLIs|wf_wait|10 to 30 minute bake",
+        "reg|Regression versus baseline?|wf_condition|Errors, latency, saturation",
+        "ok|Promote 25, 50, 100 percent|wf_action|Gradual widening"
+      ]
+    },
+    {
+      "name": "Decide",
+      "components": [
+        "pause|Pause rollout, freeze deploys|wf_action|Stop widening the blast radius",
+        "page|Notify service owner|wf_action|Auto-page on SLO breach",
+        "fl|Change behind a feature flag?|wf_condition|Flag can isolate the code",
+        "killsw|Turn off flag|wf_action|Seconds, no redeploy"
+      ]
+    },
+    {
+      "name": "Rollback",
+      "components": [
+        "db|Migration included?|wf_condition|Backward compatible?",
+        "roll|Roll back to last good digest|wf_action|Same pipeline, previous image",
+        "fwd|Fix forward with hotfix|wf_action|Never reverse a destructive migration"
+      ]
+    },
+    {
+      "name": "Close out",
+      "components": [
+        "ver|Back to baseline?|wf_condition|SLIs steady 15 minutes",
+        "unf|Unfreeze deploys|wf_action|Announce in channel",
+        "rca|Open blameless review|wf_action|Why did canary miss it?"
+      ]
+    }
+  ],
+  "flows": [
+    "dep>mon|event|Start bake",
+    "mon>reg|event|Compare to baseline",
+    "reg>ok|event|No regression",
+    "reg>pause|event|Regression detected",
+    "pause>page|event|Alert owner",
+    "page>fl|event|Assess change",
+    "fl>killsw|event|Yes, flag exists",
+    "fl>db|event|No flag",
+    "killsw>ver|event|Flag off",
+    "db>roll|event|Backward compatible",
+    "db>fwd|event|Destructive migration",
+    "roll>ver|event|Rolled back",
+    "fwd>ver|event|Hotfix deployed",
+    "ver>unf|event|Healthy",
+    "unf>rca|event|Capture learnings"
+  ],
+  "notes": [
+    "Use expand and contract migrations (add, backfill, switch, then drop in a later release) so every release stays rollback-safe for at least one version.",
+    "Roll back by redeploying the previous immutable image digest through the normal pipeline, not by hand-editing production, to keep audit trails and configuration consistent.",
+    "Automate the pause: canary analysis (Argo Rollouts, Flagger) should halt on error-rate or p99 breach before a human sees the page."
+  ]
+}
