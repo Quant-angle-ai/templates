@@ -1,0 +1,123 @@
+{
+  "slug": "gravitational-wave-detection-pipeline-strain-to-alert",
+  "title": "Gravitational-wave detection pipeline: strain data to public alert",
+  "description": "End-to-end gravitational-wave detection chain: interferometer readout under length-control feedback, photon-calibrator calibration and h(t) reconstruction, data-quality vetoes and noise PSD estimation, matched filtering against a compact-binary template bank with chi-squared tests, multi-detector coincidence, empirical background and false-alarm rate, rapid sky localisation, public alerts with human vetting or retraction, and Bayesian parameter estimation. For physicists, students and analysts.",
+  "domain": "physics-science",
+  "domainName": "Physics & science",
+  "level": "advanced",
+  "style": "blueprint",
+  "author": "Quantangle Template Factory",
+  "tags": [
+    "gravitational-waves",
+    "interferometry",
+    "matched-filtering",
+    "signal-processing",
+    "astrophysics",
+    "multi-messenger",
+    "pro"
+  ],
+  "tiers": [
+    {
+      "name": "Interferometer",
+      "components": [
+        "gw|Passing gravitational wave|wf_trigger|Differential strain on the arms",
+        "laser|Stabilised laser and optics|cluster|Dual-recycled Fabry-Perot Michelson",
+        "tm|Suspended test masses|container|Seismically isolated mirrors",
+        "darm|DARM readout photodiode|function|DC readout after output mode cleaner",
+        "lsc|Length control servo loops|wf_loop|Holds cavities on resonance",
+        "pem|Environmental monitors|cluster|Seismic · magnetic · acoustic"
+      ]
+    },
+    {
+      "name": "Calibration and data quality",
+      "components": [
+        "pcal|Photon calibrator|wf_action|Radiation-pressure reference force",
+        "calm|Sensing and actuation model|function|Removes loop response from signal",
+        "hoft|Calibrated strain h(t)|parallelogram|With calibration uncertainty",
+        "dq|Data quality flags and vetoes|wf_condition|Glitch gating and segment cuts",
+        "psd|Noise PSD estimate|function|Whitening for the matched filter"
+      ]
+    },
+    {
+      "name": "Matched-filter search",
+      "components": [
+        "bank|Compact-binary template bank|db|Masses and spins · PSD-based metric",
+        "mf|Matched filter SNR|function|Noise-weighted inner product",
+        "chisq|Chi-squared consistency test|wf_condition|Down-weights glitch triggers",
+        "burst|Unmodelled burst search|function|Excess power in time-frequency",
+        "trig|Single-detector triggers|queue"
+      ]
+    },
+    {
+      "name": "Coincidence and significance",
+      "components": [
+        "coinc|Multi-detector coincidence|wf_condition|Light-travel-time window",
+        "slide|Time-slide background|wf_loop|Shifts beyond light travel time",
+        "rank|Ranking statistic and FAR|function|Also astrophysical probability",
+        "far|FAR below alert threshold?|diamond"
+      ]
+    },
+    {
+      "name": "Localisation · PE and alerts",
+      "components": [
+        "sky|Rapid sky localisation|function|From matched-filter SNR series",
+        "evdb|Event candidate database|db",
+        "alert|Public preliminary alert|wf_action|Machine-readable notice",
+        "vet|Human vetting and retraction|wf_condition|Checks instruments and glitches",
+        "pe|Bayesian parameter estimation|function|Stochastic posterior sampling",
+        "emf|Multi-messenger follow-up|actor|Telescopes · neutrino detectors",
+        "cat|Event catalogue release|document"
+      ]
+    }
+  ],
+  "flows": [
+    "gw>tm|event|Differential arm strain",
+    "laser>tm|stream|Circulating laser light",
+    "tm>darm|stream|Differential arm phase",
+    "darm>lsc|stream|DARM error signal",
+    "lsc>tm|stream|Feedback actuation force",
+    "pcal>tm|stream|Calibration lines (known force)",
+    "darm>calm|stream|Error signal",
+    "lsc>calm|stream|Control signal",
+    "pcal>calm|stream|Reference displacement",
+    "calm>hoft|stream|Reconstructed strain",
+    "pem>dq|stream|Auxiliary channels",
+    "hoft>dq|stream|Strain for vetting",
+    "hoft>psd|stream|Strain segments",
+    "psd>bank|file|Reference PSD for metric",
+    "bank>mf|file|Waveform templates",
+    "dq>mf|stream|Vetted · gated strain",
+    "psd>mf|stream|Noise weighting",
+    "dq>burst|stream|Vetted strain",
+    "psd>burst|stream|Whitening",
+    "mf>chisq|event|Peak SNR triggers",
+    "chisq>trig|event|Reweighted SNR triggers",
+    "trig>coinc|event|Triggers per detector",
+    "burst>coinc|event|Burst triggers",
+    "trig>slide|event|Single-detector triggers",
+    "burst>slide|event|Burst triggers",
+    "coinc>rank|event|Coincident candidates",
+    "slide>rank|event|Background distribution",
+    "rank>far|event|FAR and source probability",
+    "far>sky|event|Significant candidate",
+    "far>evdb|http|Candidate upload",
+    "mf>sky|file|SNR time series",
+    "sky>evdb|http|Sky map",
+    "evdb>alert|event|Preliminary notice",
+    "alert>emf|event|Sky map · FAR · distance",
+    "evdb>vet|event|Candidate for review",
+    "dq>vet|file|Data quality report",
+    "vet>alert|event|Confirm · update or retract",
+    "evdb>pe|event|Significant candidate",
+    "hoft>pe|file|Calibrated strain",
+    "calm>pe|file|Calibration uncertainty",
+    "pe>alert|event|Updated sky map · distance",
+    "pe>cat|file|Posterior samples"
+  ],
+  "notes": [
+    "Matched filtering is optimal only in stationary Gaussian noise; glitches make chi-squared reweighting and vetoes essential.",
+    "Significance comes from an empirical background (time slides or trigger-rate models), not Gaussian SNR tails.",
+    "Calibration errors seldom block detection but bias distance and sky position, so PE marginalises over calibration uncertainty.",
+    "Sources: Allen B. 2012; LIGO Scientific Collaboration and et al. 2020; Singer L. P. 2016; Viets A. D. et al. 2018"
+  ]
+}

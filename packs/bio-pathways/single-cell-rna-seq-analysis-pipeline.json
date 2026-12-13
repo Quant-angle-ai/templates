@@ -1,0 +1,115 @@
+{
+  "slug": "single-cell-rna-seq-analysis-pipeline",
+  "title": "Single-cell RNA-seq analysis pipeline: QC, integration, clustering and DE",
+  "description": "End-to-end single-cell RNA-seq workflow from pooled, hashtag- or genotype-multiplexed cells to annotated cell types and differential expression. It covers droplet barcoding, library construction, read demultiplexing, UMI counting, empty-droplet and ambient RNA handling, sample and doublet demultiplexing, per-cell QC, normalisation, feature selection, PCA, batch integration, graph clustering, annotation and pseudobulk DE. It includes feedback loops for re-checking clusters and QC. For bioinformaticians and wet-lab teams planning or reviewing scRNA-seq studies.",
+  "domain": "bio-pathways",
+  "domainName": "Biology & life-science pathways",
+  "level": "advanced",
+  "style": "blueprint",
+  "author": "Quantangle Template Factory",
+  "tags": [
+    "single-cell",
+    "scrna-seq",
+    "bioinformatics",
+    "transcriptomics",
+    "clustering",
+    "differential-expression",
+    "pro"
+  ],
+  "tiers": [
+    {
+      "name": "Library and sequencing",
+      "components": [
+        "cells|Dissociated cell suspension|cluster|Viability and debris checked",
+        "hash|Sample multiplexing|wf_action|HTO tags or donor genotypes",
+        "gem|Droplet barcoding|wf_action|Cell barcode and UMI capture",
+        "lib|Library construction|wf_action|Gene expression and HTO libs",
+        "seq|Short-read sequencing|service",
+        "bcl|BCL to FASTQ conversion|function|Splits reads by library index"
+      ]
+    },
+    {
+      "name": "Demultiplexing and counting",
+      "components": [
+        "align|Alignment and UMI counting|function|Barcode fix and UMI collapse",
+        "cellcall|Cell versus empty droplet call|wf_condition",
+        "ambient|Ambient RNA correction|function|Uses empty-droplet profile",
+        "dmx|Hashtag or SNP demultiplexing|wf_condition|Assigns sample · flags doublets",
+        "dbl|Doublet detection|function|Catches same-sample doublets"
+      ]
+    },
+    {
+      "name": "QC and normalisation",
+      "components": [
+        "qc|Per-cell QC thresholds|wf_condition|UMIs · genes · mito fraction",
+        "drop|Discarded barcodes|storage",
+        "norm|Size-factor normalisation|function|Log-transform after scaling",
+        "hvg|Highly variable genes|function",
+        "pca|PCA reduction|function|Choose informative components"
+      ]
+    },
+    {
+      "name": "Integration and clustering",
+      "components": [
+        "batch|Batch effect check|wf_condition",
+        "integ|Batch integration|function|MNN or anchor-based correction",
+        "knn|kNN graph|function",
+        "clus|Graph clustering|function|Leiden at chosen resolution",
+        "umap|UMAP embedding|function|Visualisation only",
+        "annot|Cell type annotation|document|Markers and reference mapping",
+        "reval|Cluster and QC review|wf_loop"
+      ]
+    },
+    {
+      "name": "Differential expression",
+      "components": [
+        "pseudo|Pseudobulk aggregation|function|Sum per sample and cell type",
+        "de|Differential expression|function|Negative binomial GLM",
+        "res|Annotated atlas and DE tables|db"
+      ]
+    }
+  ],
+  "flows": [
+    "cells>hash|file|Per-sample cell suspensions",
+    "hash>gem|file|Pooled hashed or donor cells",
+    "gem>lib|file|Barcoded cDNA and tags",
+    "lib>seq|file|Indexed GEX and HTO libraries",
+    "seq>bcl|file|Raw base calls",
+    "bcl>align|file|FASTQ per library",
+    "align>cellcall|file|Barcode-UMI count matrix",
+    "align>dmx|file|HTO counts or aligned reads",
+    "cellcall>drop|event|Empty droplets",
+    "cellcall>ambient|event|Cells plus empty-drop profile",
+    "ambient>dmx|file|Corrected GEX matrix",
+    "dmx>drop|event|Negatives and doublets",
+    "dmx>dbl|file|Singlets with sample IDs",
+    "dbl>qc|file|Doublet-filtered cells",
+    "qc>drop|event|Fails QC thresholds",
+    "qc>norm|file|Passing cells",
+    "norm>hvg|file|Log-normalised counts",
+    "hvg>pca|file|HVG matrix",
+    "pca>batch|file|PC embedding",
+    "batch>integ|event|Batch effect present",
+    "batch>knn|event|Batches already well mixed",
+    "integ>knn|file|Corrected embedding",
+    "knn>clus|file|Neighbour graph",
+    "knn>umap|file|Graph for 2D layout",
+    "clus>annot|file|Cluster labels",
+    "umap>annot|file|2D view for inspection",
+    "annot>reval|event|Doubtful or mixed clusters",
+    "drop>reval|event|Check lost rare cell types",
+    "reval>qc|event|Revisit QC thresholds",
+    "reval>clus|event|Adjust resolution",
+    "qc>pseudo|file|Raw counts of retained cells",
+    "annot>pseudo|file|Cell type labels",
+    "pseudo>de|file|Sample-level count matrix",
+    "de>res|file|DE result tables",
+    "annot>res|file|Annotated cell atlas"
+  ],
+  "notes": [
+    "Never test DE on integrated values. Pseudobulk raw counts per sample so biological replicates and not cells are the unit.",
+    "Mito-fraction and gene-count cutoffs are tissue-specific. Fixed thresholds can delete real low-RNA cell types such as neutrophils.",
+    "Over-integration can erase true condition effects. A batch fully confounded with condition cannot be corrected.",
+    "Sources: Luecken MD and Theis 2019; Heumos L et al. 2023; Squair JW et al. 2021; Stoeckius M et al. 2018; Kang HM et al. 2018"
+  ]
+}
