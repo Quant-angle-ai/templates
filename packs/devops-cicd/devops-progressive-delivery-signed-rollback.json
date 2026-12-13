@@ -1,0 +1,103 @@
+{
+  "slug": "devops-progressive-delivery-signed-rollback",
+  "title": "Signed artifact delivery with progressive rollout and rollback",
+  "domain": "devops-cicd",
+  "domainName": "DevOps & CI/CD",
+  "description": "A delivery pipeline on {{registry}} showing commit, build, test and vulnerability scanning, SBOM generation and artifact signing, followed by admission verification, a canary rollout gated by live metrics, automatic rollback to the last good release and audit trail. For platform and release engineering teams.",
+  "tags": [
+    "ci-cd",
+    "progressive-delivery",
+    "artifact-signing",
+    "canary",
+    "rollback",
+    "supply-chain"
+  ],
+  "style": "paper",
+  "params": [
+    {
+      "key": "registry",
+      "label": "Artifact registry",
+      "default": "OCI registry",
+      "options": [
+        "OCI registry",
+        "Artifactory",
+        "Harbor"
+      ]
+    }
+  ],
+  "tiers": [
+    {
+      "name": "Source and build",
+      "components": [
+        "dev|Developer|actor|Opens pull request",
+        "scm|Git repository|db|Protected main branch",
+        "ci|CI runner|service|Ephemeral build job",
+        "test|Test suites|function|Unit and integration",
+        "scan|Vulnerability scan|service|Dependency and image checks"
+      ]
+    },
+    {
+      "name": "Artifact trust",
+      "components": [
+        "reg|{{registry}}|storage|Immutable image tags",
+        "sbom|SBOM|document|Component inventory",
+        "sign|Signing service|service|Keyless or KMS-backed",
+        "kms|Key management|rect|Signing keys and policy",
+        "attest|Provenance attestation|document|Build metadata"
+      ]
+    },
+    {
+      "name": "Release control",
+      "components": [
+        "cd|Deploy controller|service|Declarative sync",
+        "gate|Admission verifier|gateway|Rejects unsigned images",
+        "rollout|Rollout controller|service|Stepped traffic shifting",
+        "analysis|Metric analysis|diamond|Pass or fail per step"
+      ]
+    },
+    {
+      "name": "Runtime",
+      "components": [
+        "stable|Stable release|cluster|Last known good",
+        "canary|Canary release|cluster|Small traffic share",
+        "mesh|Traffic router|lb|Weighted routing",
+        "obs|Metrics and logs|cache|Error rate and latency",
+        "audit|Deploy audit log|storage|Who shipped what"
+      ]
+    }
+  ],
+  "flows": [
+    "dev>scm|http|Push commit",
+    "scm>ci|event|Trigger pipeline",
+    "ci>test|stream|Run suites",
+    "ci>scan|stream|Scan dependencies",
+    "test>ci|event|Report results",
+    "scan>ci|event|Report findings",
+    "ci>reg|http|Push image by digest",
+    "ci>sbom|file|Generate inventory",
+    "ci>attest|file|Record build provenance",
+    "sbom>sign|file|Include in signing",
+    "attest>sign|file|Include in signing",
+    "kms>sign|grpc|Release key use",
+    "sign>reg|http|Attach signature",
+    "scm>cd|event|Desired state change",
+    "cd>gate|http|Apply manifest",
+    "gate>reg|http|Verify signature",
+    "gate>rollout|event|Admit release",
+    "rollout>canary|http|Start new version",
+    "rollout>mesh|grpc|Shift traffic by step",
+    "mesh>canary|stream|Small traffic share",
+    "mesh>stable|stream|Remaining traffic",
+    "canary>obs|stream|Emit signals",
+    "stable>obs|stream|Baseline signals",
+    "obs>analysis|stream|Compare canary to baseline",
+    "analysis>rollout|event|Promote or abort",
+    "rollout>stable|http|Rollback to previous",
+    "cd>audit|event|Record deployments",
+    "rollout>audit|event|Record promotions and aborts"
+  ],
+  "notes": [
+    "Gate every traffic step on a comparison of canary metrics against the stable baseline, and make abort the default so rollback happens without waiting for a human."
+  ],
+  "level": "standard"
+}
