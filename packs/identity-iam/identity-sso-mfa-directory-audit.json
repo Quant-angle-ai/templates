@@ -1,0 +1,111 @@
+{
+  "slug": "identity-sso-mfa-directory-audit",
+  "title": "Workforce and customer identity with SSO, MFA and audit",
+  "domain": "identity-iam",
+  "domainName": "Identity & access",
+  "description": "Shows how workforce and customer sign-ins flow through a {{idp}} workforce IdP and a customer identity service, with adaptive MFA, HR-driven directory sync and SCIM provisioning, token-based API authorization through a policy decision point, and a tamper-evident audit trail feeding detection and retention. For identity, platform and security teams.",
+  "tags": [
+    "sso",
+    "mfa",
+    "scim",
+    "authorization",
+    "audit",
+    "ciam"
+  ],
+  "style": "paper",
+  "params": [
+    {
+      "key": "idp",
+      "label": "Workforce identity provider",
+      "default": "Okta",
+      "options": [
+        "Okta",
+        "Microsoft Entra ID",
+        "Google Workspace"
+      ]
+    }
+  ],
+  "tiers": [
+    {
+      "name": "Users and clients",
+      "components": [
+        "emp|Employee|actor|Workforce user",
+        "cust|Customer|actor|Consumer user",
+        "web|Web app|browser|OIDC relying party",
+        "mob|Mobile app|mobile|Code flow with PKCE"
+      ]
+    },
+    {
+      "name": "Authentication",
+      "components": [
+        "idp|{{idp}} workforce IdP|service|SSO via SAML and OIDC",
+        "ciam|Customer identity service|service|Sign-up and login",
+        "mfa|MFA service|service|Passkeys and TOTP",
+        "risk|Risk engine|function|Adaptive step-up",
+        "sess|Session and token cache|cache|Short-lived tokens"
+      ]
+    },
+    {
+      "name": "Directory and lifecycle",
+      "components": [
+        "hr|HR system|service|Joiner, mover, leaver source",
+        "dir|Corporate directory|db|Users and groups",
+        "scim|SCIM provisioner|gateway|Lifecycle sync",
+        "cdb|Customer profile store|db|Profiles and consent"
+      ]
+    },
+    {
+      "name": "Authorization",
+      "components": [
+        "gw|API gateway|gateway|Validates JWTs",
+        "pdp|Policy decision point|service|RBAC and ABAC",
+        "pol|Policy repository|document|Versioned rules",
+        "saas|SaaS and internal apps|cluster|Provisioned targets"
+      ]
+    },
+    {
+      "name": "Audit",
+      "components": [
+        "aud|Audit event stream|queue|Append-only events",
+        "siem|SIEM|service|Anomaly detection",
+        "arch|Audit archive|storage|Write-once retention"
+      ]
+    }
+  ],
+  "flows": [
+    "emp>web|http|Open app",
+    "cust>mob|http|Open app",
+    "cust>web|http|Open storefront",
+    "web>idp|http|OIDC redirect for staff",
+    "web>ciam|http|Customer login",
+    "mob>ciam|http|Auth code with PKCE",
+    "idp>mfa|grpc|Challenge factor",
+    "ciam>mfa|grpc|Step-up factor",
+    "idp>risk|grpc|Score sign-in",
+    "ciam>risk|grpc|Score sign-in",
+    "idp>sess|grpc|Issue session",
+    "ciam>sess|grpc|Issue tokens",
+    "hr>dir|event|Hire and leave events",
+    "dir>idp|stream|Sync users and groups",
+    "idp>scim|event|Group changes",
+    "scim>saas|http|Create and disable accounts",
+    "ciam>cdb|sql|Store profile",
+    "web>gw|http|Bearer token call",
+    "mob>gw|http|Bearer token call",
+    "gw>pdp|grpc|Authorize request",
+    "pdp>pol|file|Load policy bundle",
+    "pdp>dir|sql|Fetch attributes",
+    "gw>saas|http|Forward allowed calls",
+    "idp>aud|event|Sign-in events",
+    "ciam>aud|event|Login events",
+    "pdp>aud|event|Decision logs",
+    "scim>aud|event|Provisioning logs",
+    "aud>siem|stream|Detect anomalies",
+    "aud>arch|stream|Retain evidence",
+    "siem>idp|event|Revoke risky sessions"
+  ],
+  "notes": [
+    "Make the HR system the source of truth for workforce identity and let the directory feed SCIM, so a leaver is disabled everywhere from one event instead of app by app."
+  ],
+  "level": "standard"
+}
