@@ -1,0 +1,71 @@
+{
+  "slug": "observability-stack",
+  "title": "Observability Stack with Instrumentation, Collectors, and Alerting",
+  "domain": "observability",
+  "domainName": "Observability",
+  "description": "A complete observability stack showing instrumentation agents, data collectors, metrics, logs, traces, alerting systems, and on-call integration. Highlights end-to-end monitoring and incident response workflow with component labels like App Agent, Metrics DB, and PagerDuty.",
+  "tags": [
+    "observability",
+    "monitoring",
+    "alerting",
+    "logs",
+    "traces",
+    "metrics"
+  ],
+  "style": "paper",
+  "params": [],
+  "tiers": [
+    {
+      "name": "Instrumentation",
+      "components": [
+        "app|App Agent|service|Code-level metrics",
+        "db|DB Agent|rect|Query performance",
+        "svc|Service Agent|service|HTTP latency",
+        "cnt|Container Agent|container|Resource usage",
+        "infra|Infrastructure Agent|rect|Host metrics"
+      ]
+    },
+    {
+      "name": "Data Processing",
+      "components": [
+        "coll|Collector|service|Aggregate data",
+        "mdb|Metrics DB|db|Time-series storage",
+        "ldb|Logs DB|db|Structured logs",
+        "tdb|Traces DB|db|Distributed tracing",
+        "pipe|Data Pipeline|queue|Event streaming"
+      ]
+    },
+    {
+      "name": "Alerting & Response",
+      "components": [
+        "alert|Alerting System|service|Threshold checks",
+        "oncall|On-Call|actor|Incident team",
+        "noti|Notification|service|Email/Slack",
+        "dash|Incident Dashboard|document|Real-time view"
+      ]
+    }
+  ],
+  "flows": [
+    "app>coll|http|Instrumentation data",
+    "db>coll|http|Database metrics",
+    "svc>coll|http|Service metrics",
+    "cnt>coll|http|Container metrics",
+    "infra>coll|http|Host metrics",
+    "coll>mdb|stream|Metrics pipeline",
+    "coll>ldb|stream|Log pipeline",
+    "coll>tdb|stream|Trace pipeline",
+    "coll>pipe|event|Data forwarding",
+    "mdb>alert|grpc|Metric alerts",
+    "ldb>alert|grpc|Log alerts",
+    "tdb>alert|grpc|Trace alerts",
+    "alert>oncall|event|Trigger incident",
+    "alert>noti|event|Send alert",
+    "oncall>dash|stream|View dashboard",
+    "dash>mdb|sql|Query metrics",
+    "dash>ldb|sql|Search logs",
+    "dash>tdb|sql|Analyze traces"
+  ],
+  "notes": [
+    "Centralized collectors reduce instrumentation overhead by aggregating data before storage."
+  ]
+}
