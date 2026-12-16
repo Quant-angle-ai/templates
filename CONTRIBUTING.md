@@ -1,5 +1,7 @@
 # Contributing: add a template in 5 minutes
 
+[Deutsch](docs/de/CONTRIBUTING.md)
+
 You need Node 20+ and a GitHub account. No other tooling.
 
 1. **Fork and clone** this repo, then scaffold: `npm run new -- <domain> <slug>` (domain = folder such as `healthcare-hipaa`, slug = file name such as `prior-authorization-flow`).
