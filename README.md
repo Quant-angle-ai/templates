@@ -74,7 +74,7 @@ Accepted templates are listed on the [Quantangle marketplace](https://quantangle
 
 The wall above is generated from real commits. Merged a template? You are on it automatically.
 
-<!-- wall:start -->Be the first name here: merge a template.<!-- wall:end -->
+<!-- wall:start -->Thank you: [@A3GlS](https://github.com/A3GlS), [@rishav-raj-genx](https://github.com/rishav-raj-genx).<!-- wall:end -->
 
 ## Community
 
