@@ -1,0 +1,88 @@
+{
+  "slug": "event-streaming-backbone",
+  "title": "Event Streaming Backbone Architecture",
+  "domain": "event-streaming",
+  "domainName": "Event streaming",
+  "description": "This diagram illustrates a robust event streaming architecture, encompassing producers, brokers, schema registry, stream processors, sinks, and replay mechanisms. It details the key components and their interactions within a distributed event-driven system, crucial for real-time data processing and analytics.  Supports high-throughput, low-latency data flows.",
+  "tags": [
+    "event-streaming",
+    "producers",
+    "brokers",
+    "schema-registry",
+    "stream-processors",
+    "sinks",
+    "replay"
+  ],
+  "style": "paper",
+  "params": [],
+  "tiers": [
+    {
+      "name": "Data Producers",
+      "components": [
+        "prod|Application Service|actor|Generates events",
+        "sensor|IoT Device|mobile|Sends telemetry",
+        "web|Web Application|browser|User actions",
+        "db|Transactional System|db|Data changes"
+      ]
+    },
+    {
+      "name": "Event Infrastructure",
+      "components": [
+        "broker|Kafka Cluster|queue|Central event hub",
+        "reg|Schema Registry|service|Schema management",
+        "stream|Stream Processor|function|Real-time transformations",
+        "sink|Data Warehouse|db|Batch data loading"
+      ]
+    },
+    {
+      "name": "Consumption & Replay",
+      "components": [
+        "anal|Analytics Dashboard|browser|Real-time insights",
+        "report|Reporting System|service|Scheduled reports",
+        "replay|Replay Service|function|Historical data access"
+      ]
+    },
+    {
+      "name": "Supporting Services",
+      "components": [
+        "monitor|Monitoring System|service|Performance tracking",
+        "alert|Alerting System|service|Event-driven notifications",
+        "auth|Authentication Service|service|User identity management"
+      ]
+    },
+    {
+      "name": "Security & Governance",
+      "components": [
+        "sec|Security Gateway|gateway|Access control",
+        "audit|Audit Log Service|storage|Event tracking",
+        "policy|Policy Engine|service|Schema validation"
+      ]
+    }
+  ],
+  "flows": [
+    "prod>broker|event|Publish events",
+    "sensor>broker|event|Publish telemetry",
+    "web>broker|event|Publish user actions",
+    "db>broker|event|Publish data changes",
+    "broker>reg|event|Schema updates",
+    "broker>stream|stream|Event consumption",
+    "stream>sink|event|Data persistence",
+    "anal>broker|event|Consume events",
+    "report>broker|event|Consume events",
+    "replay>broker|event|Consume events",
+    "prod>monitor|stream|Metrics",
+    "broker>monitor|stream|Event counts",
+    "stream>alert|stream|Threshold alerts",
+    "sec>broker|event|Access control",
+    "broker>audit|stream|Event logging",
+    "reg>policy|event|Schema validation",
+    "stream>policy|event|Schema validation",
+    "broker>auth|event|User authentication",
+    "anal>auth|event|User access"
+  ],
+  "notes": [
+    "Schema Registry ensures consistent event formats across producers and consumers.",
+    "Replay allows for historical analysis and debugging, enabling investigation of past events."
+  ],
+  "level": "standard"
+}
