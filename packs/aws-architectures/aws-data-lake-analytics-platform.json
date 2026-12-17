@@ -1,0 +1,104 @@
+{
+  "slug": "aws-data-lake-analytics-platform",
+  "title": "AWS data lake and analytics platform architecture with S3, Glue, Lake Formation and Athena",
+  "domain": "aws-architectures",
+  "domainName": "AWS reference architectures",
+  "description": "A governed AWS lakehouse: DMS change data capture, AppFlow SaaS pulls and Kinesis streams land in an S3 raw zone, Glue and Step Functions transform and quality-check data into curated Parquet, Lake Formation enforces column-level access, and Athena, Redshift Serverless, QuickSight and SageMaker consume it.",
+  "tags": [
+    "aws",
+    "data-lake",
+    "analytics",
+    "glue",
+    "lake-formation",
+    "athena",
+    "redshift",
+    "s3"
+  ],
+  "style": "paper",
+  "tiers": [
+    {
+      "name": "Sources",
+      "components": [
+        "app|Operational databases|db|RDS and Aurora",
+        "saas|SaaS applications|cloud|CRM and marketing tools",
+        "clk|Clickstream events|queue|Web and app telemetry"
+      ]
+    },
+    {
+      "name": "Ingestion",
+      "components": [
+        "dms|DMS change data capture|service|Full load plus CDC",
+        "appflow|AppFlow|service|Scheduled SaaS extracts",
+        "kds|Kinesis Data Streams|queue|Sharded event stream",
+        "fh|Data Firehose|service|Buffers to Parquet"
+      ]
+    },
+    {
+      "name": "Lake and governance",
+      "components": [
+        "raw|S3 raw zone|storage|Immutable landing data",
+        "cur|S3 curated zone|storage|Partitioned Parquet or Iceberg",
+        "cat|Glue Data Catalog|service|Table and schema metadata",
+        "lf|Lake Formation|gateway|Column and row-level grants"
+      ]
+    },
+    {
+      "name": "Processing",
+      "components": [
+        "glue|Glue ETL jobs|function|Spark transforms",
+        "gdq|Glue Data Quality|service|Rule-based checks",
+        "sfn|Step Functions|service|Orchestrates the pipeline"
+      ]
+    },
+    {
+      "name": "Consumption",
+      "components": [
+        "ath|Athena|service|Ad hoc SQL on the lake",
+        "rs|Redshift Serverless|db|Marts and BI workloads",
+        "qs|QuickSight|browser|Dashboards and SPICE",
+        "sm|SageMaker|service|Feature sets and training"
+      ]
+    },
+    {
+      "name": "Governance services",
+      "components": [
+        "kms|KMS keys|rect|Per-zone encryption",
+        "dz|Amazon DataZone|service|Data products and sharing"
+      ]
+    }
+  ],
+  "flows": [
+    "app>dms|sql|Read transaction logs",
+    "saas>appflow|http|Pull records",
+    "clk>kds|stream|Put records",
+    "dms>raw|file|Full load and CDC files",
+    "appflow>raw|file|Daily extracts",
+    "kds>fh|stream|Consume stream",
+    "fh>raw|file|Parquet batches",
+    "sfn>glue|event|Start jobs",
+    "raw>glue|file|Read raw data",
+    "glue>cur|file|Write curated tables",
+    "glue>gdq|event|Validate output",
+    "gdq>sfn|event|Pass or fail result",
+    "glue>cat|event|Register tables",
+    "lf>cat|event|Govern catalog resources",
+    "ath>cur|sql|Query via catalog",
+    "ath>lf|event|Request scoped credentials",
+    "glue>rs|file|Load marts",
+    "rs>cur|sql|Spectrum external queries",
+    "qs>ath|sql|Direct query",
+    "qs>rs|sql|SPICE refresh and queries",
+    "sm>cur|file|Training datasets",
+    "kms>raw|event|Encrypt zone",
+    "kms>cur|event|Encrypt zone",
+    "dz>cat|event|Publish data products"
+  ],
+  "notes": [
+    "Land data immutably in raw and never edit it in place. Rebuilding curated tables from raw is what makes pipeline bugs recoverable.",
+    "Use Lake Formation permissions instead of per-bucket IAM policies, so Athena, Redshift Spectrum and EMR all see the same column-level grants.",
+    "Compact small files and partition by query predicates (usually date). Many tiny Parquet files cost more in Athena scan time than the storage saves."
+  ],
+  "level": "advanced",
+  "plan": "pro",
+  "bundle": "cloud-architect-pack"
+}
