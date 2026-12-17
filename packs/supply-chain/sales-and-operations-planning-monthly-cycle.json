@@ -1,0 +1,88 @@
+{
+  "slug": "sales-and-operations-planning-monthly-cycle",
+  "title": "Sales and operations planning (S&OP) monthly cycle",
+  "description": "Five-step S&OP loop that aligns demand, supply and finance: data gathering, statistical baseline and consensus demand review, supply and capacity review, pre-S&OP gap resolution and financial reconciliation, executive meeting decisions, and execution with KPIs such as forecast accuracy, forecast value added and OTIF. For planners and operations leaders.",
+  "domain": "supply-chain",
+  "domainName": "Supply chain & logistics",
+  "level": "standard",
+  "style": "midnight",
+  "kind": "flow",
+  "tags": [
+    "sop",
+    "demand-planning",
+    "supply-planning",
+    "forecasting",
+    "operations",
+    "kpi"
+  ],
+  "tiers": [
+    {
+      "name": "Data gathering",
+      "components": [
+        "his|Sales history and POS|db|Clean, adjusted for outliers",
+        "pip|Pipeline and promotions|document|Known demand events"
+      ]
+    },
+    {
+      "name": "Demand review",
+      "components": [
+        "bas|Statistical baseline forecast|function|Seasonality and trend",
+        "con|Consensus demand plan|function|Sales and marketing override"
+      ]
+    },
+    {
+      "name": "Supply review",
+      "components": [
+        "cap|Capacity and constraints|function|Plant, labor, suppliers",
+        "inv|Inventory and safety stock|db|Current coverage",
+        "sup|Supply plan (MRP)|function|Meet demand within limits"
+      ]
+    },
+    {
+      "name": "Pre-S&OP and executive",
+      "components": [
+        "gap|Demand-supply gap analysis|function|Shortfall and excess",
+        "fin|Financial reconciliation|function|Revenue and margin view",
+        "exe|Executive S&OP meeting|service|Decide trade-offs",
+        "dec|Decisions and scenarios|diamond|Approve plan or alternatives"
+      ]
+    },
+    {
+      "name": "Execution",
+      "components": [
+        "mps|Master production schedule|function|Locked plan",
+        "kpi|KPIs: accuracy, FVA, OTIF|service|Reviewed next cycle",
+        "scn|Scenario planning|function|What-if demand and capacity"
+      ]
+    }
+  ],
+  "flows": [
+    "his>bas|event|Baseline model",
+    "pip>con|event|Known events added",
+    "bas>con|event|Consensus starts from stats",
+    "con>sup|event|Demand drives supply plan",
+    "cap>sup|event|Constraint-limited plan",
+    "inv>sup|event|Net requirements",
+    "sup>gap|event|Compare supply to demand",
+    "con>gap|event|Demand input",
+    "gap>fin|event|Quantify value",
+    "fin>exe|event|Packaged for executives",
+    "gap>exe|event|Unresolved gaps escalated",
+    "exe>dec|event|Scenario choice",
+    "scn>dec|event|Alternatives presented",
+    "dec>mps|event|Approved plan released",
+    "mps>kpi|event|Execution measured",
+    "kpi>bas|event|Tune forecast models",
+    "kpi>con|event|Bias feedback to planners",
+    "dec>cap|event|Approve capacity changes"
+  ],
+  "notes": [
+    "Measure forecast value added: if human overrides do not beat the statistical baseline, remove them.",
+    "Keep the executive meeting for decisions only; reconcile numbers beforehand in pre-S&OP.",
+    "Freeze a time fence on the master schedule to avoid nervousness from small demand changes."
+  ],
+  "sources": [
+    "Wallace TF, Stahl RA. Sales and Operations Planning: The How-To Handbook, 3rd ed. T.F. Wallace & Co., 2008.",
+    "Hyndman RJ, Athanasopoulos G. Forecasting: Principles and Practice, 3rd ed. OTexts, 2021."
+  ]
+}
