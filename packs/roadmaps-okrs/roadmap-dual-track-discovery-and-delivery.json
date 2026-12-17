@@ -1,0 +1,79 @@
+{
+  "slug": "roadmap-dual-track-discovery-and-delivery",
+  "title": "Dual-track product discovery and delivery with opportunity solution tree",
+  "description": "Dual-track agile map: the discovery track runs from outcome to opportunity solution tree, assumption tests and prototype validation, while the delivery track builds, releases and measures only validated bets. Shows the hand-off criteria and feedback loop. After Teresa Torres and Marty Cagan. For product trios running continuous discovery.",
+  "domain": "roadmaps-okrs",
+  "domainName": "Product roadmaps & OKRs",
+  "level": "standard",
+  "kind": "flow",
+  "direction": "RIGHT",
+  "tags": [
+    "dual-track",
+    "product-discovery",
+    "opportunity-solution-tree",
+    "continuous-discovery",
+    "product-management",
+    "assumption-testing"
+  ],
+  "tiers": [
+    {
+      "name": "Outcome",
+      "components": [
+        "out|Product outcome and target metric|document",
+        "int|Weekly customer interviews|wf_loop",
+        "use|Usage analytics review|wf_loop"
+      ]
+    },
+    {
+      "name": "Discovery track",
+      "components": [
+        "opp|Map opportunities|wf_action",
+        "sol|Generate solution options|wf_action",
+        "ass|Map riskiest assumptions|wf_action",
+        "test|Run prototype and data tests|wf_action",
+        "ok|Evidence strong enough?|wf_condition"
+      ]
+    },
+    {
+      "name": "Delivery track",
+      "components": [
+        "refine|Refine and slice into stories|wf_action",
+        "build|Build behind a feature flag|wf_action",
+        "rel|Staged release|wf_action",
+        "meas|Measure outcome impact|wf_action"
+      ]
+    },
+    {
+      "name": "Learning",
+      "components": [
+        "kill|Drop or reshape the bet|wf_action",
+        "ret|Review and update tree|document"
+      ]
+    }
+  ],
+  "flows": [
+    "out>opp|event|Frames",
+    "int>opp|file|Opportunities discovered",
+    "use>opp|file|Behavioral signals",
+    "opp>sol|event|Chosen target opportunity",
+    "sol>ass|event|Compare options",
+    "ass>test|event|Test riskiest first",
+    "test>ok|event|Results",
+    "ok>refine|event|Yes: hand off",
+    "ok>kill|event|No: pivot",
+    "refine>build|event|Ready work",
+    "build>rel|event|Feature complete",
+    "rel>meas|event|Exposed to cohort",
+    "meas>ret|file|Impact vs target",
+    "kill>ret|file|What we learned",
+    "ret>opp|event|Update opportunities",
+    "meas>out|stream|Metric movement"
+  ],
+  "notes": [
+    "Test the riskiest assumption first (desirability, usability, feasibility, viability), not the easiest, so cheap tests kill weak ideas before engineering time is spent.",
+    "Compare at least three solution options per opportunity; teams that evaluate one idea only validate it.",
+    "The product trio (PM, designer, engineer) does discovery together; handing research to a separate team recreates the hand-off problem."
+  ],
+  "plan": "pro",
+  "bundle": "business-ops-pack"
+}
