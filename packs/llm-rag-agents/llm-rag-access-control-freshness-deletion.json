@@ -1,0 +1,88 @@
+{
+  "slug": "llm-rag-access-control-freshness-deletion",
+  "title": "Enterprise RAG with source permissions, freshness and deletion",
+  "description": "Securing and maintaining retrieval over company documents: incremental crawlers carry source ACLs into chunk metadata, embeddings go to a vector index, queries resolve the user's groups and pre-filter by ACL before retrieval and reranking, citations point to authorised sources, and deletion tombstones, freshness monitoring and audit logs keep the index lawful and current. For teams building internal knowledge assistants.",
+  "domain": "llm-rag-agents",
+  "domainName": "LLM, RAG & agent architectures",
+  "level": "advanced",
+  "kind": "flow",
+  "tags": [
+    "rag",
+    "access-control",
+    "vector-search",
+    "enterprise-search",
+    "data-governance",
+    "llm"
+  ],
+  "tiers": [
+    {
+      "name": "Sources",
+      "components": [
+        "src|SharePoint, Confluence, Drive|cloud|Systems of record",
+        "acl|Source ACLs and groups|document|Who may read each item"
+      ]
+    },
+    {
+      "name": "Ingestion",
+      "components": [
+        "crw|Incremental crawler|function|Change tokens, webhooks",
+        "prs|Parse and chunk|function|Layout-aware splitting",
+        "emb|Embedding model|function|Versioned"
+      ]
+    },
+    {
+      "name": "Index",
+      "components": [
+        "vec|Vector and keyword index|db|Hybrid retrieval",
+        "met|ACL metadata per chunk|document|Principal IDs stored"
+      ]
+    },
+    {
+      "name": "Query path",
+      "components": [
+        "usr|User with identity|service|OIDC token",
+        "aut|Resolve groups|function|Directory lookup",
+        "flt|Pre-filter by ACL|function|Before ranking",
+        "rer|Retrieve and rerank|function|Top passages",
+        "llm|LLM answer with citations|service|Only authorised text"
+      ]
+    },
+    {
+      "name": "Operations",
+      "components": [
+        "del|Deletion and tombstones|function|Remove chunks when source deletes",
+        "fre|Freshness monitor|service|Index lag per source",
+        "aud|Audit log|storage|Queries and sources used"
+      ]
+    }
+  ],
+  "flows": [
+    "src>crw|event|Detect changes",
+    "acl>crw|event|Permissions captured",
+    "crw>prs|event|New and changed content",
+    "prs>emb|event|Chunks embedded",
+    "emb>vec|event|Indexed",
+    "acl>met|event|Principals attached",
+    "met>vec|event|Stored with vectors",
+    "usr>aut|event|Authenticate",
+    "aut>flt|event|User principals",
+    "flt>vec|event|Filtered search",
+    "vec>rer|event|Candidates",
+    "rer>llm|event|Context for answer",
+    "llm>usr|event|Cited response",
+    "src>del|event|Deletion event",
+    "del>vec|event|Removes chunks",
+    "crw>fre|event|Lag measured",
+    "llm>aud|event|Record sources",
+    "flt>aud|event|Log filter outcome"
+  ],
+  "notes": [
+    "Filter by permission at query time inside the index, never after generation; a model that saw restricted text can leak it.",
+    "Permission changes need propagation fast: sync ACL deltas separately from content so a revoked user loses access quickly.",
+    "Deletions and right-to-erasure requests must reach the vector index and any caches, not just the source system."
+  ],
+  "sources": [
+    "Lewis P, et al. Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks. NeurIPS 2020.",
+    "OWASP. Top 10 for Large Language Model Applications (sensitive information disclosure). owasp.org."
+  ]
+}
