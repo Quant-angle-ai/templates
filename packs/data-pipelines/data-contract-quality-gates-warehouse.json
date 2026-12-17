@@ -1,0 +1,90 @@
+{
+  "slug": "data-contract-quality-gates-warehouse",
+  "title": "Data contracts and quality gates from producer to warehouse",
+  "description": "Shift-left data quality: producers publish a versioned data contract (schema, semantics, SLAs, owner) enforced in a schema registry, ingestion validates compatibility and routes bad records to a dead-letter queue, dbt tests and expectations gate promotion from raw to curated marts, and freshness, volume and lineage monitors route incidents to the data owner. For data platform and analytics engineering teams.",
+  "domain": "data-pipelines",
+  "domainName": "Data pipelines",
+  "level": "standard",
+  "style": "paper",
+  "kind": "flow",
+  "tags": [
+    "data-contracts",
+    "data-quality",
+    "schema-registry",
+    "dbt",
+    "observability",
+    "data-engineering"
+  ],
+  "tiers": [
+    {
+      "name": "Producers",
+      "components": [
+        "prd|Producer service|service|Owns the event schema",
+        "dct|Data contract|document|Schema, semantics, SLA, owner",
+        "reg|Schema registry|db|Compatibility rules enforced"
+      ]
+    },
+    {
+      "name": "Ingest",
+      "components": [
+        "kaf|Kafka topic|queue|Validated events",
+        "val|Ingestion validation|function|Schema and constraint check",
+        "dlq|Dead-letter queue|queue|Rejected records and reason"
+      ]
+    },
+    {
+      "name": "Warehouse",
+      "components": [
+        "raw|Raw landing zone|storage|Immutable append",
+        "stg|dbt staging models|function|Typed and deduplicated",
+        "tst|dbt tests and expectations|function|Unique, not null, accepted values",
+        "gat|Quality gate|diamond|Block or quarantine on failure",
+        "mrt|Curated marts|db|Trusted tables"
+      ]
+    },
+    {
+      "name": "Observability",
+      "components": [
+        "fre|Freshness and volume monitors|service|Anomaly detection",
+        "lin|Column lineage|document|Impact analysis",
+        "inc|Incident to data owner|service|Triage by contract owner"
+      ]
+    },
+    {
+      "name": "Consumers",
+      "components": [
+        "bi|BI dashboards|browser|Certified datasets only",
+        "mlf|ML feature pipelines|function|Contract-pinned inputs"
+      ]
+    }
+  ],
+  "flows": [
+    "prd>dct|event|Publishes contract",
+    "dct>reg|event|Schema versioned",
+    "prd>kaf|event|Emits events",
+    "reg>val|event|Compatibility enforced",
+    "kaf>val|event|Events validated",
+    "val>dlq|event|Invalid events isolated",
+    "val>raw|event|Valid events landed",
+    "raw>stg|event|Typed and cleaned",
+    "stg>tst|event|Tests executed",
+    "tst>gat|event|Result decides promotion",
+    "gat>mrt|event|Pass publishes to marts",
+    "gat>inc|event|Fail opens incident",
+    "fre>inc|event|SLA breach alerts",
+    "lin>inc|event|Shows downstream impact",
+    "mrt>bi|event|Governed reporting",
+    "mrt>mlf|event|Stable features",
+    "dlq>prd|event|Producer fixes bad data",
+    "dct>fre|event|SLA thresholds defined"
+  ],
+  "notes": [
+    "Contracts move failures to the producer: the team that changes a field is blocked by compatibility checks before downstream dashboards break.",
+    "Gate on severity: critical tests (primary key uniqueness, null keys) block, while soft warnings alert and let data flow.",
+    "Track data downtime (time to detect plus time to resolve) as the key reliability metric."
+  ],
+  "sources": [
+    "Dehghani Z. Data Mesh: Delivering Data-Driven Value at Scale. O'Reilly, 2022.",
+    "Confluent. Schema Registry compatibility types documentation. docs.confluent.io."
+  ]
+}
