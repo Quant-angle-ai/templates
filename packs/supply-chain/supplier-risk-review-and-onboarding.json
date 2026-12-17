@@ -1,0 +1,85 @@
+{
+  "slug": "supplier-risk-review-and-onboarding",
+  "title": "Third-party supplier risk review and onboarding",
+  "description": "Risk-tiered due diligence for new suppliers: business intake and criticality tiering, security questionnaires and SOC 2 or ISO 27001 report review, financial health, sanctions and ESG screening, risk committee decision, contract terms (DPA, SLAs, audit rights), vendor master setup, continuous monitoring, annual reassessment and exit planning. For procurement, security and compliance teams.",
+  "domain": "supply-chain",
+  "domainName": "Supply chain & logistics",
+  "level": "standard",
+  "style": "midnight",
+  "kind": "flow",
+  "tags": [
+    "vendor-risk",
+    "third-party-risk",
+    "procurement",
+    "due-diligence",
+    "supplier-onboarding",
+    "compliance"
+  ],
+  "tiers": [
+    {
+      "name": "Intake",
+      "components": [
+        "req|Business request|service|Need, spend, data scope",
+        "tie|Risk tiering|function|Critical, high, medium, low"
+      ]
+    },
+    {
+      "name": "Due diligence",
+      "components": [
+        "sec|Security questionnaire (SIG, CAIQ)|document|Controls and incidents",
+        "soc|SOC 2 or ISO 27001 report review|document|Scope and exceptions",
+        "fin|Financial health check|function|Going-concern risk",
+        "scr|Sanctions, ESG, forced labor screening|function|Watchlists, adverse media"
+      ]
+    },
+    {
+      "name": "Decision",
+      "components": [
+        "com|Risk committee review|diamond|Approve, remediate, reject",
+        "rem|Remediation plan|function|Findings with due dates",
+        "ctr|Contract: DPA, SLAs, audit rights|document|Breach notice, subprocessors"
+      ]
+    },
+    {
+      "name": "Operate",
+      "components": [
+        "erp|Vendor master in ERP|db|Approved supplier only",
+        "mon|Continuous monitoring|service|Ratings, news, breach alerts",
+        "rea|Annual reassessment|function|Frequency by tier",
+        "exi|Exit plan and offboarding|function|Data return and deletion",
+        "dpa|Privacy and data-flow review|document|Subprocessors, transfers"
+      ]
+    }
+  ],
+  "flows": [
+    "req>tie|event|Classify by criticality",
+    "tie>sec|event|Depth scales with tier",
+    "tie>soc|event|Critical suppliers need reports",
+    "tie>fin|event|Financial review",
+    "tie>scr|event|Screening",
+    "tie>dpa|event|Data scope triggers review",
+    "dpa>com|event|Privacy findings",
+    "sec>com|event|Findings to committee",
+    "soc>com|event|Exceptions noted",
+    "fin>com|event|Viability view",
+    "scr>com|event|Compliance flags",
+    "com>rem|event|Conditional approval",
+    "rem>com|event|Re-review after fixes",
+    "com>ctr|event|Approved terms negotiated",
+    "ctr>erp|event|Contract activates vendor",
+    "erp>mon|event|Monitored from day one",
+    "mon>rea|event|Triggers reassessment on signals",
+    "rea>com|event|Escalate material change",
+    "mon>exi|event|Unacceptable risk leads to exit",
+    "ctr>exi|event|Exit terms defined upfront"
+  ],
+  "notes": [
+    "Fourth-party risk matters: ask for the supplier's critical subprocessors and where your data lives.",
+    "Tier by impact, not spend: a low-cost SaaS tool with customer data can be critical.",
+    "Contract rights (audit, breach notice within a fixed window, data return) are your only leverage after signature."
+  ],
+  "sources": [
+    "NIST SP 800-161 Rev. 1. Cybersecurity Supply Chain Risk Management Practices for Systems and Organizations. 2022.",
+    "ISO 28000:2022. Security and resilience, security management systems, requirements."
+  ]
+}
