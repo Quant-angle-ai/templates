@@ -1,0 +1,102 @@
+{
+  "slug": "aws-multi-region-active-active-dr",
+  "title": "AWS multi-region active-active architecture with Route 53 failover and Aurora Global Database",
+  "domain": "aws-architectures",
+  "domainName": "AWS reference architectures",
+  "description": "Active-active serving from two AWS regions: Route 53 latency routing with health checks and Application Recovery Controller, regional ALBs and ECS Fargate services, DynamoDB global tables, an Aurora Global Database with write forwarding, S3 cross-region replication, multi-region KMS keys and replicated secrets. Shows how traffic, data and runbooks fail over.",
+  "tags": [
+    "aws",
+    "multi-region",
+    "active-active",
+    "disaster-recovery",
+    "route-53",
+    "aurora-global",
+    "dynamodb-global",
+    "rto-rpo"
+  ],
+  "style": "midnight",
+  "tiers": [
+    {
+      "name": "Global control",
+      "components": [
+        "user|Global users|actor|Nearest region wins",
+        "r53|Route 53 latency records|service|Latency plus failover policy",
+        "waf|AWS WAF web ACLs|gateway|Identical rules in both regions",
+        "arc|Application Recovery Controller|service|Routing controls and safety rules",
+        "hc|Route 53 health checks|service|Calculated from CloudWatch alarms"
+      ]
+    },
+    {
+      "name": "Region A: us-east-1",
+      "components": [
+        "alba|ALB us-east-1|lb|Public entry for region A",
+        "ecsa|ECS Fargate services|cluster|Multi-AZ tasks",
+        "auroraa|Aurora Global writer|db|Primary cluster",
+        "ddba|DynamoDB global table|db|Local replica, multi-writer",
+        "s3a|S3 bucket|storage|Replication source"
+      ]
+    },
+    {
+      "name": "Region B: eu-west-1",
+      "components": [
+        "albb|ALB eu-west-1|lb|Public entry for region B",
+        "ecsb|ECS Fargate services|cluster|Same task definitions",
+        "aurorab|Aurora Global secondary|db|Read-only, write forwarding",
+        "ddbb|DynamoDB global table|db|Local replica, multi-writer",
+        "s3b|S3 replica bucket|storage|Replication target"
+      ]
+    },
+    {
+      "name": "Resilience",
+      "components": [
+        "kms|KMS multi-Region keys|rect|Same key material in both regions",
+        "sm|Secrets Manager replicas|service|Replicated credentials",
+        "bkp|AWS Backup vault|storage|Cross-region copy and lock",
+        "ssm|Systems Manager runbooks|service|Scripted failover and failback",
+        "cw|CloudWatch alarms|service|Latency, 5xx and replication lag"
+      ]
+    }
+  ],
+  "flows": [
+    "user>r53|http|Latency-based DNS answer",
+    "user>alba|http|Nearest region",
+    "user>albb|http|Nearest region",
+    "waf>alba|event|Web ACL association",
+    "waf>albb|event|Web ACL association",
+    "hc>r53|event|Remove unhealthy records",
+    "hc>alba|http|Probe /healthz",
+    "hc>albb|http|Probe /healthz",
+    "cw>hc|event|Alarm-based health",
+    "arc>r53|event|Manual routing controls",
+    "alba>ecsa|http|Target group",
+    "albb>ecsb|http|Target group",
+    "ecsa>auroraa|sql|Writes",
+    "ecsb>aurorab|sql|Reads and forwarded writes",
+    "aurorab>auroraa|sql|Write forwarding",
+    "auroraa>aurorab|stream|Storage replication, ~1 s lag",
+    "ecsa>ddba|sql|Local reads and writes",
+    "ecsb>ddbb|sql|Local reads and writes",
+    "ddba>ddbb|stream|Global table replication",
+    "ddbb>ddba|stream|Global table replication",
+    "ecsa>s3a|file|Object writes",
+    "ecsb>s3b|file|Object reads",
+    "s3a>s3b|file|CRR with replication time control",
+    "kms>s3a|event|Encrypt objects",
+    "kms>s3b|event|Encrypt replicas",
+    "sm>ecsa|event|Inject secrets",
+    "sm>ecsb|event|Inject secrets",
+    "auroraa>bkp|file|Snapshots copied cross-region",
+    "ssm>arc|event|Runbook flips controls",
+    "alba>cw|stream|Latency and 5xx",
+    "albb>cw|stream|Latency and 5xx"
+  ],
+  "notes": [
+    "RPO is seconds for DynamoDB global tables and typically under 1 s for Aurora Global. Promoting an Aurora secondary takes about a minute (RTO).",
+    "Only DynamoDB is multi-writer. Aurora has one writer region, so writes from the other region pay a cross-region hop via write forwarding.",
+    "Use ARC routing controls with safety rules, not hand-edited DNS, and rehearse failover and failback on a schedule.",
+    "Expect roughly double the steady-state compute and transfer cost. Global tables resolve conflicts last-writer-wins, so design items accordingly."
+  ],
+  "level": "enterprise",
+  "plan": "pro",
+  "bundle": "cloud-architect-pack"
+}
