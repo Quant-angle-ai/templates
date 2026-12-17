@@ -1,0 +1,119 @@
+{
+  "slug": "neuro-fmri-analysis-pipeline-fmriprep-glm",
+  "title": "fMRI analysis pipeline: DICOM to BIDS, fMRIPrep, GLM and group statistics",
+  "description": "End-to-end task fMRI workflow: DICOM conversion to BIDS, fMRIPrep preprocessing (motion, slice timing, distortion correction, coregistration, MNI normalization), confound regression, smoothing, first-level GLM with HRF convolution, second-level group model and FWE, FDR or cluster correction, plus an optional EEG branch. After Esteban et al., 2019; Friston et al., 1994.",
+  "domain": "neuroscience",
+  "domainName": "Neuroscience",
+  "plan": "pro",
+  "bundle": "neuroscience-research-pack",
+  "level": "advanced",
+  "style": "midnight",
+  "kind": "flow",
+  "direction": "RIGHT",
+  "tags": [
+    "fmri",
+    "fmriprep",
+    "bids",
+    "glm",
+    "neuroimaging",
+    "eeg"
+  ],
+  "tiers": [
+    {
+      "name": "Acquisition and BIDS",
+      "components": [
+        "scan|MRI scanner: EPI BOLD and T1w|service|Task and anatomical runs",
+        "dicom|DICOM series|document|Scanner output",
+        "heud|HeuDiConv or dcm2niix|function|Conversion with sidecars",
+        "bids|BIDS dataset|db|NIfTI plus JSON metadata",
+        "val|BIDS validator|function|Schema check"
+      ]
+    },
+    {
+      "name": "fMRIPrep preprocessing",
+      "components": [
+        "mc|Head-motion estimation|function|MCFLIRT, 6 parameters",
+        "st|Slice-timing correction|function|Uses SliceTiming metadata",
+        "sdc|Susceptibility distortion correction|function|Fieldmap or SyN-based",
+        "coreg|BOLD to T1w coregistration|function|Boundary-based registration",
+        "norm|Normalization to MNI space|function|Single-shot resampling",
+        "conf|Confounds table|document|FD, DVARS, aCompCor, CSF, WM"
+      ]
+    },
+    {
+      "name": "First level",
+      "components": [
+        "clean|Confound regression, high-pass|function|Remove drift and motion",
+        "smooth|Spatial smoothing|function|Gaussian FWHM, 2-3 x voxel size",
+        "hrf|Design matrix with HRF|function|Events convolved with HRF",
+        "glm1|First-level GLM|function|Per run, AR(1) noise model",
+        "con|Contrast images|document|Beta and t maps"
+      ]
+    },
+    {
+      "name": "Group inference",
+      "components": [
+        "glm2|Second-level group model|function|One-sample or two-sample t",
+        "mcc|Multiple comparison correction|diamond|Mass-univariate tests",
+        "fwe|FWE: RFT or permutation|function|Strong error control",
+        "fdr|FDR (Benjamini-Hochberg)|function|Controls false discovery rate",
+        "clu|Cluster-extent inference or TFCE|function|CDT p < 0.001 for parametric",
+        "sig|Thresholded statistical map|document|Atlas labelling, reporting",
+        "share|OpenNeuro and NeuroVault|storage|Raw data and stat maps"
+      ]
+    },
+    {
+      "name": "Optional EEG branch",
+      "components": [
+        "eeg|EEG recording (BIDS-EEG)|service|Simultaneous or separate session",
+        "epre|Filter and ICA artifact removal|function|MNE-Python",
+        "epoch|Epoching, ERP, time-frequency|function|Event-locked analysis",
+        "fuse|Single-trial EEG regressors|function|EEG-informed fMRI"
+      ]
+    }
+  ],
+  "flows": [
+    "scan>dicom|file|Reconstructed images",
+    "dicom>heud|file|Raw series",
+    "heud>bids|file|NIfTI and sidecars",
+    "bids>val|file|Dataset tree",
+    "val>mc|file|Valid BOLD runs",
+    "mc>st|file|Realigned volumes",
+    "st>sdc|file|Time-aligned volumes",
+    "sdc>coreg|file|Undistorted reference",
+    "coreg>norm|file|BOLD-to-T1w transform",
+    "mc>conf|file|Motion parameters",
+    "sdc>conf|file|Distortion-corrected signals",
+    "norm>clean|file|Preprocessed BOLD in MNI",
+    "conf>clean|file|Nuisance regressors",
+    "clean>smooth|file|Denoised time series",
+    "smooth>glm1|file|Smoothed data",
+    "hrf>glm1|file|Task regressors",
+    "glm1>con|file|Contrasts of interest",
+    "con>glm2|file|One image per subject",
+    "glm2>mcc|file|Voxelwise t map",
+    "mcc>fwe|event|Strict control",
+    "mcc>fdr|event|Less conservative",
+    "mcc>clu|event|Spatial extent",
+    "fwe>sig|file|Corrected map",
+    "fdr>sig|file|Corrected map",
+    "clu>sig|file|Cluster map",
+    "sig>share|file|Statistic maps",
+    "bids>share|file|Raw BIDS data",
+    "eeg>epre|file|Raw EEG",
+    "epre>epoch|file|Clean data",
+    "epoch>fuse|file|Trial amplitudes",
+    "fuse>hrf|file|Parametric modulators"
+  ],
+  "notes": [
+    "fMRIPrep applies all spatial transforms in one resampling step; smoothing and confound choices are left to the analyst.",
+    "Cluster inference at a liberal threshold (p < 0.01) inflated false positives; use p < 0.001, permutation or TFCE.",
+    "Preregister the framewise-displacement and scrubbing policy, since motion biases group contrasts."
+  ],
+  "sources": [
+    "Esteban O, et al. fMRIPrep: a robust preprocessing pipeline for functional MRI. Nat Methods 16:111-116, 2019.",
+    "Gorgolewski KJ, et al. The brain imaging data structure, a format for organizing and describing outputs of neuroimaging experiments. Sci Data 3:160044, 2016.",
+    "Friston KJ, et al. Statistical parametric maps in functional imaging: a general linear approach. Hum Brain Mapp 2:189-210, 1994.",
+    "Eklund A, Nichols TE, Knutsson H. Cluster failure: why fMRI inferences for spatial extent have inflated false-positive rates. PNAS 113:7900-7905, 2016."
+  ]
+}
