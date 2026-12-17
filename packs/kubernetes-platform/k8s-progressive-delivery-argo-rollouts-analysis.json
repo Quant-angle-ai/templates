@@ -1,0 +1,90 @@
+{
+  "slug": "k8s-progressive-delivery-argo-rollouts-analysis",
+  "title": "Progressive delivery on Kubernetes with Argo Rollouts and automated analysis",
+  "description": "Canary release pipeline: a Git manifest change synced by Argo CD, the Argo Rollouts controller creating a canary ReplicaSet beside the stable one, traffic weight shifted through the ingress or service mesh, AnalysisRuns querying Prometheus and running webhook or load-test jobs, and an automated pass or fail that promotes to 100 percent or aborts and rolls back with notification. For platform and SRE teams.",
+  "domain": "kubernetes-platform",
+  "domainName": "Kubernetes & platform engineering",
+  "plan": "pro",
+  "bundle": "platform-sre-pack",
+  "level": "advanced",
+  "kind": "flow",
+  "tags": [
+    "argo-rollouts",
+    "canary",
+    "progressive-delivery",
+    "gitops",
+    "prometheus",
+    "kubernetes"
+  ],
+  "tiers": [
+    {
+      "name": "Source",
+      "components": [
+        "git|Git manifest change|storage|Image tag bump",
+        "ci|CI image build and sign|service|SBOM and signature"
+      ]
+    },
+    {
+      "name": "Control plane",
+      "components": [
+        "agc|Argo CD sync|service|Applies desired state",
+        "rol|Argo Rollouts controller|service|Manages ReplicaSets and steps"
+      ]
+    },
+    {
+      "name": "Data plane",
+      "components": [
+        "ing|Ingress or service mesh|gateway|Traffic weighting",
+        "stb|Stable ReplicaSet|container|Current version",
+        "can|Canary ReplicaSet|container|New version",
+        "hpa|HPA scales both sets|function|Capacity follows weight"
+      ]
+    },
+    {
+      "name": "Analysis",
+      "components": [
+        "arn|AnalysisRun|function|Runs per step",
+        "prm|Prometheus metrics|service|Error rate, latency",
+        "job|Webhook or load-test job|function|Synthetic checks",
+        "gat|Pass or fail|diamond|Success conditions and limits"
+      ]
+    },
+    {
+      "name": "Outcome",
+      "components": [
+        "pro|Promote to 100 percent|function|Stable becomes new version",
+        "abt|Abort and roll back|function|Weight returns to stable",
+        "ntf|Slack and incident notice|service|Rollout status"
+      ]
+    }
+  ],
+  "flows": [
+    "ci>git|event|Image tag committed",
+    "git>agc|event|Diff detected",
+    "agc>rol|event|Rollout spec applied",
+    "rol>can|event|Creates canary ReplicaSet",
+    "rol>stb|event|Keeps stable running",
+    "rol>ing|event|Sets traffic weight 10 percent",
+    "ing>can|event|Canary receives share",
+    "ing>stb|event|Majority stays stable",
+    "hpa>can|event|Scales canary",
+    "rol>arn|event|Starts analysis at each step",
+    "arn>prm|event|Queries SLO metrics",
+    "arn>job|event|Runs smoke tests",
+    "prm>gat|event|Compares to thresholds",
+    "job>gat|event|Test result",
+    "gat>pro|event|Pass advances steps",
+    "gat>abt|event|Failure triggers abort",
+    "pro>ntf|event|Success posted",
+    "abt>ntf|event|Failure posted"
+  ],
+  "notes": [
+    "Tie analysis to user-facing SLIs (error ratio, p99 latency) and compare canary against stable, not against a static number only.",
+    "Without traffic management (mesh or ingress), canary weight is approximated by replica ratio and is coarse.",
+    "Keep automated abort conservative: a flaky metric query should fail safe, not promote."
+  ],
+  "sources": [
+    "Argo Rollouts documentation. argo-rollouts.readthedocs.io.",
+    "Beyer B, et al. Site Reliability Engineering. O'Reilly, 2016, chapter on release engineering."
+  ]
+}
