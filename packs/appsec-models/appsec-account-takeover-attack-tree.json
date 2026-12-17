@@ -1,0 +1,102 @@
+{
+  "slug": "appsec-account-takeover-attack-tree",
+  "title": "Attack tree: take over a customer account",
+  "domain": "appsec-models",
+  "domainName": "Security threat models",
+  "description": "Attack tree for the goal of taking over a customer account, with explicit AND and OR gates. Leaves carry MITRE ATT&CK technique IDs (credential stuffing, spraying, phishing, cookie theft, MFA fatigue) and map to mitigations in NIST SP 800-63B-3 and OWASP ASVS 4.0.3. For product security reviews and questionnaires. Key mitigations shown: Phishing-resistant MFA (FIDO2) and Secure account recovery.",
+  "tags": [
+    "attack-tree",
+    "account-takeover",
+    "mitre-attack",
+    "authentication",
+    "nist-800-63b",
+    "owasp-asvs"
+  ],
+  "style": "mono",
+  "tiers": [
+    {
+      "name": "Root goal",
+      "components": [
+        "root|Take over a customer account|ellipse|Attacker controls the session",
+        "orroot|OR: any one path succeeds|wf_condition|Three independent paths"
+      ]
+    },
+    {
+      "name": "Paths: AND gate and direct attacks",
+      "components": [
+        "andpw|AND: password AND second factor|wf_condition|Both steps are required",
+        "cookie|Session cookie theft T1539|rect|Infostealer or XSS skips login",
+        "reset|Password-reset abuse|rect|Weak email or recovery answers"
+      ]
+    },
+    {
+      "name": "Step gates (OR)",
+      "components": [
+        "orpw|OR: obtain the password|wf_condition|Any one method works",
+        "ormfa|OR: defeat the second factor|wf_condition|Any one method works"
+      ]
+    },
+    {
+      "name": "Leaf attacks",
+      "components": [
+        "stuff|Credential stuffing T1110.004|rect|Breached pairs replayed",
+        "spray|Password spraying T1110.003|rect|Few passwords many accounts",
+        "phish|Phishing T1566|rect|Fake login page",
+        "fatigue|MFA fatigue T1621|rect|Repeated push prompts",
+        "sim|SIM swap on SMS OTP|rect|Number ported to attacker",
+        "aitm|AiTM phishing proxy T1557|rect|Relays password and OTP live"
+      ]
+    },
+    {
+      "name": "Mitigations and detection",
+      "components": [
+        "mbreach|Breach screening and throttling|service|800-63B-3 5.1.1.2 and 5.2.2",
+        "mbot|Bot defense and anti-automation|gateway|ASVS 4.0.3 V2.2",
+        "mfa|Phishing-resistant MFA (FIDO2)|service|800-63B-3 5.2.5 impersonation resistance",
+        "mnum|Number matching and push limits|service|Prompt rate limits plus ASVS V2.7",
+        "msms|Restrict SMS OTP fallback|rect|800-63B-3 5.1.3 and ASVS V2.7",
+        "msess|Session binding and cookie flags|service|ASVS 4.0.3 V3.2 and V3.4",
+        "mrec|Secure account recovery|service|ASVS 4.0.3 V2.5",
+        "mdet|Login anomaly detection|service|Risk-based step-up and alerts"
+      ]
+    }
+  ],
+  "flows": [
+    "root>orroot|event|Goal splits into alternatives",
+    "orroot>andpw|event|Path 1 needs both steps",
+    "orroot>cookie|event|Path 2 stands alone",
+    "orroot>reset|event|Path 3 stands alone",
+    "andpw>orpw|event|Step 1 AND learn the password",
+    "andpw>ormfa|event|Step 2 AND pass the second factor",
+    "orpw>stuff|event|OR reused passwords",
+    "orpw>spray|event|OR common passwords",
+    "orpw>phish|event|OR harvested credentials",
+    "ormfa>fatigue|event|OR approve by exhaustion",
+    "ormfa>sim|event|OR intercept SMS codes",
+    "ormfa>aitm|event|OR relay codes in real time",
+    "stuff>mbreach|event|Blocked by",
+    "stuff>mbot|event|Blocked by",
+    "spray>mbreach|event|Blocked by",
+    "phish>mfa|event|Stolen password is not enough",
+    "aitm>mfa|event|Defeated by origin binding",
+    "fatigue>mnum|event|Mitigated by",
+    "sim>msms|event|Mitigated by",
+    "cookie>msess|event|Mitigated by",
+    "cookie>mdet|event|Detected by",
+    "reset>mrec|event|Mitigated by",
+    "andpw>mdet|event|Detected by"
+  ],
+  "notes": [
+    "AND gates are where defenders win: break any one child and the whole branch fails, so put the strongest control there.",
+    "Cookie theft and reset abuse skip the password-plus-MFA branch entirely, so MFA alone never closes the tree.",
+    "SMS OTP is a restricted authenticator in SP 800-63B-3: offer FIDO2 or app-based factors first."
+  ],
+  "sources": [
+    "MITRE ATT&CK Enterprise: T1110.003 Password Spraying and T1110.004 Credential Stuffing",
+    "MITRE ATT&CK Enterprise: T1566 Phishing, T1539 Steal Web Session Cookie, T1557 Adversary-in-the-Middle, T1621 MFA Request Generation",
+    "NIST SP 800-63B-3, Digital Identity Guidelines: Authentication and Lifecycle Management (2017; section numbers cited are from -3)",
+    "OWASP Application Security Verification Standard 4.0.3 (2021): V2 Authentication and V3 Session Management",
+    "Schneier B., Attack Trees, Dr. Dobb's Journal, December 1999"
+  ],
+  "level": "standard"
+}
