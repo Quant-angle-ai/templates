@@ -1,0 +1,89 @@
+{
+  "slug": "hipaa-breach-notification-risk-assessment",
+  "title": "HIPAA breach notification: risk assessment through reporting",
+  "description": "Decision flow after a suspected PHI incident: log and verify discovery, determine whether unsecured PHI was involved, run the four-factor risk assessment, notify individuals, HHS OCR and media within HIPAA clocks, handle business associate duties, apply mitigation, sanctions and a corrective action plan, and retain documentation for six years. For privacy officers and compliance teams.",
+  "domain": "healthcare-hipaa",
+  "domainName": "Healthcare & HIPAA workflows",
+  "level": "standard",
+  "style": "blueprint",
+  "kind": "flow",
+  "tags": [
+    "hipaa",
+    "breach-notification",
+    "phi",
+    "privacy-office",
+    "compliance",
+    "risk-assessment"
+  ],
+  "tiers": [
+    {
+      "name": "Discovery",
+      "components": [
+        "dsc|Incident discovered|service|Staff report, alert, or audit",
+        "log|Privacy office incident log|storage|Date of discovery starts clock",
+        "ba|Business associate notice|service|BA tells covered entity"
+      ]
+    },
+    {
+      "name": "Assessment",
+      "components": [
+        "phi|Unsecured PHI involved?|diamond|Encrypted data may be exempt",
+        "frf|Four-factor risk assessment|function|Nature, person, acquisition, mitigation",
+        "low|Low probability of compromise|document|Documented, no notice needed"
+      ]
+    },
+    {
+      "name": "Notification",
+      "components": [
+        "ind|Notice to individuals (60 days)|function|Written, plain language",
+        "hhs|HHS OCR report|function|500+ within 60 days, else annual",
+        "med|Media notice (500+ in a state)|function|Prominent outlets",
+        "leg|Counsel and state laws|service|State AG and shorter deadlines"
+      ]
+    },
+    {
+      "name": "Remediation",
+      "components": [
+        "mit|Contain and mitigate harm|function|Retrieve data, credit monitoring",
+        "san|Workforce sanctions and retraining|function|Applied consistently",
+        "cap|Corrective action plan|document|Root cause and controls"
+      ]
+    },
+    {
+      "name": "Documentation",
+      "components": [
+        "ret|Six-year documentation retention|storage|Burden of proof on the entity",
+        "pol|Breach policy and letter templates|document|Updated after each incident"
+      ]
+    }
+  ],
+  "flows": [
+    "dsc>log|event|Recorded on discovery",
+    "ba>log|event|Reported by associate",
+    "log>phi|event|Triage the data type",
+    "phi>frf|event|Unsecured PHI assessed",
+    "phi>low|event|Secured data, no breach",
+    "frf>low|event|Low probability documented",
+    "frf>ind|event|Breach confirmed",
+    "ind>hhs|event|Report to OCR",
+    "hhs>med|event|Large breach triggers media",
+    "frf>leg|event|Check state requirements",
+    "leg>ind|event|Apply stricter deadline",
+    "ind>mit|event|Support affected people",
+    "mit>san|event|Address cause",
+    "san>cap|event|Preventive actions",
+    "cap>pol|event|Lessons update policy",
+    "cap>ret|event|Plan retained",
+    "low>ret|event|Assessment retained",
+    "hhs>ret|event|Report copy kept"
+  ],
+  "notes": [
+    "The covered entity must presume a breach unless a documented risk assessment shows a low probability that PHI was compromised.",
+    "Notification to individuals is without unreasonable delay and no later than 60 days after discovery; many states set shorter limits.",
+    "Breaches of 500 or more individuals are posted by HHS OCR, so accuracy of counts matters."
+  ],
+  "sources": [
+    "45 CFR 164.400-414. HIPAA Breach Notification Rule. US HHS.",
+    "HHS OCR. Breach Notification Rule guidance. hhs.gov/hipaa."
+  ]
+}
