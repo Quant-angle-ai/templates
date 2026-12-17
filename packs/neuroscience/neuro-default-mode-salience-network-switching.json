@@ -1,0 +1,93 @@
+{
+  "slug": "neuro-default-mode-salience-network-switching",
+  "title": "Default mode, salience and executive networks: switching between rest and task",
+  "description": "Large-scale network dynamics of rest versus task: default mode network hubs for self-referential thought and memory, the anterior insula and dorsal ACC salience network detecting relevant events, and the frontoparietal executive network engaged for demands. Shows the insula-gated switch, locus coeruleus input and clinical alterations. After Raichle et al., 2001; Menon & Uddin, 2010.",
+  "domain": "neuroscience",
+  "domainName": "Neuroscience",
+  "plan": "pro",
+  "bundle": "neuroscience-research-pack",
+  "level": "advanced",
+  "style": "paper",
+  "kind": "flow",
+  "tags": [
+    "default-mode-network",
+    "salience-network",
+    "fmri",
+    "resting-state",
+    "insula",
+    "executive-control"
+  ],
+  "tiers": [
+    {
+      "name": "Default mode network",
+      "components": [
+        "pcc|Posterior cingulate and precuneus|ellipse|Core hub",
+        "mpfc|Medial prefrontal cortex|ellipse|Self-referential processing",
+        "ag|Angular gyrus|ellipse|Semantic integration",
+        "hpf|Hippocampal formation|ellipse|Episodic memory"
+      ]
+    },
+    {
+      "name": "Salience network",
+      "components": [
+        "ai|Anterior insula|ellipse|Detects salient events",
+        "dacc|Dorsal anterior cingulate|ellipse|Conflict and control signals",
+        "lc|Locus coeruleus (norepinephrine)|ellipse|Arousal and gain"
+      ]
+    },
+    {
+      "name": "Executive network",
+      "components": [
+        "dlpfc|Dorsolateral PFC|ellipse|Rule maintenance",
+        "ppc|Posterior parietal cortex|ellipse|Attention allocation"
+      ]
+    },
+    {
+      "name": "Functions",
+      "components": [
+        "mw|Mind wandering and self-reference|function|Rest-dominant",
+        "plan|Autobiographical memory and planning|function|Future simulation",
+        "task|External task demand|service|Salient stimulus",
+        "wm|Working memory and attention|function|Task-dominant"
+      ]
+    },
+    {
+      "name": "Clinical and measurement",
+      "components": [
+        "dis|Altered DMN connectivity|document|Depression, Alzheimer's disease, ADHD",
+        "rsf|Resting-state fMRI correlation|document|Intrinsic connectivity maps"
+      ]
+    }
+  ],
+  "flows": [
+    "pcc>mpfc|event|Strong intrinsic coupling",
+    "mpfc>ag|event|Self and semantic integration",
+    "hpf>pcc|event|Memory retrieval input",
+    "pcc>mw|event|Rest activity, spontaneous thought",
+    "hpf>plan|event|Past informs future simulation",
+    "task>ai|event|Salient event detected",
+    "ai>dacc|event|Coupled salience hub",
+    "lc>ai|event|Noradrenergic arousal input",
+    "ai>dlpfc|event|Engages executive network",
+    "ai>pcc|event|Suppresses DMN during demands",
+    "dlpfc>ppc|event|Frontoparietal control loop",
+    "ppc>wm|event|Attention and working memory",
+    "dlpfc>wm|event|Rule maintenance",
+    "dacc>dlpfc|event|Conflict triggers control",
+    "wm>task|event|Task performance",
+    "pcc>dis|event|Hyperconnectivity in rumination",
+    "hpf>dis|event|Early DMN disruption in Alzheimer's",
+    "rsf>pcc|event|Quantifies DMN coupling"
+  ],
+  "notes": [
+    "DMN activity is high at rest and falls during demanding tasks; part of its anticorrelation is a preprocessing effect (global signal regression).",
+    "The anterior insula is proposed as a causal switch, with Granger-type analyses showing insula influence on DMN and executive networks.",
+    "Resting-state correlation is not direct anatomical connectivity, so claims about specific pathways need tractography or stimulation evidence."
+  ],
+  "sources": [
+    "Raichle ME, et al. A default mode of brain function. Proc Natl Acad Sci USA 98:676-682, 2001. doi:10.1073/pnas.98.2.676",
+    "Seeley WW, et al. Dissociable intrinsic connectivity networks for salience processing and executive control. J Neurosci 27:2349-2356, 2007. doi:10.1523/jneurosci.5587-06.2007",
+    "Menon V, Uddin LQ. Saliency, switching, attention and control: a network model of insula function. Brain Struct Funct 214:655-667, 2010. doi:10.1007/s00429-010-0262-0",
+    "Buckner RL, Andrews-Hanna JR, Schacter DL. The brain's default network: anatomy, function, and relevance to disease. Ann N Y Acad Sci 1124:1-38, 2008. doi:10.1196/annals.1440.011"
+  ]
+}
