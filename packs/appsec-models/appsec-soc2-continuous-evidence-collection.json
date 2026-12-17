@@ -1,0 +1,85 @@
+{
+  "slug": "appsec-soc2-continuous-evidence-collection",
+  "title": "SOC 2 continuous control monitoring and evidence collection",
+  "description": "Automating SOC 2 Type II evidence: Trust Services Criteria mapped to controls and evidence sources (identity provider, cloud configuration, Git and CI, HRIS, ticketing, EDR and MDM), API collectors into an immutable evidence vault, automated control tests, failure alerts with remediation tickets, auditor portal sampling and the final report. For security and compliance teams cutting audit prep.",
+  "domain": "appsec-models",
+  "domainName": "Security threat models",
+  "level": "standard",
+  "style": "mono",
+  "kind": "flow",
+  "tags": [
+    "soc2",
+    "compliance",
+    "evidence-collection",
+    "continuous-monitoring",
+    "grc",
+    "audit"
+  ],
+  "tiers": [
+    {
+      "name": "Control design",
+      "components": [
+        "tsc|Trust Services Criteria controls|document|Security, availability, confidentiality",
+        "map|Control to evidence mapping|document|Population and test per control"
+      ]
+    },
+    {
+      "name": "Evidence sources",
+      "components": [
+        "idp|Identity provider (SSO, MFA)|service|Access reviews, MFA status",
+        "cld|Cloud configuration|service|Encryption, logging, network",
+        "git|Git and CI|service|PR approvals, deploy history",
+        "hrs|HRIS|service|Joiner and leaver dates",
+        "tkt|Ticketing|service|Changes, incidents, risk register",
+        "edr|EDR and MDM|service|Patch and endpoint posture"
+      ]
+    },
+    {
+      "name": "Collection and testing",
+      "components": [
+        "col|Evidence collector (API pulls)|function|Scheduled with timestamps",
+        "vlt|Immutable evidence vault|storage|Hashed, retained for audit",
+        "tst|Automated control tests|function|Pass or fail per control",
+        "alr|Control failure alerts|service|Owner notified"
+      ]
+    },
+    {
+      "name": "Remediation and audit",
+      "components": [
+        "rem|Remediation tickets|function|SLA and exception approval",
+        "smp|Auditor sample selection|function|Population from vault",
+        "aud|Auditor portal (read-only)|service|Independent service auditor",
+        "rep|SOC 2 Type II report|document|Opinion over a period"
+      ]
+    }
+  ],
+  "flows": [
+    "tsc>map|event|Criteria map to controls",
+    "map>col|event|Defines what to pull",
+    "idp>col|event|Access and MFA evidence",
+    "cld>col|event|Configuration state",
+    "git>col|event|Change management evidence",
+    "hrs>col|event|Termination timing",
+    "tkt>col|event|Incident and change tickets",
+    "edr>col|event|Endpoint compliance",
+    "col>vlt|event|Stored with hash and time",
+    "vlt>tst|event|Controls evaluated continuously",
+    "tst>alr|event|Failing control alerted",
+    "alr>rem|event|Fix and track to closure",
+    "rem>vlt|event|Remediation proof stored",
+    "vlt>smp|event|Population provided",
+    "smp>aud|event|Auditor samples evidence",
+    "aud>rep|event|Tests operating effectiveness",
+    "tst>map|event|Gaps update mapping",
+    "hrs>idp|event|Offboarding triggers deprovision"
+  ],
+  "notes": [
+    "Type II tests operating effectiveness over a period (commonly 3 to 12 months), so evidence must be continuous and time-stamped, not a point-in-time snapshot.",
+    "Automated checks show control state but auditors still sample for judgement areas such as risk assessments and vendor reviews.",
+    "Treat exceptions as evidence: documented, approved and time-bound deviations are better than silent failures."
+  ],
+  "sources": [
+    "AICPA. 2017 Trust Services Criteria for Security, Availability, Processing Integrity, Confidentiality, and Privacy (With Revised Points of Focus, 2022).",
+    "AICPA. SOC 2 Reporting on an Examination of Controls at a Service Organization. Guide."
+  ]
+}
