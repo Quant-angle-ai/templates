@@ -1,0 +1,104 @@
+{
+  "slug": "appsec-pci-dss-cde-segmentation-data-flow",
+  "title": "PCI DSS cardholder data flow and CDE segmentation",
+  "domain": "appsec-models",
+  "domainName": "Security threat models",
+  "description": "Card-data flow and network segmentation for an e-commerce merchant: token-only storefront, the cardholder data environment with tokenization, vault and HSM, connected-to systems such as logging and admin access, and assurance evidence. Flows carry PCI DSS v4.0.1 requirement numbers for scoping reviews and QSA walkthroughs. Shows the CDE firewall (NSC) and Segmentation penetration test evidence.",
+  "tags": [
+    "pci-dss",
+    "cde",
+    "segmentation",
+    "tokenization",
+    "data-flow",
+    "payments",
+    "compliance"
+  ],
+  "style": "mono",
+  "tiers": [
+    {
+      "name": "Internet and external parties",
+      "components": [
+        "shopper|Shopper browser|browser|Enters card number at checkout",
+        "tps|Third-party page scripts|cloud|Analytics and chat tags",
+        "acq|Acquirer and card networks|cloud|Authorization and settlement"
+      ]
+    },
+    {
+      "name": "Scope-reduced (no account data)",
+      "components": [
+        "shop|Storefront and catalog|service|Cart and order reference only",
+        "oms|Order management|service|Token and last four only",
+        "anl|Analytics warehouse|db|Tokens only"
+      ]
+    },
+    {
+      "name": "Segmentation controls",
+      "components": [
+        "wafp|WAF on payment page|gateway|Automated attack blocking",
+        "fw|CDE firewall (NSC)|gateway|Default deny in and out"
+      ]
+    },
+    {
+      "name": "CDE (stores or processes PAN)",
+      "components": [
+        "pgw|Payment page and gateway|service|Receives PAN over TLS",
+        "tok|Tokenization service|service|Swaps PAN for a token",
+        "vault|Encrypted PAN vault|db|AES-256 field encryption",
+        "hsm|HSM (FIPS 140 validated)|rect|Wraps data-encryption keys"
+      ]
+    },
+    {
+      "name": "Connected-to (security-impacting)",
+      "components": [
+        "idm|Identity provider with MFA|service|Authenticates CDE admins",
+        "bast|Admin bastion host|gateway|Only admin path into the CDE",
+        "log|Central log server|storage|Tamper-evident audit logs",
+        "fim|FIM and EDR agent|service|Critical file change alerts"
+      ]
+    },
+    {
+      "name": "Assurance evidence",
+      "components": [
+        "pt|Segmentation penetration test|document|Yearly and after changes",
+        "dfd|Data-flow and network diagrams|document|Accurate and kept current"
+      ]
+    }
+  ],
+  "flows": [
+    "tps>shopper|http|6.4.3 Payment page scripts authorized",
+    "shopper>shop|http|TLS for browse and cart with no PAN",
+    "shopper>wafp|http|4.2.1 PAN sent over TLS 1.2+",
+    "wafp>fw|http|6.4.2 Web attacks filtered",
+    "shop>fw|http|1.3.1 Order reference only no PAN",
+    "fw>pgw|http|1.3.1 Inbound to CDE restricted",
+    "pgw>tok|grpc|3.5.1 PAN tokenized on entry",
+    "tok>vault|sql|3.5.1 PAN stored unreadable",
+    "tok>hsm|grpc|3.6.1.2 Keys held in HSM",
+    "tok>oms|event|3.4.1 Token and masked PAN returned",
+    "oms>anl|stream|Tokens only no PAN",
+    "pgw>acq|http|4.2.1 Authorization over TLS 1.2+",
+    "idm>bast|http|8.4.2 MFA for all CDE access",
+    "bast>pgw|http|7.2.2 Least-privilege admin access",
+    "pgw>log|stream|10.2.1 Audit logs for CHD access",
+    "tok>log|stream|10.2.1 Tokenization calls logged",
+    "fw>log|stream|10.2.1 Firewall events logged",
+    "fim>pgw|event|11.5.2 Critical file change detection",
+    "fim>log|event|11.5.2 Change alerts retained",
+    "pt>fw|event|11.4.5 Segmentation tested yearly",
+    "pt>oms|event|11.4.5 Probe scope-reduced to CDE",
+    "dfd>pgw|file|1.2.4 Data-flow diagram of PAN",
+    "dfd>fw|file|1.2.3 Network diagram matches rules"
+  ],
+  "notes": [
+    "Scope follows data: systems that store or process account data are the CDE, and systems connected to or impacting it are in scope too.",
+    "Tokens may leave the CDE only if they cannot be reversed outside it: keep detokenization and HSM keys inside.",
+    "Scripts on the payment page are in scope even when hosted by third parties: see 6.4.3 and 11.6.1.",
+    "A system that can connect to the CDE is connected-to and in scope unless segmentation is proven: confirm scope every 12 months (12.5.2)."
+  ],
+  "sources": [
+    "PCI Security Standards Council, PCI DSS v4.0.1 (June 2024): Requirements 1.2.3 1.2.4 1.3 3.4 3.5 3.6 4.2 6.4 7.2 8.4 10.2 11.4.5 11.5.2 11.6.1 12.5.2",
+    "PCI SSC Information Supplement: Guidance for PCI DSS Scoping and Network Segmentation (December 2016)",
+    "PCI SSC Information Supplement: PCI DSS Tokenization Guidelines (August 2011)"
+  ],
+  "level": "advanced"
+}
