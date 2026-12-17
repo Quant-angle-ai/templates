@@ -1,0 +1,94 @@
+{
+  "slug": "neuro-optogenetics-experiment-design-workflow",
+  "title": "Optogenetics experiment design: from hypothesis to causal claim",
+  "description": "A rigorous optogenetics study end to end: causal hypothesis, opsin selection, Cre driver and AAV vector design, stereotaxic injection and fiber implant, expression period, light delivery with behaviour or recording, required controls, ex vivo and histological verification, heating checks and the necessity-versus-sufficiency claim. For wet-lab neuroscientists planning loss- and gain-of-function work. After Boyden et al., 2005; Yizhar et al., 2011.",
+  "domain": "neuroscience",
+  "domainName": "Neuroscience",
+  "plan": "pro",
+  "bundle": "neuroscience-research-pack",
+  "level": "advanced",
+  "style": "paper",
+  "kind": "flow",
+  "tags": [
+    "optogenetics",
+    "channelrhodopsin",
+    "aav",
+    "cre-driver",
+    "experiment-design",
+    "behavior"
+  ],
+  "tiers": [
+    {
+      "name": "Design",
+      "components": [
+        "hyp|Causal hypothesis|document|Defined circuit and behavior",
+        "ops|Opsin choice|document|ChR2, ChrimsonR, ArchT, GtACR",
+        "drv|Cre driver line or promoter|document|Cell-type specificity",
+        "vec|AAV serotype and DIO/FLEX vector|document|Projection or soma targeting"
+      ]
+    },
+    {
+      "name": "Surgery and expression",
+      "components": [
+        "inj|Stereotaxic AAV injection|function|Atlas coordinates",
+        "imp|Optic fiber implant|function|Placed above target",
+        "exp|Expression period (3-6 weeks)|function|Axon terminals need longer"
+      ]
+    },
+    {
+      "name": "Experiment",
+      "components": [
+        "lig|Light delivery (laser or LED)|function|Wavelength, power, pulse train",
+        "beh|Behavior or recording|function|Closed-loop or timed trials",
+        "ctl|Controls: opsin-negative, light-only|document|Rule out light effects",
+        "eph|Ex vivo or in vivo ephys validation|document|Confirm cell responds"
+      ]
+    },
+    {
+      "name": "Verification",
+      "components": [
+        "his|Histology: expression and fiber site|document|Exclude misses",
+        "heat|Heating and artifact check|document|Illumination tissue heating",
+        "stat|Pre-specified statistics|document|Within-animal designs"
+      ]
+    },
+    {
+      "name": "Interpretation",
+      "components": [
+        "clm|Necessity versus sufficiency claim|document|Match claim to manipulation",
+        "rpt|Reporting: power, pulses, exclusions|document|Reproducibility"
+      ]
+    }
+  ],
+  "flows": [
+    "hyp>ops|event|Excitation or inhibition needed",
+    "hyp>drv|event|Which cell population",
+    "drv>vec|event|Recombinase-dependent construct",
+    "ops>vec|event|Opsin payload and kinetics",
+    "vec>inj|event|Virus delivered to target",
+    "inj>imp|event|Same surgery",
+    "imp>exp|event|Recovery and expression",
+    "exp>lig|event|Begin stimulation",
+    "lig>beh|event|Light-on versus light-off epochs",
+    "ctl>beh|event|Control group comparison",
+    "eph>lig|event|Calibrate power and pulse",
+    "beh>his|event|Post hoc anatomical check",
+    "lig>heat|event|Check thermal effect",
+    "his>stat|event|Exclude off-target animals",
+    "heat>stat|event|Account for artifacts",
+    "clm>rpt|event|Document parameters",
+    "stat>clm|event|Result limits conclusion",
+    "eph>clm|event|Physiological validation supports claim",
+    "ops>eph|event|Confirm opsin photocurrent"
+  ],
+  "notes": [
+    "Inhibitory opsins can be unreliable: terminal inhibition with halorhodopsin may raise release probability, so GtACR or chemogenetic backups improve confidence.",
+    "Stimulation drives non-physiological synchrony; inactivating a node shows necessity only if compensation is excluded.",
+    "Report light power at the tip, fiber diameter, pulse parameters and the number of animals excluded for histology."
+  ],
+  "sources": [
+    "Boyden ES, Zhang F, Bamberg E, Nagel G, Deisseroth K. Millisecond-timescale, genetically targeted optical control of neural activity. Nat Neurosci 8:1263-1268, 2005. doi:10.1038/nn1525",
+    "Yizhar O, Fenno LE, Davidson TJ, Mogri M, Deisseroth K. Optogenetics in neural systems. Neuron 71:9-34, 2011. doi:10.1016/j.neuron.2011.06.004",
+    "Deisseroth K. Optogenetics: 10 years of microbial opsins in neuroscience. Nat Neurosci 18:1213-1225, 2015. doi:10.1038/nn.4091"
+  ]
+}
