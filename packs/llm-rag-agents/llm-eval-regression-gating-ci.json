@@ -1,0 +1,87 @@
+{
+  "slug": "llm-eval-regression-gating-ci",
+  "title": "LLM evaluation and regression gating in CI",
+  "description": "Quality gate for prompt, model and retrieval changes: a curated golden dataset plus sampled production traces, a CI runner combining deterministic checks, retrieval metrics, rubric-based LLM-as-judge and safety suites, human calibration of the judge, statistical comparison to baseline, a threshold gate before shadow or canary release, and a feedback flywheel that feeds failures back into the dataset. For teams shipping LLM features.",
+  "domain": "llm-rag-agents",
+  "domainName": "LLM, RAG & agent architectures",
+  "level": "advanced",
+  "kind": "flow",
+  "tags": [
+    "llm-evaluation",
+    "regression-testing",
+    "ci",
+    "llm-as-judge",
+    "prompt-engineering",
+    "quality-gate"
+  ],
+  "tiers": [
+    {
+      "name": "Datasets",
+      "components": [
+        "gld|Golden dataset|db|Curated, versioned cases",
+        "trc|Sampled production traces|service|Redacted real usage"
+      ]
+    },
+    {
+      "name": "Change and runner",
+      "components": [
+        "pr|Prompt or model change PR|service|Diff of prompt, model, params",
+        "cir|CI eval runner|service|Runs all suites in parallel"
+      ]
+    },
+    {
+      "name": "Evaluators",
+      "components": [
+        "det|Deterministic checks|function|Schema, regex, tool-call validity",
+        "ret|Retrieval metrics (recall@k)|function|For RAG paths",
+        "jdg|LLM-as-judge with rubric|function|Pairwise or scored",
+        "hum|Human calibration set|service|Measure judge agreement",
+        "saf|Safety and jailbreak suite|function|Policy and injection tests"
+      ]
+    },
+    {
+      "name": "Gate and release",
+      "components": [
+        "cmp|Compare to baseline with intervals|function|Paired, with confidence bounds",
+        "gat|Threshold gate|diamond|Block on regression",
+        "sha|Shadow or canary traffic|function|Real-world check"
+      ]
+    },
+    {
+      "name": "Learning",
+      "components": [
+        "reg|Eval results registry|db|Run history and versions",
+        "fbk|User feedback flywheel|queue|Thumbs, edits, escalations"
+      ]
+    }
+  ],
+  "flows": [
+    "pr>cir|event|Triggers evaluation",
+    "gld>cir|event|Core regression cases",
+    "trc>cir|event|Recent real queries",
+    "cir>det|event|Cheap checks first",
+    "cir>ret|event|Retrieval quality",
+    "cir>jdg|event|Rubric scoring",
+    "cir>saf|event|Policy tests",
+    "hum>jdg|event|Calibrate judge agreement",
+    "det>cmp|event|Pass rates",
+    "ret>cmp|event|Recall change",
+    "jdg>cmp|event|Quality score",
+    "saf>cmp|event|Safety score",
+    "cmp>gat|event|Delta versus baseline",
+    "gat>sha|event|Pass releases gradually",
+    "gat>pr|event|Failure returns to author",
+    "cmp>reg|event|Results stored",
+    "sha>fbk|event|Production feedback captured",
+    "fbk>gld|event|Failures become new cases"
+  ],
+  "notes": [
+    "LLM judges show position, verbosity and self-preference biases; calibrate against human labels and randomize order in pairwise comparisons.",
+    "Report intervals, not point estimates: with a few hundred cases, a 2-point change can be noise.",
+    "Keep a held-out set the prompt author never sees to detect overfitting to the golden dataset."
+  ],
+  "sources": [
+    "Zheng L, et al. Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena. NeurIPS Datasets and Benchmarks, 2023. doi:10.52202/075280-2020",
+    "Liang P, et al. Holistic Evaluation of Language Models. Transactions on Machine Learning Research, 2023."
+  ]
+}
