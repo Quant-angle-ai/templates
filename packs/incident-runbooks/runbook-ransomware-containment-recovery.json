@@ -1,0 +1,89 @@
+{
+  "slug": "runbook-ransomware-containment-recovery",
+  "title": "Ransomware response: contain, investigate, recover from clean backups",
+  "description": "Runbook for a live ransomware event: detection from EDR and canary files, immediate network and identity containment, scoping of patient zero and data exfiltration, evidence preservation, rebuild from golden images and immutable backups, credential reset, verification before reconnection, and legal, insurer, regulator and law-enforcement communication. For security and IT operations teams.",
+  "domain": "incident-runbooks",
+  "domainName": "Incident runbooks",
+  "level": "starter",
+  "kind": "flow",
+  "tags": [
+    "ransomware",
+    "incident-response",
+    "backup",
+    "containment",
+    "dfir",
+    "runbook"
+  ],
+  "tiers": [
+    {
+      "name": "Detection",
+      "components": [
+        "edr|EDR alert: mass file encryption|service|Behavioral detection",
+        "can|Canary files tripped|function|Honeypot file modified",
+        "nte|Ransom note found|document|Notes on shares"
+      ]
+    },
+    {
+      "name": "Containment",
+      "components": [
+        "dec|Declare incident, name commander|service|Incident commander and scribe",
+        "iso|Isolate hosts and VLANs|function|Pull network, keep power on",
+        "acc|Disable accounts, VPN and tokens|function|Cut attacker access"
+      ]
+    },
+    {
+      "name": "Investigation",
+      "components": [
+        "scp|Scope: patient zero, lateral movement|function|Logs, EDR telemetry",
+        "exf|Check data exfiltration|function|Double extortion risk",
+        "ioc|Collect IOCs, memory, disk images|function|Preserve evidence"
+      ]
+    },
+    {
+      "name": "Recovery",
+      "components": [
+        "bkp|Immutable offline backups|storage|Verified before use",
+        "reb|Rebuild from golden images|function|No reuse of infected hosts",
+        "cre|Reset credentials, krbtgt twice|function|Assume domain compromise",
+        "ver|Verify clean, staged reconnection|function|Monitor before full restore"
+      ]
+    },
+    {
+      "name": "Governance and comms",
+      "components": [
+        "leg|Counsel, insurer, regulators|service|Notification clocks start",
+        "law|Law enforcement (FBI, CISA)|service|Report, share IOCs",
+        "com|Staff and customer comms|service|Single approved channel"
+      ]
+    }
+  ],
+  "flows": [
+    "edr>dec|event|Alert escalated to incident",
+    "can>dec|event|Confirms encryption activity",
+    "nte>dec|event|Ransom demand evidence",
+    "dec>iso|event|Stop spread first",
+    "dec>acc|event|Revoke attacker identities",
+    "iso>scp|event|Scope infected systems",
+    "acc>scp|event|Review privileged use",
+    "scp>exf|event|Check outbound transfers",
+    "scp>ioc|event|Capture artifacts",
+    "exf>leg|event|Data theft triggers breach duties",
+    "dec>leg|event|Notify counsel and insurer",
+    "leg>law|event|Report to authorities",
+    "leg>com|event|Approved statements",
+    "ioc>reb|event|Safe to rebuild after capture",
+    "bkp>reb|event|Restore data from clean copy",
+    "reb>cre|event|Rotate secrets after rebuild",
+    "cre>ver|event|Verify before reconnection",
+    "scp>bkp|event|Choose pre-compromise backup point"
+  ],
+  "notes": [
+    "Do not power off hosts before memory capture where possible, and never restore backups until the intrusion path and dwell time are known, or you will re-encrypt.",
+    "Decision on paying a ransom belongs to executives with counsel; check sanctions exposure before any payment discussion.",
+    "Test restores of immutable, offline backups quarterly: the first restore should never happen during an incident."
+  ],
+  "sources": [
+    "CISA, FBI, MS-ISAC. #StopRansomware Guide. 2023.",
+    "Cichonski P, et al. Computer Security Incident Handling Guide. NIST SP 800-61 Rev. 2, 2012."
+  ]
+}
