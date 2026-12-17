@@ -10,7 +10,7 @@
 
 Open, reusable diagram templates for [Quantangle](https://quantangle.ai). Each template is one small JSON file: tiers of components plus the flows between them. Open one in Quantangle and it becomes an animated, editable diagram.
 
-<!-- stats:start -->**85 templates across 34 domains**, all CI-validated.<!-- stats:end -->
+<!-- stats:start -->**86 templates across 35 domains**, all CI-validated.<!-- stats:end -->
 
 <p align="center"><img src="docs/media/demo.gif" alt="An example Quantangle template with animated flows: a cloud reference architecture whose connections pulse as data moves between components" width="540"></p>
 <p align="center"><sub>An example template opened in <a href="https://quantangle.ai/templates">Quantangle</a>, captured from the live site. Every JSON file in this repo opens the same way.</sub></p>
@@ -41,6 +41,7 @@ Accepted templates are listed on the [Quantangle marketplace](https://quantangle
 | `data-pipelines` | Data pipelines | 3 |
 | `devops-cicd` | DevOps & CI/CD | 1 |
 | `ecommerce-systems` | E-commerce systems | 3 |
+| `event-streaming` | Event streaming | 1 |
 | `fhir-healthcare` | Healthcare HL7 & FHIR flows | 3 |
 | `fintech-flows` | Fintech payment flows | 2 |
 | `gcp-architectures` | Google Cloud reference architectures | 2 |
