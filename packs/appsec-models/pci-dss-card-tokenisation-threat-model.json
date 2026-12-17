@@ -1,0 +1,122 @@
+{
+  "slug": "pci-dss-card-tokenisation-threat-model",
+  "title": "Threat model: PCI DSS payment card tokenisation service",
+  "description": "Threat model of a vault-based card tokenisation service under PCI DSS. Shows the CDE boundary and segmentation firewall, a write-only tokenise path, a detokenise path allow-listed to one in-CDE charge service, HSM-backed envelope encryption (KEK, wrapped DEKs, short-lived DEK cache), keyed PAN fingerprints, dual-control key ceremonies, DEK rotation with re-encryption and key destruction, and audit logging and alerting. For security architects, AppSec reviewers and teams preparing for a QSA assessment.",
+  "domain": "appsec-models",
+  "domainName": "Security threat models",
+  "level": "enterprise",
+  "style": "default",
+  "author": "Quantangle Template Factory",
+  "tags": [
+    "pci-dss",
+    "tokenization",
+    "threat-model",
+    "hsm",
+    "key-management",
+    "payment-security",
+    "cde-scoping",
+    "pro"
+  ],
+  "tiers": [
+    {
+      "name": "Outside the CDE",
+      "components": [
+        "shop|Cardholder|actor",
+        "web|Checkout page|browser|Hosts iframe served from CDE",
+        "merch|Merchant order service|service|Holds tokens · never PAN"
+      ]
+    },
+    {
+      "name": "CDE application zone",
+      "components": [
+        "fw|CDE segmentation firewall|rect|Default-deny ingress and egress",
+        "waf|API gateway and WAF|gateway|Ends TLS · mTLS callers · rate cap",
+        "tokapi|Tokenise API|service|Write-only PAN intake",
+        "chg|Charge service|service|Detokenises · never returns PAN",
+        "detok|Detokenise API|service|Allow-listed callers only",
+        "authz|Caller entitled to PAN?|wf_condition|Purpose · scope and rate checks"
+      ]
+    },
+    {
+      "name": "Cryptographic core (in CDE)",
+      "components": [
+        "hsm|HSM cluster|cluster|FIPS 140-3 Level 3 validated",
+        "kek|Key-encrypting key|storage|Never leaves HSM in plaintext",
+        "wdek|Wrapped DEK store|storage|DEKs wrapped by KEK · versioned",
+        "dekc|DEK cache service|cache|RAM only · short TTL · no disk",
+        "vault|Token vault|db|Token · ciphertext · key ID · HMAC",
+        "hmac|Keyed PAN fingerprint|function|Dedup lookup · never plain hash"
+      ]
+    },
+    {
+      "name": "Key lifecycle (in CDE)",
+      "components": [
+        "cust|Key custodians|actor|M-of-N quorum · dual control",
+        "rot|Cryptoperiod reached|wf_trigger|Or suspected compromise",
+        "reenc|Re-encrypt batch job|wf_loop|Old DEK version to new",
+        "retire|Retire old key version|wf_action|Zero refs · backups expired"
+      ]
+    },
+    {
+      "name": "Downstream and assurance",
+      "components": [
+        "proc|Payment processor|cloud|Receives PAN over mTLS",
+        "siem|Audit log and SIEM|db|12 months kept · 3 online",
+        "alert|Detokenise anomaly alert|wf_action|Volume · caller · time of day",
+        "qsa|Assessment evidence pack|document|Scope · keys · log review proof"
+      ]
+    }
+  ],
+  "flows": [
+    "shop>web|event|Enters card number and expiry",
+    "web>fw|http|PAN posted from hosted iframe",
+    "merch>fw|http|Charge request with token",
+    "fw>waf|http|Permitted CDE ingress",
+    "waf>tokapi|http|Tokenise request",
+    "tokapi>hmac|grpc|PAN for keyed fingerprint",
+    "hmac>hsm|grpc|HMAC under fingerprint key",
+    "hmac>vault|sql|Look up existing token",
+    "tokapi>dekc|grpc|Request active DEK",
+    "dekc>wdek|sql|Fetch wrapped DEK on miss",
+    "dekc>hsm|grpc|Unwrap DEK under KEK",
+    "cust>hsm|event|Quorum-approved key ceremony",
+    "hsm>kek|event|KEK generated inside HSM",
+    "tokapi>vault|sql|Insert token and ciphertext",
+    "tokapi>web|http|Token back via gateway",
+    "web>merch|http|Order carrying token",
+    "waf>chg|http|Charge request with token",
+    "chg>detok|grpc|Detokenise for this charge",
+    "detok>authz|grpc|Check caller entitlement",
+    "authz>detok|grpc|Allowed · denials stop here",
+    "detok>vault|sql|Fetch ciphertext by token",
+    "vault>detok|sql|Ciphertext and key version",
+    "detok>dekc|grpc|DEK for that key version",
+    "detok>chg|grpc|PAN · in memory only",
+    "chg>proc|http|PAN over mTLS · firewall egress",
+    "proc>chg|http|Authorisation result",
+    "chg>merch|http|Result with token only",
+    "authz>alert|event|Denied or abnormal request",
+    "rot>hsm|grpc|Generate and wrap new DEK",
+    "rot>wdek|sql|Store new wrapped DEK version",
+    "rot>reenc|event|Start re-encryption",
+    "reenc>dekc|grpc|Old and new DEK versions",
+    "reenc>vault|sql|Re-encrypt PAN rows",
+    "reenc>retire|event|No rows on old version",
+    "retire>wdek|sql|Delete old wrapped DEK",
+    "retire>dekc|grpc|Evict old DEK from cache",
+    "tokapi>siem|stream|Tokenise events · no PAN",
+    "detok>siem|stream|Caller · purpose · token ID",
+    "hsm>siem|stream|Key use and admin actions",
+    "siem>alert|event|Correlation rule fires",
+    "alert>authz|event|Throttle or revoke caller",
+    "siem>qsa|file|Log review records",
+    "retire>qsa|file|Key destruction record",
+    "fw>qsa|file|Segmentation pen-test results"
+  ],
+  "notes": [
+    "Anything that can detokenise, or reach vault and keys together, is in CDE scope. Only the charge service may detokenise.",
+    "Never index PAN with a plain hash; its small keyspace is brute-forceable. Use a keyed hash (HMAC) with an HSM-held key.",
+    "KEK rotation only re-wraps DEKs. Retire a DEK only after its rows are re-encrypted and backups that need it have expired.",
+    "No CVV after authorisation, even encrypted. Connected systems and the iframe parent page still need scoping and script controls."
+  ]
+}

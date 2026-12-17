@@ -1,0 +1,158 @@
+{
+  "slug": "pcb-design-to-manufacture-flow-drc-si-dfm-assembly-test",
+  "title": "PCB design-to-manufacture flow: DRC, SI, DFM, fabrication, assembly and test",
+  "description": "End-to-end flow for taking a printed circuit board from schematic capture to shipped assemblies. It covers library and BOM control, ERC, stackup and constraint planning, placement and routing, DRC with signal and power integrity simulation, DFM, DFA and DFT review, fab CAM queries, bare-board and impedance coupon test, solder paste print with SPI, reflow with AOI and X-ray, ICT and functional test, and the repair, failure-analysis and ECO loop. Through-hole soldering, depaneling and conformal coat are out of scope; insert them where the product needs them. For hardware engineers and NPI teams.",
+  "domain": "pcb-hardware",
+  "domainName": "PCB & hardware",
+  "level": "advanced",
+  "style": "default",
+  "author": "Quantangle Template Factory",
+  "tags": [
+    "pcb-design",
+    "dfm",
+    "signal-integrity",
+    "design-rule-check",
+    "pcb-assembly",
+    "npi",
+    "hardware-test",
+    "pro"
+  ],
+  "tiers": [
+    {
+      "name": "Schematic capture",
+      "components": [
+        "req|Product requirements|document|Interfaces power cost and volume",
+        "lib|Component library and footprints|db|Land patterns to IPC-7351/7352",
+        "sch|Schematic capture|wf_action",
+        "erc|Electrical rules check (ERC)|wf_condition|Pin types and floating nets",
+        "bom|BOM with approved alternates|document|MPN lifecycle and second source"
+      ]
+    },
+    {
+      "name": "Layout and constraints",
+      "components": [
+        "stack|Stackup and impedance plan|function|Agreed with fab before routing",
+        "cons|Constraint rule set|document|Net classes diff pairs lengths",
+        "place|Placement and floorplan|wf_action|Partitioning and decoupling",
+        "route|Routing and plane design|wf_action|Return paths and via strategy"
+      ]
+    },
+    {
+      "name": "DRC and SI/PI analysis",
+      "components": [
+        "drc|Design rule check (DRC)|wf_condition",
+        "si|Signal integrity simulation|function|IBIS models crosstalk and eye",
+        "pi|Power integrity: PDN and IR drop|function|Target impedance and drop",
+        "rev|Design review sign-off|wf_condition"
+      ]
+    },
+    {
+      "name": "DFM and release",
+      "components": [
+        "dfm|DFM and DFA analysis|function|Annular ring slivers spacing",
+        "dft|DFT and test point coverage|function|Nets reachable by probes",
+        "out|Fab data: Gerber/ODB++/IPC-2581|document|Plus fab drawing and drill",
+        "cpl|Pick-and-place and stencil data|document"
+      ]
+    },
+    {
+      "name": "Fabrication",
+      "components": [
+        "cam|Fab CAM review and EQs|wf_wait|Engineering queries to designer",
+        "fab|Bare-board fabrication|wf_action|Image etch laminate drill plate finish",
+        "coupon|Impedance coupon TDR test|wf_condition|Lot acceptance per stackup",
+        "bbt|Bare-board electrical test|wf_condition|Netlist opens and shorts"
+      ]
+    },
+    {
+      "name": "Assembly and inspection",
+      "components": [
+        "print|Solder paste printing|wf_action|Stencil apertures and alignment",
+        "spi|Solder paste inspection (SPI)|wf_condition|Volume height and offset",
+        "smt|Component placement and reflow|wf_action|Profile tuned to board mass",
+        "aoi|AOI after reflow|wf_condition|Polarity skew bridges missing",
+        "xray|X-ray for BGA and QFN joints|wf_condition|Voids bridges and opens"
+      ]
+    },
+    {
+      "name": "Test and release",
+      "components": [
+        "ict|ICT or flying-probe test|wf_condition",
+        "fct|Functional test and firmware|wf_condition",
+        "fa|Failure analysis and ECO|wf_loop|Repair · root cause · corrective action",
+        "ship|Released assemblies and records|storage|Serials and test logs"
+      ]
+    }
+  ],
+  "flows": [
+    "req>sch|file|Block diagram and specs",
+    "lib>sch|file|Symbols and pin maps",
+    "sch>erc|event|Netlist for checking",
+    "erc>sch|event|Rule violations to fix",
+    "sch>bom|file|Part list per refdes",
+    "lib>bom|file|MPNs and lifecycle status",
+    "req>stack|file|Impedance and layer targets",
+    "erc>place|file|Clean netlist",
+    "lib>place|file|Footprints and 3D bodies",
+    "stack>cons|file|Trace widths and spacing",
+    "cons>route|file|Net classes and rules",
+    "place>route|event|Placed board",
+    "route>drc|file|Routed database",
+    "drc>route|event|Clearance violations to fix",
+    "route>si|file|Extracted critical nets",
+    "si>cons|event|Revised length and topology",
+    "route>pi|file|Planes vias and capacitors",
+    "pi>place|event|Decoupling changes",
+    "drc>rev|event|Clean or waived DRC",
+    "si>rev|file|Eye and margin report",
+    "pi>rev|file|PDN impedance report",
+    "rev>dfm|event|Candidate release",
+    "dfm>route|event|DFM/DFA findings to fix",
+    "dfm>dft|file|Board for test review",
+    "dft>route|event|Test points to add",
+    "dft>out|event|Test point sign-off",
+    "dfm>out|file|Approved layout",
+    "dfm>cpl|file|Placement centroids",
+    "bom>cpl|file|Part data per refdes",
+    "out>cam|file|Fab data and drawing",
+    "stack>cam|file|Stackup specification",
+    "cam>route|event|EQ changes to layout",
+    "cam>fab|file|Released panel data",
+    "fab>coupon|file|Panel test coupons",
+    "fab>bbt|file|Bare panels",
+    "coupon>ship|file|TDR report to lot records",
+    "coupon>print|event|Lot accepted for assembly",
+    "coupon>fa|event|Impedance out of tolerance",
+    "bbt>print|file|Tested bare boards",
+    "bbt>fa|event|Systematic opens or shorts",
+    "cpl>print|file|Stencil apertures",
+    "print>spi|event|Printed boards",
+    "spi>print|event|Clean and reprint",
+    "spi>smt|file|Paste-verified boards",
+    "cpl>smt|file|Centroid placement data",
+    "bom>smt|file|Kitting list and AVL",
+    "smt>aoi|event|Reflowed boards",
+    "aoi>xray|file|Boards with hidden joints",
+    "aoi>ict|file|Boards without hidden joints",
+    "aoi>fa|event|Rework and repeat defects",
+    "xray>ict|file|Inspected assemblies",
+    "xray>fa|event|Voids or bridges over limit",
+    "dft>ict|file|Test point coordinates",
+    "ict>fct|file|Structurally good boards",
+    "ict>fa|event|Shorts opens or wrong values",
+    "fct>ship|file|Passing serialized units",
+    "fct>fa|event|Functional failures",
+    "fa>ict|file|Repaired boards to retest",
+    "fa>sch|event|ECO to schematic",
+    "fa>dfm|event|New DFM rule",
+    "fa>cpl|event|Stencil or program change",
+    "fa>fab|event|Supplier corrective action",
+    "fa>stack|event|Stackup or impedance change"
+  ],
+  "notes": [
+    "Lock the stackup with the fab before routing: impedance depends on their real prepreg, resin content and copper thickness.",
+    "A clean DRC only proves the rules were met. SI and PI simulation check that the rules were the right ones.",
+    "Paste print drives many SMT defects. Check stencil apertures and SPI data before tuning the reflow profile.",
+    "Inspect the first lot as a first article, then close each systematic failure as a design ECO, process change or new DFM rule."
+  ]
+}
