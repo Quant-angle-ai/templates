@@ -1,0 +1,84 @@
+{
+  "slug": "raci-soc2-audit-readiness",
+  "title": "RACI for SOC 2 audit readiness across security, engineering, HR and legal",
+  "description": "Who is Responsible, Accountable, Consulted and Informed for each SOC 2 readiness activity: scoping and system description, risk assessment, policy approval, control operation and evidence, gap assessment, penetration testing, auditor fieldwork and the final Type II report. Shows executive sponsor, CISO, engineering, IT operations, People, legal and the external auditor. For security leaders planning a first audit.",
+  "domain": "org-raci",
+  "domainName": "Org charts & RACI",
+  "plan": "pro",
+  "bundle": "business-ops-pack",
+  "level": "standard",
+  "kind": "flow",
+  "tags": [
+    "raci",
+    "soc2",
+    "audit-readiness",
+    "governance",
+    "security-compliance",
+    "roles"
+  ],
+  "tiers": [
+    {
+      "name": "Governance",
+      "components": [
+        "exs|Executive sponsor (CEO or COO)|service|Funds and unblocks",
+        "cis|CISO or security lead|service|Accountable for program"
+      ]
+    },
+    {
+      "name": "Control owners",
+      "components": [
+        "eng|VP Engineering|service|Change and SDLC controls",
+        "itx|IT and Security Operations|service|Access, endpoint, logging",
+        "peo|People and HR|service|Onboarding, training, offboarding",
+        "lgl|Legal and Privacy|service|Contracts and data protection"
+      ]
+    },
+    {
+      "name": "Readiness activities",
+      "components": [
+        "scp|Scope and system description|document|Systems, boundaries, criteria",
+        "rsk|Risk assessment|function|Annual, documented",
+        "pol|Policies approved|document|Reviewed yearly",
+        "ctl|Control operation and evidence|function|Throughout the period",
+        "gap|Readiness gap assessment|function|Before observation window"
+      ]
+    },
+    {
+      "name": "Audit",
+      "components": [
+        "pen|Penetration test|function|Independent annual test",
+        "aud|External auditor|service|Fieldwork and testing",
+        "rep|Type II report|document|Shared under NDA"
+      ]
+    }
+  ],
+  "flows": [
+    "exs>cis|event|Sponsors program",
+    "cis>scp|event|A: owns scope",
+    "eng>scp|event|C: systems input",
+    "cis>rsk|event|A: leads assessment",
+    "itx>rsk|event|R: performs",
+    "lgl>rsk|event|C: contractual risks",
+    "cis>pol|event|A: approves policies",
+    "lgl>pol|event|R: review",
+    "peo>pol|event|C: HR policies",
+    "eng>ctl|event|R: change management",
+    "itx>ctl|event|R: access and logging",
+    "peo>ctl|event|R: training and offboarding",
+    "cis>gap|event|A: remediation plan",
+    "gap>ctl|event|Gaps assigned to owners",
+    "cis>pen|event|A: commissions test",
+    "pen>aud|event|Report provided",
+    "ctl>aud|event|Evidence sampled",
+    "aud>rep|event|Issues opinion",
+    "exs>rep|event|I: reviews result"
+  ],
+  "notes": [
+    "RACI rule: exactly one Accountable per activity; here the CISO is Accountable for the program and control owners are Responsible for operating their controls.",
+    "Name a single point of contact for the auditor to avoid duplicate evidence requests across teams.",
+    "Run a readiness assessment at least 3 months before the observation window starts so gaps are fixed before the period begins."
+  ],
+  "sources": [
+    "AICPA. 2017 Trust Services Criteria (With Revised Points of Focus, 2022)."
+  ]
+}
