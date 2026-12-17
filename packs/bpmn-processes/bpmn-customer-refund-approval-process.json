@@ -1,0 +1,80 @@
+{
+  "slug": "bpmn-customer-refund-approval-process",
+  "title": "Customer refund BPMN process with fraud and dispute checks",
+  "description": "Customer refund workflow for e-commerce and subscription businesses: request intake, eligibility window check, return verification, amount-based approval, fraud screen, payment reversal and customer notification, with a chargeback-prevention branch. Lanes for customer, support, risk and finance. For support operations and finance teams.",
+  "domain": "bpmn-processes",
+  "domainName": "BPMN business processes",
+  "level": "standard",
+  "kind": "workflow",
+  "direction": "RIGHT",
+  "tags": [
+    "refund",
+    "bpmn",
+    "customer-support",
+    "chargeback",
+    "e-commerce",
+    "returns"
+  ],
+  "tiers": [
+    {
+      "name": "Customer",
+      "components": [
+        "req|Refund requested|wf_trigger",
+        "ret|Ship item back|wf_action",
+        "note|Receive refund confirmation|wf_action"
+      ]
+    },
+    {
+      "name": "Support",
+      "components": [
+        "elig|Within refund window?|wf_condition",
+        "rma|Issue return authorization|wf_action",
+        "insp|Item received and OK?|wf_condition",
+        "amt|Refund over limit?|wf_condition",
+        "decl|Decline with reason|wf_action"
+      ]
+    },
+    {
+      "name": "Risk",
+      "components": [
+        "fraud|Refund abuse or fraud?|wf_condition",
+        "review|Manual risk review|wf_action"
+      ]
+    },
+    {
+      "name": "Finance",
+      "components": [
+        "appr|Finance approval|wf_action",
+        "rev|Reverse payment to source|wf_action",
+        "wait|Wait for bank settlement|wf_wait",
+        "gl|Post credit note|db"
+      ]
+    }
+  ],
+  "flows": [
+    "req>elig|event|Reason and order id",
+    "elig>decl|event|No: window closed",
+    "elig>fraud|event|Yes: eligible",
+    "fraud>review|event|Flag raised",
+    "review>decl|event|Confirmed abuse",
+    "review>rma|event|Cleared",
+    "fraud>rma|event|No flag",
+    "rma>ret|file|Return label",
+    "ret>insp|event|Parcel scanned",
+    "insp>amt|event|Yes: condition OK",
+    "insp>decl|event|No: damaged or missing",
+    "amt>appr|event|Yes: needs approval",
+    "amt>rev|event|No: auto-approve",
+    "appr>rev|event|Approved",
+    "rev>wait|event|Reversal sent",
+    "wait>gl|sql|Credit recorded",
+    "gl>note|event|Notify customer"
+  ],
+  "notes": [
+    "Refund to the original payment method unless there is a documented exception; refunding to a different source is a classic fraud pattern.",
+    "Offering a fast refund once the carrier scans the return can cut contacts and chargebacks, but cap it by customer history.",
+    "Keep decline reasons coded; they feed policy changes and are your evidence if the customer disputes with their bank."
+  ],
+  "plan": "pro",
+  "bundle": "business-ops-pack"
+}
