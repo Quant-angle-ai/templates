@@ -1,0 +1,94 @@
+{
+  "slug": "k8s-autoscaling-hpa-keda-karpenter",
+  "title": "Kubernetes autoscaling stack: HPA, KEDA, VPA and Karpenter",
+  "description": "Layered autoscaling on Kubernetes: metrics-server and Prometheus feed the Horizontal Pod Autoscaler, KEDA scales queue consumers to zero, the VPA right-sizes requests, and Karpenter provisions and consolidates nodes when pods go pending, with PodDisruptionBudgets protecting workloads. Shows what triggers what and where scaling lags.",
+  "domain": "kubernetes-platform",
+  "domainName": "Kubernetes & platform engineering",
+  "tags": [
+    "autoscaling",
+    "hpa",
+    "keda",
+    "karpenter",
+    "vpa",
+    "kubernetes",
+    "capacity"
+  ],
+  "level": "advanced",
+  "kind": "architecture",
+  "plan": "pro",
+  "bundle": "platform-sre-pack",
+  "tiers": [
+    {
+      "name": "Demand",
+      "components": [
+        "usr|Request traffic|cloud|Load from users",
+        "q|Message queue|queue|Kafka or SQS backlog"
+      ]
+    },
+    {
+      "name": "Metrics",
+      "components": [
+        "ms|metrics-server|service|CPU and memory",
+        "prom|Prometheus|db|Custom app metrics",
+        "adapter|Prometheus adapter|service|External metrics API"
+      ]
+    },
+    {
+      "name": "Pod scalers",
+      "components": [
+        "hpa|Horizontal Pod Autoscaler|wf_condition|Target about 65 percent CPU",
+        "keda|KEDA ScaledObject|wf_condition|Scale on lag, to zero",
+        "vpa|VPA recommender|service|Right-size requests"
+      ]
+    },
+    {
+      "name": "Workload",
+      "components": [
+        "dep|Deployment|cluster|Replicas and requests",
+        "pods|Pending pods|container|Unschedulable",
+        "pdb|PodDisruptionBudget|document|Limits evictions"
+      ]
+    },
+    {
+      "name": "Node scaling",
+      "components": [
+        "karp|Karpenter|service|Bin-packs best-fit nodes",
+        "np|NodePool|document|Spot or on-demand limits",
+        "cons|Consolidation|wf_action|Removes underused nodes"
+      ]
+    },
+    {
+      "name": "Capacity",
+      "components": [
+        "ec2|Cloud instance API|cloud|Fleet launch",
+        "nodes|Worker nodes|cluster|Joined and ready"
+      ]
+    }
+  ],
+  "flows": [
+    "usr>dep|http|Load raises usage",
+    "usr>q|event|Enqueue work",
+    "q>keda|event|Queue lag",
+    "dep>ms|stream|kubelet usage stats",
+    "dep>prom|stream|App metrics",
+    "ms>hpa|http|Resource metrics API",
+    "prom>adapter|http|Scrape and expose",
+    "adapter>hpa|http|External metrics",
+    "hpa>dep|event|Set replicas, 15s loop",
+    "keda>dep|event|0 to N replicas",
+    "vpa>dep|event|Request recommendations",
+    "dep>pods|event|New replicas created",
+    "pods>karp|event|Pending pods trigger launch",
+    "np>karp|file|Constraints and limits",
+    "karp>ec2|http|Create fleet request",
+    "ec2>nodes|event|Instances join cluster",
+    "nodes>pods|event|Scheduler places pods",
+    "cons>nodes|event|Drain and delete",
+    "pdb>cons|event|Cap concurrent evictions"
+  ],
+  "notes": [
+    "Do not let HPA and VPA both act on CPU for the same workload. Use VPA in recommendation mode, or HPA on custom metrics, to avoid fighting scalers.",
+    "End-to-end scale-up is slow: metric scrape (15 to 30 s), HPA sync (15 s), then node launch (60 to 120 s). Keep headroom or pause pods for latency-critical services.",
+    "Set requests close to real use; HPA percentages and Karpenter bin packing are computed from requests, so inflated requests waste money and under-set ones cause throttling."
+  ]
+}
