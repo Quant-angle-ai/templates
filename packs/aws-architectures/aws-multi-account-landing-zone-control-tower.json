@@ -1,0 +1,114 @@
+{
+  "slug": "aws-multi-account-landing-zone-control-tower",
+  "title": "AWS multi-account landing zone architecture with Control Tower, SCPs and Transit Gateway",
+  "domain": "aws-architectures",
+  "domainName": "AWS reference architectures",
+  "description": "A governed AWS multi-account foundation: Organizations with Control Tower and service control policies, IAM Identity Center SSO, dedicated security tooling and log archive accounts, a network account with Transit Gateway, Network Firewall and Direct Connect, prod, non-prod and sandbox OUs, and a pipeline that vends accounts. For platform teams.",
+  "tags": [
+    "aws",
+    "landing-zone",
+    "control-tower",
+    "scp",
+    "organizations",
+    "transit-gateway",
+    "governance",
+    "multi-account"
+  ],
+  "style": "blueprint",
+  "tiers": [
+    {
+      "name": "Management account",
+      "components": [
+        "org|AWS Organizations|rect|Root and OU hierarchy",
+        "ct|Control Tower|service|Account factory and guardrails",
+        "scp|Service control policies|document|Deny regions, root user, trail changes",
+        "idc|IAM Identity Center|service|SSO and permission sets"
+      ]
+    },
+    {
+      "name": "Security OU",
+      "components": [
+        "sec|Security tooling account|rect|Delegated administrator",
+        "gd|GuardDuty|service|Threat detection org-wide",
+        "sh|Security Hub|service|Aggregated findings",
+        "cfg|AWS Config|service|Conformance packs"
+      ]
+    },
+    {
+      "name": "Log archive",
+      "components": [
+        "logacct|Log archive account|rect|No workload access",
+        "s3log|Central log bucket|storage|Object Lock, long retention",
+        "ctrail|Organization CloudTrail|service|All accounts, all regions"
+      ]
+    },
+    {
+      "name": "Network account",
+      "components": [
+        "netacct|Network account|rect|Owns shared networking",
+        "tgw|Transit Gateway|lb|Route tables per environment",
+        "nfw|Network Firewall|gateway|Egress and east-west filtering",
+        "r53r|Route 53 Resolver|service|Hybrid DNS rules",
+        "dx|Direct Connect and VPN|gateway|Redundant paths"
+      ]
+    },
+    {
+      "name": "Workload OUs",
+      "components": [
+        "prod|Production accounts|cluster|One per workload",
+        "nonprod|Non-production accounts|cluster|Dev and staging",
+        "sandbox|Sandbox OU|container|Budget capped, isolated",
+        "shared|Shared services account|container|ECR and CI runners"
+      ]
+    },
+    {
+      "name": "Automation",
+      "components": [
+        "pipe|Account vending pipeline|service|Customizations via Terraform",
+        "budgets|AWS Budgets|service|Per-account alerts and actions",
+        "onprem|On-premises datacenter|cloud|Legacy and corporate network"
+      ]
+    }
+  ],
+  "flows": [
+    "org>ct|event|Enroll OUs",
+    "org>scp|event|Attach to OUs",
+    "org>budgets|event|Consolidated billing",
+    "ct>sec|event|Provision security account",
+    "ct>logacct|event|Provision log account",
+    "pipe>ct|file|Request new accounts",
+    "scp>prod|event|Deny unapproved regions",
+    "scp>nonprod|event|Same guardrails",
+    "scp>sandbox|event|Stricter limits",
+    "idc>prod|event|Permission sets",
+    "idc>nonprod|event|Permission sets",
+    "sec>gd|event|Delegated admin",
+    "sec>cfg|event|Aggregator",
+    "gd>sh|event|Findings",
+    "cfg>sh|event|Compliance findings",
+    "prod>gd|stream|Threat telemetry",
+    "prod>cfg|stream|Configuration items",
+    "prod>ctrail|stream|API activity",
+    "nonprod>ctrail|stream|API activity",
+    "ctrail>s3log|stream|Deliver trail logs",
+    "logacct>s3log|event|Owns bucket and keys",
+    "netacct>tgw|event|Share via RAM",
+    "tgw>nfw|stream|Inspect traffic",
+    "tgw>prod|stream|Prod attachment",
+    "tgw>nonprod|stream|Non-prod attachment",
+    "tgw>shared|stream|Shared attachment",
+    "dx>tgw|stream|Hybrid routes",
+    "onprem>dx|stream|Private connectivity",
+    "r53r>onprem|stream|Conditional forwarding",
+    "budgets>sandbox|event|Stop resources at limit",
+    "pipe>sandbox|file|Vend accounts"
+  ],
+  "notes": [
+    "Service control policies set the maximum permissions an account can ever have. Test them in a sandbox OU first, because a bad deny at the root can lock out recovery roles.",
+    "The log archive account should have no workload users, with S3 Object Lock so evidence survives a compromised workload account.",
+    "Keep the management account almost empty: billing, Organizations and Control Tower only. Delegate security services to the security tooling account."
+  ],
+  "level": "enterprise",
+  "plan": "pro",
+  "bundle": "cloud-architect-pack"
+}
