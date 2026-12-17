@@ -1,0 +1,88 @@
+{
+  "slug": "neuro-glymphatic-clearance-sleep",
+  "title": "Glymphatic clearance, sleep and removal of brain waste",
+  "description": "The glymphatic system as a CSF-ISF exchange pathway: choroid plexus CSF, arterial-pulsation and respiration drives, periarterial influx through AQP4 endfeet, interstitial flow, perivenous efflux and meningeal lymphatic drainage. Shows how slow-wave sleep and norepinephrine tone modulate clearance of amyloid-beta and tau, and the risk when sleep or AQP4 polarization fails. After Iliff et al., 2012; Xie et al., 2013.",
+  "domain": "neuroscience",
+  "domainName": "Neuroscience",
+  "plan": "pro",
+  "bundle": "neuroscience-research-pack",
+  "level": "advanced",
+  "style": "paper",
+  "kind": "flow",
+  "tags": [
+    "glymphatic",
+    "sleep",
+    "csf",
+    "aquaporin-4",
+    "amyloid-beta",
+    "meningeal-lymphatics"
+  ],
+  "tiers": [
+    {
+      "name": "CSF source and drivers",
+      "components": [
+        "cp|Choroid plexus CSF secretion|ellipse|About 500 mL per day in humans",
+        "csf|Subarachnoid CSF|cloud|Reservoir around the brain",
+        "art|Arterial pulsation|function|Main driving force",
+        "res|Respiration|function|Secondary pump",
+        "sws|Slow-wave sleep delta power|function|Enhances influx"
+      ]
+    },
+    {
+      "name": "Brain parenchyma",
+      "components": [
+        "ne|Norepinephrine oscillations|function|Fall in sleep, ISF space expands",
+        "pvs|Periarterial space|ellipse|CSF enters along vessels",
+        "aqp4|Astrocytic AQP4 endfeet|ellipse|Water channel, polarised",
+        "isf|Interstitial fluid exchange|ellipse|Convective and diffusive transport",
+        "pven|Perivenous efflux|ellipse|Waste leaves along veins"
+      ]
+    },
+    {
+      "name": "Drainage",
+      "components": [
+        "mlv|Meningeal lymphatic vessels|ellipse|Dural sinuses",
+        "cln|Deep cervical lymph nodes|ellipse|Systemic exit",
+        "sol|Solutes: amyloid-beta, tau, lactate|document|Cleared metabolic waste"
+      ]
+    },
+    {
+      "name": "Failure modes",
+      "components": [
+        "sd|Sleep deprivation|service|Reduced clearance",
+        "agev|Ageing, AQP4 depolarization|document|Impaired polarization",
+        "dis|Neurodegeneration risk|document|Alzheimer's and related"
+      ]
+    }
+  ],
+  "flows": [
+    "cp>csf|event|Secretes CSF",
+    "csf>pvs|event|Flows into perivascular space",
+    "art>pvs|event|Pulsation pumps CSF inward",
+    "res>csf|event|Respiratory modulation of flow",
+    "sws>ne|event|Sleep suppresses noradrenaline",
+    "ne>isf|event|Low tone widens interstitial space",
+    "pvs>aqp4|event|Water crosses endfeet",
+    "aqp4>isf|event|Flux through parenchyma",
+    "isf>sol|event|Mixes with and carries solutes",
+    "isf>pven|event|Washes toward veins",
+    "pven>mlv|event|Efflux to dural lymphatics",
+    "mlv>cln|event|Drains to cervical nodes",
+    "sol>cln|event|Waste exported",
+    "sd>ne|event|Sustained noradrenergic tone",
+    "sd>sol|event|Waste accumulates",
+    "agev>aqp4|event|Loss of polarization",
+    "sol>dis|event|Aggregates promote neurodegeneration"
+  ],
+  "notes": [
+    "Xie et al. 2013 reported a roughly 60% larger interstitial space in sleeping and anesthetized mice and faster clearance of injected amyloid-beta.",
+    "The glymphatic model is contested: critics argue diffusion dominates in parenchyma and anesthesia type affects flux, so findings in awake humans remain indirect.",
+    "Meningeal lymphatics extend the pathway beyond the brain, linking CSF waste to peripheral immunity."
+  ],
+  "sources": [
+    "Iliff JJ, et al. A paravascular pathway facilitates CSF flow through the brain parenchyma and the clearance of interstitial solutes, including amyloid beta. Sci Transl Med 4:147ra111, 2012. doi:10.1126/scitranslmed.3003748",
+    "Xie L, et al. Sleep drives metabolite clearance from the adult brain. Science 342:373-377, 2013. doi:10.1126/science.1241224",
+    "Louveau A, et al. Structural and functional features of central nervous system lymphatic vessels. Nature 523:337-341, 2015. doi:10.1038/nature14432",
+    "Mestre H, et al. Flow of cerebrospinal fluid is driven by arterial pulsations and is reduced in hypertension. Nat Commun 9:4878, 2018. doi:10.1038/s41467-018-07318-3"
+  ]
+}
