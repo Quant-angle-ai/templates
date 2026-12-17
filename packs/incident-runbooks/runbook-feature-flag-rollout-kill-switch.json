@@ -1,0 +1,87 @@
+{
+  "slug": "runbook-feature-flag-rollout-kill-switch",
+  "title": "Feature flag progressive rollout with guardrails and a kill switch",
+  "description": "Decouple deploy from release: code ships dark behind a flag, then moves through internal dogfood, a 1 percent canary and a percentage ramp watched by guardrail metrics and automated alerts, with an instant kill switch, audited changes and a mandatory cleanup step to remove stale flags. For product and platform teams shipping risky changes.",
+  "domain": "incident-runbooks",
+  "domainName": "Incident runbooks",
+  "level": "starter",
+  "kind": "flow",
+  "tags": [
+    "feature-flags",
+    "progressive-delivery",
+    "kill-switch",
+    "canary",
+    "release",
+    "guardrails"
+  ],
+  "tiers": [
+    {
+      "name": "Build",
+      "components": [
+        "cod|Code behind flag, default off|function|Dark launch",
+        "flg|Flag service (OpenFeature, Unleash)|service|Evaluate at runtime",
+        "tgt|Targeting rules and segments|document|Employees, regions, tiers",
+        "own|Flag owner and expiry date|service|Named accountable engineer"
+      ]
+    },
+    {
+      "name": "Rollout",
+      "components": [
+        "dog|Internal dogfood|service|Employees first",
+        "can|1 percent canary|function|Random user sample",
+        "ramp|Percentage ramp 5, 25, 50, 100|function|Hold at each step"
+      ]
+    },
+    {
+      "name": "Guardrails",
+      "components": [
+        "mon|Guardrail metrics: errors, p99, conversion|service|Compared to control",
+        "alt|Automated alert thresholds|function|Pages on-call",
+        "kil|Kill switch: instant off|function|Bypasses deploy"
+      ]
+    },
+    {
+      "name": "Governance",
+      "components": [
+        "aud|Flag change audit log|storage|Who changed what and when",
+        "inc|Incident link on kill|document|Postmortem input",
+        "exp|Experiment readout|document|Business impact"
+      ]
+    },
+    {
+      "name": "Cleanup",
+      "components": [
+        "stl|Stale flag ticket|document|Created at 100%",
+        "rem|Remove flag and dead code|function|Return to single path"
+      ]
+    }
+  ],
+  "flows": [
+    "own>flg|event|Registers flag with expiry",
+    "cod>flg|event|Evaluates flag at runtime",
+    "tgt>flg|event|Targeting configuration",
+    "flg>dog|event|Enabled for employees",
+    "dog>can|event|Clean dogfood",
+    "can>ramp|event|Clean canary",
+    "ramp>mon|event|Metrics split by flag state",
+    "can>mon|event|Early signal",
+    "mon>alt|event|Threshold breach",
+    "alt>kil|event|On-call flips switch",
+    "kil>flg|event|Reverts evaluation instantly",
+    "kil>inc|event|Record and review",
+    "flg>aud|event|Every change logged",
+    "ramp>exp|event|Measure product impact",
+    "ramp>stl|event|Fully rolled out",
+    "stl>rem|event|Delete flag and old path",
+    "own>stl|event|Owner accountable for cleanup"
+  ],
+  "notes": [
+    "A kill switch is only useful if it works without a deploy and is tested: exercise it in staging each quarter and keep a local default if the flag service is down.",
+    "Evaluate flags consistently per user (sticky bucketing) so one person does not flip between experiences mid-session.",
+    "Stale flags are technical debt and a source of untested code paths; enforce expiry dates and a flag-count budget."
+  ],
+  "sources": [
+    "Hodgson P. Feature Toggles (aka Feature Flags). martinfowler.com, 2017.",
+    "OpenFeature specification. openfeature.dev, CNCF."
+  ]
+}
