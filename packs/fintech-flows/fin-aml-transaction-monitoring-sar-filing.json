@@ -1,0 +1,89 @@
+{
+  "slug": "fin-aml-transaction-monitoring-sar-filing",
+  "title": "AML transaction monitoring, alert investigation and SAR filing",
+  "description": "Anti-money-laundering workflow in a bank or fintech: transaction streams, KYC profiles and sanctions lists feed rule scenarios and ML anomaly scores, alerts are triaged by L1 analysts, escalated to L2 investigations with enhanced due diligence, decided by the BSA officer, filed as SARs within regulatory deadlines, and followed by account actions, model tuning and record retention. For compliance and fraud operations.",
+  "domain": "fintech-flows",
+  "domainName": "Fintech payment flows",
+  "level": "standard",
+  "kind": "flow",
+  "tags": [
+    "aml",
+    "transaction-monitoring",
+    "sar",
+    "kyc",
+    "compliance",
+    "financial-crime"
+  ],
+  "tiers": [
+    {
+      "name": "Data",
+      "components": [
+        "txn|Transaction stream|queue|Payments, wires, cash",
+        "kyc|KYC and CDD profile|db|Expected activity",
+        "snc|Sanctions and PEP lists|db|OFAC and UN lists"
+      ]
+    },
+    {
+      "name": "Detection",
+      "components": [
+        "rul|Rule scenarios|function|Structuring, velocity, round amounts",
+        "mlm|ML anomaly score|function|Peer-group deviation",
+        "alq|Alert queue|queue|Prioritised by risk"
+      ]
+    },
+    {
+      "name": "Investigation",
+      "components": [
+        "l1|L1 analyst review|service|Triage and disposition",
+        "fp|Close as false positive|document|Rationale recorded",
+        "l2|L2 investigation case|function|Network and source of funds",
+        "edd|Enhanced due diligence|function|Request documents"
+      ]
+    },
+    {
+      "name": "Decision and filing",
+      "components": [
+        "mlr|BSA officer or MLRO decision|diamond|Suspicion standard",
+        "sar|SAR filing to FIU|document|FinCEN within 30 days"
+      ]
+    },
+    {
+      "name": "Post-filing",
+      "components": [
+        "act|Account restriction or exit|function|Risk-based action",
+        "tun|Model tuning and QA|function|Below-the-line testing",
+        "ret|Five-year record retention|storage|Case and SAR support"
+      ]
+    }
+  ],
+  "flows": [
+    "txn>rul|event|Scenarios evaluated",
+    "txn>mlm|event|Behavior scored",
+    "kyc>rul|event|Expected profile baseline",
+    "kyc>mlm|event|Peer group features",
+    "snc>rul|event|List hits generate alerts",
+    "rul>alq|event|Alerts created",
+    "mlm>alq|event|High scores alerted",
+    "alq>l1|event|First-line triage",
+    "l1>fp|event|No suspicion",
+    "l1>l2|event|Escalated for investigation",
+    "l2>edd|event|Gather customer information",
+    "edd>l2|event|Findings added to case",
+    "l2>mlr|event|Recommendation",
+    "mlr>sar|event|Suspicious activity reported",
+    "mlr>fp|event|No filing, rationale logged",
+    "sar>act|event|Relationship decision",
+    "fp>tun|event|Feedback reduces noise",
+    "sar>ret|event|Retained with supporting documents",
+    "tun>rul|event|Thresholds recalibrated"
+  ],
+  "notes": [
+    "A US bank files a SAR within 30 calendar days of detecting facts that may constitute a basis for filing, or 60 days if no suspect is identified.",
+    "Never tell the customer a SAR was filed: SAR confidentiality (tipping-off) rules apply.",
+    "False-positive rates of 90 percent or more are common; tune scenarios and use ML triage, but keep explainability for regulators."
+  ],
+  "sources": [
+    "31 CFR 1020.320. Reports by banks of suspicious transactions. FinCEN.",
+    "FATF. International Standards on Combating Money Laundering and the Financing of Terrorism and Proliferation (the FATF Recommendations), updated."
+  ]
+}

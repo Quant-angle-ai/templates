@@ -1,0 +1,89 @@
+{
+  "slug": "legal-ediscovery-litigation-hold-process",
+  "title": "E-discovery: litigation hold, collection, review and production",
+  "description": "Process for preserving and producing electronically stored information: reasonable anticipation of litigation, counsel assessment, hold notice with custodian acknowledgments, IT suspension of auto-deletion, custodian and source identification, forensically sound collection, processing and deduplication, technology-assisted attorney review, privilege log, production after the Rule 26(f) conference, spoliation risk and hold release. For in-house counsel and litigation support.",
+  "domain": "legal-process",
+  "domainName": "Legal processes",
+  "level": "standard",
+  "style": "paper",
+  "kind": "flow",
+  "tags": [
+    "ediscovery",
+    "litigation-hold",
+    "esi",
+    "privilege",
+    "civil-procedure",
+    "spoliation"
+  ],
+  "tiers": [
+    {
+      "name": "Trigger and hold",
+      "components": [
+        "ant|Reasonable anticipation of litigation|service|Demand letter, claim, subpoena",
+        "gc|General counsel assessment|service|Scope and key issues",
+        "hld|Litigation hold notice|document|Plain instructions to custodians",
+        "ack|Custodian acknowledgments|function|Tracked, reminders",
+        "itd|IT suspends auto-delete|function|Mailbox, chat, backup rotation"
+      ]
+    },
+    {
+      "name": "Identify and collect",
+      "components": [
+        "idt|Identify custodians and data sources|function|Email, chat, drives, devices",
+        "col|Forensically sound collection|function|Hashes and chain of custody"
+      ]
+    },
+    {
+      "name": "Process and review",
+      "components": [
+        "prc|Processing and deduplication|function|Metadata, near-dupe, date filters",
+        "rev|Attorney review (TAR)|function|Responsive and privileged",
+        "prv|Privilege log|document|Basis for each withheld item"
+      ]
+    },
+    {
+      "name": "Production",
+      "components": [
+        "m26|Rule 26(f) meet and confer|service|Scope, formats, timeline",
+        "prd|Production to opposing party|document|Agreed load file format"
+      ]
+    },
+    {
+      "name": "Close",
+      "components": [
+        "rel|Release hold at case end|function|Written notice",
+        "spo|Spoliation risk, FRCP 37(e)|document|Sanctions if ESI lost"
+      ]
+    }
+  ],
+  "flows": [
+    "ant>gc|event|Counsel notified",
+    "gc>hld|event|Issues hold",
+    "hld>ack|event|Custodians confirm",
+    "gc>itd|event|Instructs IT",
+    "hld>idt|event|Custodian list informs sources",
+    "itd>col|event|Data frozen before collection",
+    "idt>col|event|Targeted collection",
+    "col>prc|event|Loaded to review platform",
+    "prc>rev|event|Culled population",
+    "rev>prv|event|Privileged items logged",
+    "m26>prd|event|Agreed protocol",
+    "rev>prd|event|Responsive documents",
+    "prv>prd|event|Log served",
+    "ack>spo|event|Lack of hold raises risk",
+    "itd>spo|event|Auto-delete after duty attaches",
+    "prd>rel|event|Case resolved",
+    "gc>m26|event|Strategy for scope",
+    "spo>gc|event|Remediation and disclosure advice"
+  ],
+  "notes": [
+    "The duty to preserve arises when litigation is reasonably anticipated, not when the complaint is served.",
+    "Rule 37(e) allows sanctions for failure to take reasonable steps to preserve ESI; adverse-inference instructions need intent to deprive.",
+    "Reissue holds periodically and on custodian changes, and release them in writing when the matter ends."
+  ],
+  "sources": [
+    "Federal Rules of Civil Procedure, Rules 26 and 37(e). Uniform for US federal courts.",
+    "Zubulake v. UBS Warburg LLC, 220 F.R.D. 212 (S.D.N.Y. 2003). Duty to preserve and litigation hold.",
+    "Electronic Discovery Reference Model (EDRM). edrm.net."
+  ]
+}

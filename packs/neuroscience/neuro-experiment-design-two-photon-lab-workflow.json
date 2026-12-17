@@ -1,0 +1,111 @@
+{
+  "slug": "neuro-experiment-design-two-photon-lab-workflow",
+  "title": "Neuroscience experiment workflow: preregistration, AAV surgery, two-photon imaging, DANDI",
+  "description": "Lab workflow for a rodent two-photon calcium imaging study: hypothesis, power analysis, IACUC approval, preregistration, randomization and blinding, AAV and Cre-line surgery with cranial window, behavior, imaging, histological verification, pre-specified analysis, and open data in NWB format on the DANDI Archive. After Button et al., 2013; Percie du Sert et al., 2020.",
+  "domain": "neuroscience",
+  "domainName": "Neuroscience",
+  "plan": "pro",
+  "bundle": "neuroscience-research-pack",
+  "level": "standard",
+  "style": "default",
+  "kind": "workflow",
+  "tags": [
+    "experimental-design",
+    "two-photon-imaging",
+    "preregistration",
+    "aav-cre",
+    "nwb-dandi",
+    "lab-workflow"
+  ],
+  "tiers": [
+    {
+      "name": "Planning and approval",
+      "components": [
+        "hyp|Hypothesis and aims|document|Falsifiable prediction",
+        "lit|Prior data and effect size|document|Pilot or published estimates",
+        "pwr|Power analysis|function|Sample size for target power",
+        "ethics|IACUC or IRB approval|gateway|3Rs justification of n",
+        "prereg|Preregistration (OSF)|document|Analysis plan and exclusions"
+      ]
+    },
+    {
+      "name": "Design controls",
+      "components": [
+        "rnd|Randomization and counterbalancing|function|Allocation by code",
+        "blind|Experimenter blinding|function|Coded animal IDs",
+        "excl|Pre-specified exclusion criteria|document|Fixed before data"
+      ]
+    },
+    {
+      "name": "Surgery and preparation",
+      "components": [
+        "virus|AAV vector and titer check|storage|e.g. Cre-dependent GCaMP",
+        "cre|Cre driver mouse line|storage|e.g. PV-Cre, Emx1-Cre",
+        "surg|Injection and cranial window|wf_action|Stereotaxic, aseptic"
+      ]
+    },
+    {
+      "name": "Data collection",
+      "components": [
+        "beh|Behavioral training|wf_action|Task acquisition and criterion",
+        "img|Two-photon calcium imaging|service|GCaMP in head-fixed mice",
+        "hist|Perfusion and sectioning|wf_action|Fix tissue after imaging"
+      ]
+    },
+    {
+      "name": "Verification and analysis",
+      "components": [
+        "ver|Verify expression and window placement|wf_condition|Include only valid animals",
+        "prep|Suite2p and DeepLabCut|function|ROI extraction, pose tracking",
+        "stat|Pre-specified statistics|function|Mixed-effects models"
+      ]
+    },
+    {
+      "name": "Open science",
+      "components": [
+        "nwb|Convert to NWB|function|Standard neurophysiology format",
+        "dandi|DANDI Archive|db|Public data deposit",
+        "rep|Manuscript and code repository|document|ARRIVE 2.0 checklist"
+      ]
+    }
+  ],
+  "flows": [
+    "hyp>lit|file|Define expected effect",
+    "lit>pwr|file|Effect size estimate",
+    "pwr>ethics|file|Justified animal numbers",
+    "pwr>prereg|file|Sample size",
+    "ethics>rnd|file|Approved protocol",
+    "ethics>surg|file|Covers surgery",
+    "rnd>blind|file|Allocation codes",
+    "prereg>excl|file|Registered criteria",
+    "virus>surg|file|AAV for injection",
+    "cre>surg|file|Cell-type-specific expression",
+    "surg>beh|event|Recovery, then training",
+    "blind>beh|file|Blinded to group",
+    "beh>img|event|Task-engaged imaging",
+    "img>hist|event|Endpoint",
+    "hist>ver|file|Brain sections",
+    "ver>prep|file|Valid animals only",
+    "img>prep|file|Movies and behavior video",
+    "prep>stat|file|Fluorescence traces",
+    "excl>stat|file|Applied without unblinding",
+    "stat>nwb|file|Processed data",
+    "prep>nwb|file|Raw and ROI data",
+    "nwb>dandi|file|Validated NWB files",
+    "dandi>rep|file|Data DOI",
+    "stat>rep|file|Results and code",
+    "prereg>rep|file|Deviations reported"
+  ],
+  "notes": [
+    "Median neuroscience power was about 20% (Button et al., 2013); count animals, not cells, as the unit of inference.",
+    "Check viral expression and window placement blind to group, apply preregistered exclusions, and report deviations.",
+    "Convert to NWB at acquisition time; converting later loses metadata."
+  ],
+  "sources": [
+    "Button KS, et al. Power failure: why small sample size undermines the reliability of neuroscience. Nat Rev Neurosci 14:365-376, 2013.",
+    "Percie du Sert N, et al. The ARRIVE guidelines 2.0: updated guidelines for reporting animal research. PLoS Biol 18:e3000410, 2020.",
+    "Nosek BA, Ebersole CR, DeHaven AC, Mellor DT. The preregistration revolution. PNAS 115:2600-2606, 2018.",
+    "Ruebel O, et al. The Neurodata Without Borders ecosystem for neurophysiological data science. eLife 11:e78362, 2022.",
+    "Pachitariu M, et al. Suite2p: beyond 10,000 neurons with standard two-photon microscopy. bioRxiv, 2017."
+  ]
+}

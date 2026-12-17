@@ -1,0 +1,96 @@
+{
+  "slug": "neuro-microglia-neuroinflammation-activation-states",
+  "title": "Microglia activation states and neuroinflammation in neurodegeneration",
+  "description": "How microglia move from homeostatic surveillance to reactive and disease-associated states: DAMP and PAMP sensing through TLR4, TREM2 and P2X7, NLRP3 inflammasome and NF-kB signalling, cytokines and ROS, induction of neurotoxic astrocytes, phagocytosis and synapse loss, resolution pathways and emerging therapies. After Nimmerjahn et al., 2005; Keren-Shaul et al., 2017.",
+  "domain": "neuroscience",
+  "domainName": "Neuroscience",
+  "plan": "pro",
+  "bundle": "neuroscience-research-pack",
+  "level": "advanced",
+  "style": "paper",
+  "kind": "flow",
+  "tags": [
+    "microglia",
+    "neuroinflammation",
+    "nlrp3",
+    "trem2",
+    "astrocytes",
+    "neurodegeneration"
+  ],
+  "tiers": [
+    {
+      "name": "Triggers",
+      "components": [
+        "dam|DAMPs: ATP, aggregated protein|service|Injury and misfolded proteins",
+        "pam|PAMPs: LPS, viral RNA|service|Infection signals"
+      ]
+    },
+    {
+      "name": "Sensing and signalling",
+      "components": [
+        "rec|Receptors: TLR4, TREM2, P2X7|function|Pattern recognition",
+        "nfk|NF-kB signalling|function|Transcribes cytokines",
+        "nlr|NLRP3 inflammasome|function|Caspase-1 cleaves IL-1beta"
+      ]
+    },
+    {
+      "name": "Microglial states",
+      "components": [
+        "hom|Homeostatic microglia|ellipse|P2RY12 and TMEM119 high",
+        "dm|Disease-associated microglia (DAM)|ellipse|TREM2-dependent program",
+        "pha|Phagocytosis and pruning|function|Complement-tagged synapses"
+      ]
+    },
+    {
+      "name": "Effectors",
+      "components": [
+        "cyt|IL-1beta, TNF-alpha, IL-6|document|Proinflammatory cytokines",
+        "ros|ROS and nitric oxide|document|Oxidative damage",
+        "ast|Neurotoxic reactive astrocytes|ellipse|Induced by IL-1alpha, TNF, C1q",
+        "syn|Synapse and neuron loss|document|Cognitive decline"
+      ]
+    },
+    {
+      "name": "Resolution and therapy",
+      "components": [
+        "res|IL-10, TGF-beta resolution|function|Return to homeostasis",
+        "nli|NLRP3 inhibitors|rect|MCC950 class",
+        "csf|CSF1R inhibitors|rect|Deplete microglia",
+        "tra|TREM2 agonist antibodies|rect|Boost protective DAM"
+      ]
+    }
+  ],
+  "flows": [
+    "dam>rec|event|Detected by receptors",
+    "pam>rec|event|Detected by TLR4",
+    "hom>rec|event|Surveillance triggers response",
+    "rec>nfk|event|Signal transduction",
+    "nfk>cyt|event|Cytokine gene expression",
+    "nfk>nlr|event|Primes inflammasome",
+    "nlr>cyt|event|Matures IL-1beta",
+    "rec>dm|event|TREM2 drives DAM transition",
+    "hom>dm|event|State change",
+    "dm>pha|event|Clears plaques and debris",
+    "dm>ros|event|Oxidative burst",
+    "cyt>ast|event|Induce A1 astrocytes",
+    "ast>syn|event|Neurotoxic factors",
+    "pha>syn|event|Excess pruning",
+    "ros>syn|event|Oxidative damage",
+    "res>hom|event|Restores homeostatic state",
+    "nli>nlr|event|Blocks assembly",
+    "csf>dm|event|Depletes microglia",
+    "tra>dm|event|Promotes protective response"
+  ],
+  "notes": [
+    "Microglial states are a continuum, not a binary M1 and M2 switch; single-cell RNA-seq shows DAM, interferon-response and proliferative states.",
+    "DAM are TREM2-dependent and restrict amyloid pathology in mouse models, while chronic activation can worsen tau pathology, so timing decides harm or benefit.",
+    "Complement-mediated pruning is physiological in development, and is thought to be re-engaged aberrantly in disease."
+  ],
+  "sources": [
+    "Nimmerjahn A, Kirchhoff F, Helmchen F. Resting microglial cells are highly dynamic surveillants of brain parenchyma in vivo. Science 308:1314-1318, 2005. doi:10.1126/science.1110647",
+    "Paolicelli RC, et al. Synaptic pruning by microglia is necessary for normal brain development. Science 333:1456-1458, 2011. doi:10.1126/science.1202529",
+    "Liddelow SA, et al. Neurotoxic reactive astrocytes are induced by activated microglia. Nature 541:481-487, 2017. doi:10.1038/nature21029",
+    "Keren-Shaul H, et al. A unique microglia type associated with restricting development of Alzheimer's disease. Cell 169:1276-1290, 2017. doi:10.1016/j.cell.2017.05.018",
+    "Hammond TR, et al. Single-cell RNA sequencing of microglia throughout the mouse lifespan and in the injured brain reveals complex cell-state changes. Immunity 50:253-271, 2019. doi:10.1016/j.immuni.2018.11.004"
+  ]
+}

@@ -1,0 +1,89 @@
+{
+  "slug": "bpmn-employee-offboarding-access-revocation",
+  "title": "Employee offboarding with same-day access revocation",
+  "description": "Offboarding process with automated and manual lanes: HR records the termination, the HRIS event disables SSO and sessions in the identity provider, SCIM deprovisions SaaS apps, VPN keys and tokens are revoked, devices are recovered and wiped, managers transfer data and ownership, an orphaned-account scan verifies completion against an SLA, and finance, legal and exit steps close the record. For HR, IT and security.",
+  "domain": "bpmn-processes",
+  "domainName": "BPMN business processes",
+  "plan": "pro",
+  "bundle": "business-ops-pack",
+  "level": "standard",
+  "kind": "flow",
+  "tags": [
+    "offboarding",
+    "access-revocation",
+    "identity",
+    "scim",
+    "hr",
+    "bpmn"
+  ],
+  "tiers": [
+    {
+      "name": "Trigger",
+      "components": [
+        "hrp|HR records termination|service|Effective date and time",
+        "hri|HRIS status change|service|Source of truth event"
+      ]
+    },
+    {
+      "name": "Automated access removal",
+      "components": [
+        "idp|IdP disables SSO and sessions|service|Kills active tokens",
+        "scm|SCIM deprovision of SaaS apps|function|Removes licences",
+        "key|VPN, SSH keys, API tokens revoked|function|Credentials owned by the user"
+      ]
+    },
+    {
+      "name": "Manual handoffs",
+      "components": [
+        "mgr|Manager transfers data and ownership|service|Docs, repos, alerts, on-call",
+        "mal|Mail forward and auto-reply|function|Retention period",
+        "dev|Device recovery and wipe (MDM)|function|Chain of custody"
+      ]
+    },
+    {
+      "name": "Verification",
+      "components": [
+        "rev|Orphaned-account scan|function|Compare HRIS to app users",
+        "sla|Security confirms within SLA|diamond|Same day for involuntary"
+      ]
+    },
+    {
+      "name": "Closure",
+      "components": [
+        "pay|Final pay and benefits|function|Local law deadlines",
+        "exp|Close cards and expense access|function|Corporate cards",
+        "ext|Exit interview and NDA reminder|document|Legal obligations",
+        "log|Audit record|storage|Evidence for SOC 2 and ISO 27001"
+      ]
+    }
+  ],
+  "flows": [
+    "hrp>hri|event|Termination entered",
+    "hri>idp|event|Event disables identity",
+    "hri>scm|event|Triggers deprovisioning",
+    "idp>key|event|Revoke dependent credentials",
+    "scm>rev|event|Check app accounts removed",
+    "key>rev|event|Check tokens revoked",
+    "hrp>mgr|event|Manager notified",
+    "mgr>mal|event|Mailbox arrangements",
+    "hrp>dev|event|Device return arranged",
+    "dev>rev|event|Device status checked",
+    "rev>sla|event|Gaps found or clear",
+    "sla>idp|event|Fail, manual disable",
+    "sla>log|event|Pass recorded",
+    "hrp>pay|event|Payroll closed",
+    "hrp>exp|event|Spend access removed",
+    "hrp>ext|event|Exit steps scheduled",
+    "pay>log|event|Completion evidence",
+    "ext>log|event|Records kept"
+  ],
+  "notes": [
+    "For involuntary exits, revoke access before or at the moment the person is told; for voluntary exits, time it to the last working day.",
+    "Shared accounts and personal API tokens are the usual leftovers; inventory them in the manager checklist.",
+    "Run a periodic reconciliation of HRIS leavers against every SaaS user list as a backstop to SCIM."
+  ],
+  "sources": [
+    "AICPA. Trust Services Criteria, CC6.2 and CC6.3 (registration, removal of access). 2017 (revised points of focus, 2022).",
+    "ISO/IEC 27001:2022, Annex A control 6.5 and 5.18. Responsibilities after termination and access rights."
+  ]
+}

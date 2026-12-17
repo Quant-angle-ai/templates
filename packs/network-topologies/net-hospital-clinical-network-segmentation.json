@@ -1,0 +1,111 @@
+{
+  "slug": "net-hospital-clinical-network-segmentation",
+  "title": "Hospital network segmentation for connected medical devices",
+  "description": "A hospital network segmented into VRFs for infusion pumps, patient monitors and imaging modalities, with 802.1X and MAC authentication bypass enforced by a NAC policy server, HL7 v2 and DICOM paths to the integration engine, PACS and EHR, isolated guest Wi-Fi, brokered vendor access and an IEC 80001-1:2021 risk management loop. For healthcare IT and network teams.",
+  "domain": "network-topologies",
+  "domainName": "Network topologies",
+  "tags": [
+    "healthcare-it",
+    "medical-devices",
+    "segmentation",
+    "nac",
+    "dicom",
+    "hl7",
+    "iec-80001-1"
+  ],
+  "level": "advanced",
+  "kind": "architecture",
+  "tiers": [
+    {
+      "name": "Perimeter",
+      "components": [
+        "inet|Internet and carriers|cloud|Dual ISP handoff",
+        "fw|Data center firewall pair|gateway|Zone policy and IPS",
+        "vend|Vendor remote access broker|gateway|MFA and per-device scope"
+      ]
+    },
+    {
+      "name": "Core and access control",
+      "components": [
+        "core|Core switch pair with VRFs|rect|One VRF per risk class",
+        "nac|NAC policy server|service|802.1X and MAB and CoA",
+        "ad|Directory and PKI|service|EAP-TLS device certificates",
+        "wlc|Wireless controller|rect|Role-based SSIDs"
+      ]
+    },
+    {
+      "name": "Medical device segments",
+      "components": [
+        "pump|Infusion pumps|rect|VRF MED-INFUSION via MAB",
+        "mon|Patient monitors|rect|VRF MED-MONITOR",
+        "mod|Imaging modalities CT and MRI|rect|VRF MED-IMAGING"
+      ]
+    },
+    {
+      "name": "Clinical applications",
+      "components": [
+        "pacs|PACS and vendor neutral archive|storage|DICOM image store",
+        "int|Integration engine|service|HL7 v2 routing and FHIR bridge",
+        "ehr|EHR application servers|cluster|Clinical record system",
+        "ehrdb|EHR database|db|Encrypted at rest"
+      ]
+    },
+    {
+      "name": "Users and guests",
+      "components": [
+        "wkst|Clinical workstations|browser|802.1X EAP-TLS",
+        "guest|Guest Wi-Fi VRF|cloud|Internet-only egress"
+      ]
+    },
+    {
+      "name": "Risk and monitoring",
+      "components": [
+        "inv|Medical device inventory|db|Passive profiling and owners",
+        "siem|Security monitoring|service|IPFIX and syslog analytics",
+        "rm|Risk management file|document|IEC 80001-1 records"
+      ]
+    }
+  ],
+  "flows": [
+    "inet>fw|stream|Carrier handoff",
+    "inet>vend|http|Vendor MFA session",
+    "vend>fw|stream|Scoped and time-boxed access",
+    "fw>core|stream|Inspected zone traffic",
+    "core>nac|stream|RADIUS for 802.1X and MAB",
+    "nac>core|event|CoA reauthorize or quarantine",
+    "nac>ad|stream|LDAP and certificate checks",
+    "wlc>nac|stream|RADIUS for 802.1X SSIDs",
+    "core>wlc|stream|Wireless uplink and VRF mapping",
+    "wlc>guest|stream|Guest SSID into isolated VRF",
+    "guest>fw|http|Internet only with no internal reach",
+    "core>pump|stream|MAB admission and ACL",
+    "core>mon|stream|Port policy per VRF",
+    "core>mod|stream|Imaging VRF access port",
+    "pump>int|stream|HL7 v2 PCD-01 over MLLP",
+    "mon>int|stream|HL7 v2 ORU over MLLP",
+    "mod>pacs|stream|DICOM C-STORE images",
+    "int>ehr|stream|HL7 v2 ADT and results",
+    "ehr>ehrdb|sql|Clinical records",
+    "ehr>pacs|http|DICOMweb WADO-RS viewer",
+    "wkst>ehr|http|HTTPS clinical sessions",
+    "wkst>nac|stream|802.1X EAP-TLS login",
+    "core>siem|stream|IPFIX and syslog",
+    "nac>inv|event|Profiled endpoints",
+    "inv>rm|file|Asset and risk inputs",
+    "siem>rm|file|Incidents and residual risk"
+  ],
+  "notes": [
+    "Group devices by clinical risk and communication need, then enforce a VRF per group: infusion pumps should talk only to the integration engine.",
+    "Many pumps and modalities cannot run 802.1X supplicants: use MAB plus profiling and tight ACLs rather than leaving ports open.",
+    "Quarantine through CoA moves a misbehaving device to a restricted VRF without a port flap that could interrupt therapy.",
+    "IEC 80001-1:2021 assigns shared responsibility: the healthcare organization, manufacturers and IT providers each keep records in the risk management file."
+  ],
+  "sources": [
+    "IEC 80001-1:2021, Safety, effectiveness and security in the implementation and use of connected medical devices or connected health software - Part 1: Application of risk management",
+    "IEC TR 80001-2-2:2012, Application of risk management for IT-networks incorporating medical devices - Part 2-2: Guidance for the disclosure and communication of medical device security needs",
+    "IEEE 802.1X-2020, Port-Based Network Access Control",
+    "RFC 5176, Dynamic Authorization Extensions to RADIUS (Change of Authorization)",
+    "NEMA PS3 DICOM standard, parts PS3.8 network communication and PS3.18 web services",
+    "HL7 Version 2.5.1 messaging standard with MLLP; IHE Patient Care Device Device Enterprise Communication (DEC) profile and PCD-01 transaction"
+  ]
+}

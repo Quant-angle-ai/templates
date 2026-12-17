@@ -1,0 +1,83 @@
+{
+  "slug": "runbook-flaky-test-triage-quarantine",
+  "title": "Flaky test triage: detect, quarantine, root-cause and restore",
+  "description": "Operational loop for non-deterministic tests: CI history and same-commit retries classify flakes, a flake database tracks rate and owner, tests move to a non-blocking quarantine lane, root causes are bucketed (races, shared state, external dependencies, resource contention), fixes are validated by stress runs and the test is un-quarantined against a flake-rate SLO. For test and CI owners.",
+  "domain": "incident-runbooks",
+  "domainName": "Incident runbooks",
+  "level": "starter",
+  "kind": "flow",
+  "tags": [
+    "flaky-tests",
+    "ci",
+    "test-reliability",
+    "quarantine",
+    "triage",
+    "developer-productivity"
+  ],
+  "tiers": [
+    {
+      "name": "Detection",
+      "components": [
+        "ci|CI test results|service|Every run recorded",
+        "rtr|Automatic retry on failure|function|Retry within same commit",
+        "cls|Flake classifier|function|Fail then pass on same SHA",
+        "fdb|Flaky test history database|service|Rate, owner, first seen"
+      ]
+    },
+    {
+      "name": "Triage",
+      "components": [
+        "own|Owner from CODEOWNERS|service|Ticket and SLA",
+        "qrn|Quarantine lane (non-blocking)|function|Still runs, cannot fail merge",
+        "rcb|Root-cause buckets|document|Common failure classes"
+      ]
+    },
+    {
+      "name": "Root causes",
+      "components": [
+        "rac|Async races and fixed sleeps|document|Wait on conditions instead",
+        "ord|Order dependence, shared state|document|Isolate fixtures",
+        "ext|Network, clock, randomness|document|Fake time, seed RNG",
+        "res|CPU, memory, port contention|document|Parallelism side effects"
+      ]
+    },
+    {
+      "name": "Fix and restore",
+      "components": [
+        "fix|Deterministic fix|function|Clocks, seeds, isolation",
+        "str|Stress run 100 times|function|Validates fix",
+        "unq|Un-quarantine|function|Returns to blocking suite",
+        "slo|Flake rate SLO dashboard|service|Track blocking-suite health"
+      ]
+    }
+  ],
+  "flows": [
+    "ci>rtr|event|Failure retried automatically",
+    "rtr>cls|event|Pass-after-fail marks flake",
+    "cls>fdb|event|Record flake with SHA",
+    "fdb>own|event|Alert owner above threshold",
+    "own>qrn|event|Quarantine to unblock team",
+    "qrn>rcb|event|Investigate bucket",
+    "rcb>rac|event|Timing-related",
+    "rcb>ord|event|Shared-state-related",
+    "rcb>ext|event|Dependency-related",
+    "rcb>res|event|Capacity-related",
+    "rac>fix|event|Condition-based waits",
+    "ord>fix|event|Isolated test data",
+    "ext>fix|event|Mock external calls",
+    "res>fix|event|Limit parallelism or add resources",
+    "fix>str|event|Prove stability",
+    "str>unq|event|Pass allows return",
+    "unq>slo|event|Counts toward SLO",
+    "fdb>slo|event|History feeds trends"
+  ],
+  "notes": [
+    "Retrying hides flakiness: always record the first-attempt result and report retried-pass rate separately from green rate.",
+    "Quarantine needs an expiry: a test left non-blocking for more than a sprint should be fixed or deleted, not forgotten.",
+    "Large flaky-test studies (such as those from Google) find timing, concurrency and resource issues as leading categories."
+  ],
+  "sources": [
+    "Luo Q, Hariri F, Eloussi L, Marinov D. An empirical analysis of flaky tests. FSE 2014, pp. 643-653. doi:10.1145/2635868.2635920",
+    "Micco J. The State of Continuous Integration Testing at Google. ICST 2017."
+  ]
+}

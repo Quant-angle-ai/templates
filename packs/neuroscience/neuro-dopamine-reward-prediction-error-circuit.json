@@ -1,0 +1,93 @@
+{
+  "slug": "neuro-dopamine-reward-prediction-error-circuit",
+  "title": "Dopamine reward prediction error circuit and value learning",
+  "description": "Midbrain dopamine neurons broadcast a temporal-difference reward prediction error: cue and reward inputs, lateral habenula and RMTg negative-error pathway, VTA and SNc firing, and striatal and prefrontal targets that update value and action. Includes how the signal is hijacked in addiction and lost in Parkinson's disease. After Schultz, Dayan & Montague, 1997.",
+  "domain": "neuroscience",
+  "domainName": "Neuroscience",
+  "plan": "pro",
+  "bundle": "neuroscience-research-pack",
+  "level": "advanced",
+  "style": "paper",
+  "kind": "flow",
+  "tags": [
+    "dopamine",
+    "reward-prediction-error",
+    "reinforcement-learning",
+    "vta",
+    "striatum",
+    "habenula"
+  ],
+  "tiers": [
+    {
+      "name": "Inputs",
+      "components": [
+        "cs|Conditioned stimulus (cue)|service|Predicts upcoming outcome",
+        "us|Reward or omission|service|Unexpected juice or loss",
+        "lhb|Lateral habenula|ellipse|Excited by omission, aversive",
+        "rmtg|RMTg GABA neurons|ellipse|Inhibit dopamine cells"
+      ]
+    },
+    {
+      "name": "Midbrain dopamine",
+      "components": [
+        "vta|VTA dopamine neurons|ellipse|Mesolimbic and mesocortical",
+        "snc|SNc dopamine neurons|ellipse|Nigrostriatal"
+      ]
+    },
+    {
+      "name": "Computation",
+      "components": [
+        "ev|Expected value V(s)|function|Learned prediction of reward",
+        "rpe|Prediction error delta|function|r + gamma V(s') - V(s)"
+      ]
+    },
+    {
+      "name": "Targets",
+      "components": [
+        "nac|Nucleus accumbens|ellipse|Motivation and value",
+        "dls|Dorsal striatum|ellipse|Habit and action policy",
+        "pfc|Prefrontal cortex|ellipse|Goal-directed control"
+      ]
+    },
+    {
+      "name": "Behavior and disease",
+      "components": [
+        "lrn|Value learning|function|D1 LTP, D2 LTD",
+        "act|Action selection|function|Policy update",
+        "add|Addiction|document|Drugs drive dopamine without error",
+        "pd|Parkinson's disease|document|SNc loss impairs updating"
+      ]
+    }
+  ],
+  "flows": [
+    "cs>ev|event|Cue acquires predicted value",
+    "us>vta|event|Unexpected reward excites",
+    "cs>vta|event|Cue evokes phasic burst after learning",
+    "ev>rpe|event|Prediction enters the subtraction",
+    "us>rpe|event|Received reward enters",
+    "rpe>vta|event|Positive error burst, negative error dip",
+    "us>lhb|event|Omission or aversive event",
+    "lhb>rmtg|event|Excites inhibitory relay",
+    "rmtg>vta|event|Suppresses firing, negative error",
+    "vta>nac|event|Mesolimbic error broadcast",
+    "snc>dls|event|Nigrostriatal error broadcast",
+    "vta>pfc|event|Mesocortical modulation",
+    "nac>lrn|event|Plasticity at corticostriatal synapses",
+    "dls>act|event|Policy shaped by error history",
+    "pfc>act|event|Goal-directed selection",
+    "lrn>ev|event|Updated value for next trial",
+    "add>vta|event|Drugs bypass error computation",
+    "pd>snc|event|Neurodegeneration blunts signal"
+  ],
+  "notes": [
+    "After learning the burst moves from the reward to the cue; an omitted expected reward produces a dip in firing below baseline at the expected time.",
+    "Dopamine neurons code error with diversity: some subpopulations also signal salience or movement, so the single-scalar model is a core, not the whole, account.",
+    "Drugs such as cocaine and amphetamine raise dopamine regardless of outcome, producing an error that can never be predicted away."
+  ],
+  "sources": [
+    "Schultz W, Dayan P, Montague PR. A neural substrate of prediction and reward. Science 275:1593-1599, 1997. doi:10.1126/science.275.5306.1593",
+    "Schultz W. Predictive reward signal of dopamine neurons. J Neurophysiol 80:1-27, 1998. doi:10.1152/jn.1998.80.1.1",
+    "Sutton RS, Barto AG. Reinforcement Learning: An Introduction. MIT Press, 1998. doi:10.1109/tnn.1998.712192",
+    "Tobler PN, Fiorillo CD, Schultz W. Adaptive coding of reward value by dopamine neurons. Science 307:1642-1645, 2005. doi:10.1126/science.1105370"
+  ]
+}

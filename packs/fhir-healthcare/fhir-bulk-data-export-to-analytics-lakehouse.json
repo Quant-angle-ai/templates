@@ -1,0 +1,87 @@
+{
+  "slug": "fhir-bulk-data-export-to-analytics-lakehouse",
+  "title": "FHIR Bulk Data $export pipeline to an analytics lakehouse",
+  "description": "Population-level extract using the FHIR Bulk Data Access pattern: a backend service authenticates with SMART Backend Services (signed JWT), kicks off Group $export asynchronously, polls the status URL, downloads NDJSON files and loads them into a lakehouse for quality measures and research. For data engineering teams at providers and payers.",
+  "domain": "fhir-healthcare",
+  "domainName": "Healthcare HL7 & FHIR flows",
+  "level": "standard",
+  "tags": [
+    "fhir-bulk-data",
+    "ndjson",
+    "export",
+    "analytics",
+    "smart-backend-services",
+    "population-health"
+  ],
+  "tiers": [
+    {
+      "name": "Client",
+      "components": [
+        "sch|Export scheduler|function|nightly or incremental _since",
+        "cli|Bulk data client|service|backend service, no user",
+        "key|Private key and JWKS|storage|signs client assertions"
+      ]
+    },
+    {
+      "name": "Authorization",
+      "components": [
+        "az|Authorization server|service|client_credentials with JWT",
+        "reg|Client registry|db|approved scopes system/*.read"
+      ]
+    },
+    {
+      "name": "FHIR server",
+      "components": [
+        "gw|FHIR API gateway|gateway|enforces system scopes",
+        "exp|Bulk export job runner|service|Group and Patient export",
+        "fhir|FHIR R4 data store|db|clinical resources",
+        "files|Export file store|storage|NDJSON by resource type",
+        "stat|Status endpoint|service|202 in progress, 200 complete"
+      ]
+    },
+    {
+      "name": "Analytics",
+      "components": [
+        "ing|Ingestion job|function|download and validate",
+        "lake|Lakehouse (Parquet)|db|bronze to silver tables",
+        "dq|Data quality checks|function|counts, nulls, references",
+        "bi|Quality measures and dashboards|service|eCQM and cohorts",
+        "priv|De-identification|function|HIPAA safe harbor"
+      ]
+    }
+  ],
+  "flows": [
+    "sch>cli|event|start export for Group",
+    "cli>key|file|sign client assertion",
+    "cli>az|http|POST token with client_assertion",
+    "az>reg|sql|validate client and scopes",
+    "az>cli|http|access token",
+    "cli>gw|http|GET $export, Prefer respond-async",
+    "gw>exp|grpc|create export job",
+    "exp>fhir|sql|read resources by type and _since",
+    "exp>files|file|write NDJSON files",
+    "exp>stat|event|job state",
+    "gw>cli|http|202 Accepted with Content-Location",
+    "cli>stat|http|poll status, DELETE when done",
+    "stat>cli|http|200 manifest with file URLs",
+    "cli>files|http|download NDJSON with token",
+    "cli>ing|file|hand off files",
+    "ing>dq|grpc|validate counts and references",
+    "dq>priv|grpc|de-identify for research",
+    "priv>lake|file|load Parquet tables",
+    "ing>lake|file|load identified tables",
+    "lake>bi|sql|measures and cohorts"
+  ],
+  "notes": [
+    "Use _since and _type for incremental loads; a full nightly export of every resource wastes hours and storage.",
+    "Download URLs may expire and require the token; process and store files promptly and delete the job when finished.",
+    "Validate references across files: NDJSON by resource type means Patient and Observation arrive separately and joins can break."
+  ],
+  "sources": [
+    "HL7 FHIR Bulk Data Access Implementation Guide, HL7 International",
+    "HL7 FHIR R4 (v4.0.1), HL7 International, 2019",
+    "HL7 SMART App Launch IG: Backend Services Authorization, HL7 International"
+  ],
+  "plan": "team",
+  "bundle": "security-compliance-pack"
+}

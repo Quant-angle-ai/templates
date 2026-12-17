@@ -1,0 +1,91 @@
+{
+  "slug": "hipaa-clinical-trial-patient-recruitment-prescreening",
+  "title": "Clinical trial patient recruitment: pre-screening to randomization under HIPAA",
+  "description": "Recruitment funnel for an interventional trial: protocol inclusion and exclusion criteria, IRB approval, EHR cohort queries on de-identified data, physician referral and portal outreach, HIPAA authorization or waiver, screening visit, PI eligibility confirmation, informed consent, randomization, CTMS and EDC tracking, screen-failure analysis and enrollment dashboards. For research coordinators and sponsors.",
+  "domain": "healthcare-hipaa",
+  "domainName": "Healthcare & HIPAA workflows",
+  "level": "standard",
+  "style": "blueprint",
+  "kind": "flow",
+  "tags": [
+    "clinical-trials",
+    "recruitment",
+    "hipaa",
+    "irb",
+    "informed-consent",
+    "ehr"
+  ],
+  "tiers": [
+    {
+      "name": "Protocol and approval",
+      "components": [
+        "prt|Protocol inclusion and exclusion criteria|document|Eligibility definition",
+        "irb|IRB approval and consent forms|document|Approved recruitment materials",
+        "reg|Trial registry listing|cloud|ClinicalTrials.gov"
+      ]
+    },
+    {
+      "name": "Identify and reach",
+      "components": [
+        "ehr|EHR cohort query (i2b2, TriNetX)|service|Counts on de-identified data",
+        "psc|Pre-screening review|function|Chart review by care team",
+        "pcp|Treating physician referral|service|Trusted first contact",
+        "ptl|Patient portal invitation|browser|IRB-approved message",
+        "hip|HIPAA authorization or waiver|document|Permits use of PHI"
+      ]
+    },
+    {
+      "name": "Screening and consent",
+      "components": [
+        "scr|Screening visit and labs|function|Confirms criteria",
+        "elg|PI eligibility confirmation|diamond|Meets all criteria",
+        "icf|Informed consent|document|Voluntary, documented"
+      ]
+    },
+    {
+      "name": "Enrollment and tracking",
+      "components": [
+        "rnd|Randomization (IWRS)|function|Concealed allocation",
+        "ctm|CTMS tracking|service|Enrollment status",
+        "edc|EDC data capture|db|CRFs from visit 1"
+      ]
+    },
+    {
+      "name": "Monitoring",
+      "components": [
+        "fld|Screen-failure reasons|document|Refine criteria and outreach",
+        "dsh|Enrollment dashboard vs target|service|Sites behind plan"
+      ]
+    }
+  ],
+  "flows": [
+    "prt>irb|event|Submitted with materials",
+    "irb>reg|event|Approved study registered",
+    "prt>ehr|event|Criteria translated to query",
+    "ehr>psc|event|Candidate list",
+    "psc>pcp|event|Care team confirms suitable",
+    "pcp>ptl|event|Approved invitation sent",
+    "irb>ptl|event|Only approved messages used",
+    "hip>psc|event|Authorization or waiver gates PHI use",
+    "ptl>scr|event|Interested patient screened",
+    "pcp>scr|event|Referred patient screened",
+    "scr>elg|event|Results reviewed by PI",
+    "elg>icf|event|Eligible patient consents",
+    "icf>rnd|event|Randomized after consent",
+    "elg>fld|event|Screen failures recorded",
+    "rnd>ctm|event|Enrollment logged",
+    "ctm>edc|event|Subject record created",
+    "ctm>dsh|event|Pacing against target",
+    "fld>prt|event|Criteria amendments via IRB"
+  ],
+  "notes": [
+    "Consent must precede any study-specific procedure; pre-screening on de-identified counts is a feasibility step, not recruitment.",
+    "Using PHI for recruitment generally needs authorization or an IRB or privacy board waiver; preparatory reviews have limits.",
+    "Eligibility criteria that are too narrow are a common cause of slow enrollment; screen-failure data should drive protocol amendments."
+  ],
+  "sources": [
+    "45 CFR 164.512(i) and 164.508. HIPAA Privacy Rule: uses and disclosures for research, authorization.",
+    "21 CFR Part 50. Protection of Human Subjects (informed consent). US FDA.",
+    "ICH E6(R2). Good Clinical Practice guideline. 2016."
+  ]
+}

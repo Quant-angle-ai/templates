@@ -1,0 +1,93 @@
+{
+  "slug": "llm-agentic-coding-pipeline-sandbox",
+  "title": "Agentic coding pipeline with sandboxed execution and CI verification",
+  "domain": "llm-rag-agents",
+  "domainName": "LLM, RAG & agent architectures",
+  "description": "An autonomous software agent: an issue is triaged, code is indexed with embeddings and a symbol graph, a planner and coder agent edit files inside an ephemeral microVM sandbox, tests and linters give feedback, and a verified patch opens a pull request that still needs human review. For teams building coding agents.",
+  "tags": [
+    "coding-agent",
+    "sandbox",
+    "firecracker",
+    "code-rag",
+    "ci-cd",
+    "agentic-workflows"
+  ],
+  "tiers": [
+    {
+      "name": "Trigger",
+      "components": [
+        "issue|Issue tracker|cloud|GitHub or Jira",
+        "hook|Webhook receiver|service|Validates signature",
+        "triage|Triage agent|service|Scope and risk score"
+      ]
+    },
+    {
+      "name": "Context",
+      "components": [
+        "repo|Git repository|storage|Shallow clone",
+        "index|Code index|db|Embeddings plus symbols",
+        "ctx|Context builder|function|Relevant files and docs"
+      ]
+    },
+    {
+      "name": "Agent loop",
+      "components": [
+        "plan|Planner agent|service|Steps and acceptance tests",
+        "coder|Coding agent|service|Edits through tools",
+        "llm|LLM API|cloud|Tool-calling model",
+        "tools|Tool server|gateway|read, edit, run, search"
+      ]
+    },
+    {
+      "name": "Sandbox",
+      "components": [
+        "vm|Firecracker microVM|container|Ephemeral, no secrets",
+        "test|Test runner|function|Unit and integration",
+        "lint|Linter and type check|function|Static analysis",
+        "net|Egress proxy|gateway|Allowlisted package hosts"
+      ]
+    },
+    {
+      "name": "Review and release",
+      "components": [
+        "patch|Verified patch|document|Diff plus test report",
+        "ci|CI pipeline|service|Full test matrix",
+        "pr|Pull request|cloud|Human review required",
+        "obs|Run traces|service|Cost and step logs"
+      ]
+    }
+  ],
+  "flows": [
+    "issue>hook|http|Issue labeled",
+    "hook>triage|event|New task",
+    "triage>plan|event|Scoped task",
+    "triage>repo|file|Select repo and branch",
+    "repo>index|file|Parse and embed",
+    "index>ctx|sql|Retrieve symbols",
+    "ctx>plan|event|Relevant context",
+    "plan>coder|event|Step list",
+    "coder>llm|http|Tool-calling requests",
+    "coder>tools|grpc|Edit or run",
+    "tools>vm|grpc|Execute in sandbox",
+    "vm>test|event|Run tests",
+    "vm>lint|event|Run static checks",
+    "vm>net|http|Install dependencies",
+    "test>coder|event|Failures and logs",
+    "lint>coder|event|Diagnostics",
+    "test>patch|file|Passing results",
+    "repo>vm|file|Mount working copy",
+    "coder>patch|file|Final diff",
+    "patch>ci|event|Push branch",
+    "ci>pr|http|Open pull request",
+    "coder>obs|event|Step traces"
+  ],
+  "notes": [
+    "Run generated code only in a disposable microVM with no credentials and an egress allowlist; the repository content itself can carry prompt injection.",
+    "Tests are the agent feedback signal. Cap iterations and token spend, and stop with a summary instead of looping on the same failure.",
+    "Retrieve by symbol graph as well as embeddings: callers, definitions and tests of a function are often more useful than semantically similar text.",
+    "Open pull requests, never push to main; the human reviewer is part of the verification, not a formality."
+  ],
+  "level": "advanced",
+  "plan": "pro",
+  "bundle": "data-ai-pack"
+}

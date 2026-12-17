@@ -1,0 +1,89 @@
+{
+  "slug": "bpmn-saas-churn-save-playbook",
+  "title": "SaaS churn save playbook: from risk signal to win-back",
+  "description": "Retention process for subscription software: health-score drops and cancellation requests trigger CS triage within a day, churn reasons are captured, accounts are segmented, and tailored offers (coaching, discount or pause, downgrade, executive sponsor call) are made, ending in a saved contract or a clean offboarding with data export, followed by win-back campaigns, product feedback and retention KPIs. For customer success and revenue operations.",
+  "domain": "bpmn-processes",
+  "domainName": "BPMN business processes",
+  "plan": "pro",
+  "bundle": "business-ops-pack",
+  "level": "standard",
+  "kind": "flow",
+  "tags": [
+    "churn",
+    "customer-success",
+    "retention",
+    "saas",
+    "win-back",
+    "bpmn"
+  ],
+  "tiers": [
+    {
+      "name": "Signals",
+      "components": [
+        "hsc|Health score drop|service|Usage, NPS, support load",
+        "can|Cancellation request|service|Self-serve or email"
+      ]
+    },
+    {
+      "name": "Triage",
+      "components": [
+        "tri|CS triage within 24 hours|function|Owner assigned",
+        "rsn|Capture churn reason|function|Price, fit, competitor, budget",
+        "seg|Segment account|diamond|SMB, mid-market, enterprise"
+      ]
+    },
+    {
+      "name": "Save offers",
+      "components": [
+        "coa|Success coaching or training|function|Adoption gap",
+        "dis|Discount or pause plan|function|Budget-driven",
+        "dwn|Downgrade plan|function|Fit-driven",
+        "exe|Executive sponsor call|service|Strategic accounts"
+      ]
+    },
+    {
+      "name": "Decision",
+      "components": [
+        "dcs|Customer decision|diamond|Stay or leave",
+        "sav|Saved: update contract|document|Renewal terms",
+        "lst|Lost: offboarding and data export|function|Graceful exit"
+      ]
+    },
+    {
+      "name": "Learning",
+      "components": [
+        "win|Win-back campaign at 90 days|function|Re-engagement",
+        "fbk|Reasons fed to product|document|Roadmap input",
+        "kpi|Save rate and net revenue retention|service|Monthly review"
+      ]
+    }
+  ],
+  "flows": [
+    "hsc>tri|event|Early warning",
+    "can>tri|event|Immediate escalation",
+    "tri>rsn|event|Understand why",
+    "rsn>seg|event|Route by size and reason",
+    "seg>coa|event|Low adoption",
+    "seg>dis|event|Budget pressure",
+    "seg>dwn|event|Overbought plan",
+    "seg>exe|event|Strategic account",
+    "coa>dcs|event|Offer presented",
+    "dis>dcs|event|Offer presented",
+    "dwn>dcs|event|Offer presented",
+    "exe>dcs|event|Executive outcome",
+    "dcs>sav|event|Customer stays",
+    "dcs>lst|event|Customer leaves",
+    "lst>win|event|Re-engage later",
+    "rsn>fbk|event|Aggregate reasons",
+    "sav>kpi|event|Counted as saved",
+    "lst>kpi|event|Counted as churned"
+  ],
+  "notes": [
+    "Do not hide the cancel button: friction increases complaints and chargebacks, and save offers work better when the customer feels heard.",
+    "Discounts retain revenue short-term but anchor price, so prefer fit-based offers (downgrade, pause) where the root cause is adoption or budget.",
+    "Cohort the save rate by reason code; a rising share of competitor churn needs a product answer, not an offer."
+  ],
+  "sources": [
+    "Mehta N, Steinman D, Murphy L. Customer Success: How Innovative Companies Are Reducing Churn and Growing Recurring Revenue. Wiley, 2016."
+  ]
+}

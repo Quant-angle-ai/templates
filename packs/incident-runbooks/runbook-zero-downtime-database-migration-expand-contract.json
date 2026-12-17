@@ -1,0 +1,87 @@
+{
+  "slug": "runbook-zero-downtime-database-migration-expand-contract",
+  "title": "Zero-downtime database schema migration with expand and contract",
+  "description": "Backward-compatible schema change using the expand, migrate, contract pattern: additive schema first, dual-writes, throttled batched backfill, consistency verification, feature-flagged read cutover, observed soak, then removal of old columns, with lock-safety rules and a rollback path at every step. For engineers changing live production databases.",
+  "domain": "incident-runbooks",
+  "domainName": "Incident runbooks",
+  "level": "starter",
+  "kind": "flow",
+  "tags": [
+    "database",
+    "migration",
+    "zero-downtime",
+    "expand-contract",
+    "postgres",
+    "rollback"
+  ],
+  "tiers": [
+    {
+      "name": "Preparation",
+      "components": [
+        "lck|Lock safety: lock_timeout, CONCURRENTLY|function|Avoid long exclusive locks",
+        "pln|Migration plan and rollback criteria|document|Owner, steps, abort signals",
+        "shd|Shadow or staging rehearsal|function|Run on production-size copy"
+      ]
+    },
+    {
+      "name": "Expand",
+      "components": [
+        "exp|Expand: add nullable column or table|function|Additive only",
+        "cmp|Old and new app versions compatible|document|Both code paths work"
+      ]
+    },
+    {
+      "name": "Migrate data",
+      "components": [
+        "dwr|Deploy dual-write|function|Write old and new",
+        "bfl|Batched backfill|function|Throttled, resumable",
+        "chk|Consistency check (counts, checksums)|function|Compare old versus new",
+        "rep|Replication lag monitor|service|Pause backfill when lag grows"
+      ]
+    },
+    {
+      "name": "Cutover",
+      "components": [
+        "flg|Flip reads behind feature flag|function|Percentage rollout",
+        "mon|Monitor errors, latency, locks|service|Compare to baseline",
+        "rbk|Rollback: flag off, read old|function|Instant, no data loss"
+      ]
+    },
+    {
+      "name": "Contract",
+      "components": [
+        "sop|Stop writing old column|function|Single source of truth",
+        "soa|Soak period|function|Days of clean metrics",
+        "drp|Drop old column or table|function|Irreversible, last step"
+      ]
+    }
+  ],
+  "flows": [
+    "pln>lck|event|Define lock policy",
+    "pln>shd|event|Rehearse timings",
+    "shd>exp|event|Apply to production",
+    "lck>exp|event|Safe DDL options",
+    "exp>cmp|event|Verify app compatibility",
+    "cmp>dwr|event|Ship dual-write code",
+    "dwr>bfl|event|New rows covered, backfill old",
+    "rep>bfl|event|Throttle on lag",
+    "bfl>chk|event|Validate migrated data",
+    "chk>flg|event|Pass enables read cutover",
+    "flg>mon|event|Observe ramp",
+    "mon>rbk|event|Regression triggers rollback",
+    "rbk>dwr|event|Return to dual-write",
+    "mon>sop|event|Healthy at 100% reads",
+    "sop>soa|event|Hold while rollback still possible",
+    "soa>drp|event|Clean soak allows contract",
+    "chk>rbk|event|Mismatch aborts"
+  ],
+  "notes": [
+    "Never rename or drop a column in the same release that stops using it: deploy N writes both, N+1 reads new, N+2 removes the old one.",
+    "Add indexes with CREATE INDEX CONCURRENTLY and foreign keys as NOT VALID then VALIDATE to avoid blocking writes in PostgreSQL.",
+    "Keep the old column for at least one full business cycle so a late rollback or report job still works."
+  ],
+  "sources": [
+    "Humble J, Farley D. Continuous Delivery. Addison-Wesley, 2010, chapter on managing data.",
+    "PostgreSQL documentation. ALTER TABLE and CREATE INDEX CONCURRENTLY. postgresql.org/docs."
+  ]
+}

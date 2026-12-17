@@ -1,0 +1,88 @@
+{
+  "slug": "k8s-multi-cluster-fleet-management",
+  "title": "Multi-cluster Kubernetes fleet with Cluster API and progressive rollout",
+  "description": "Operating many Kubernetes clusters as a fleet: a management cluster using Cluster API and Argo CD ApplicationSets, a Git source of truth, fleet-wide policy bundles, ring-based rollout from staging to production regions, global DNS and load balancing, a multi-cluster mesh for failover, regional registries and central metrics.",
+  "domain": "kubernetes-platform",
+  "domainName": "Kubernetes & platform engineering",
+  "tags": [
+    "multi-cluster",
+    "fleet",
+    "cluster-api",
+    "argocd",
+    "kubernetes",
+    "disaster-recovery",
+    "gslb"
+  ],
+  "level": "advanced",
+  "kind": "architecture",
+  "plan": "pro",
+  "bundle": "platform-sre-pack",
+  "tiers": [
+    {
+      "name": "Management plane",
+      "components": [
+        "git|Fleet Git repository|document|Clusters and apps as code",
+        "hub|Fleet management cluster|cluster|Argo CD ApplicationSets",
+        "cap|Cluster API|service|Create, upgrade, retire",
+        "pol|Fleet policy bundles|service|OPA or Kyverno",
+        "ring|Rollout rings|wf_condition|Staging, then prod waves"
+      ]
+    },
+    {
+      "name": "Global traffic",
+      "components": [
+        "gdns|Global DNS failover|cloud|Health-checked records",
+        "gl|Global load balancer|lb|Anycast entry"
+      ]
+    },
+    {
+      "name": "Workload clusters",
+      "components": [
+        "cs|Staging cluster|cluster|Ring 0",
+        "ca|Prod cluster us-east|cluster|Ring 1",
+        "cb|Prod cluster eu-west|cluster|Ring 2",
+        "ce|Edge cluster|cluster|Pull-based agent"
+      ]
+    },
+    {
+      "name": "Shared services",
+      "components": [
+        "obs|Central observability|service|Thanos or Mimir",
+        "idp|OIDC provider|service|Operator SSO",
+        "mesh|Multi-cluster mesh|service|East-west gateway",
+        "reg|Regional image mirrors|storage|Pull close to nodes"
+      ]
+    }
+  ],
+  "flows": [
+    "git>hub|http|Pull desired state",
+    "pol>hub|file|Policy bundles",
+    "hub>cap|event|Reconcile cluster objects",
+    "hub>ring|event|Start rollout",
+    "ring>cs|event|Wave 0: staging first",
+    "ring>ca|event|Wave 1 after 30 min bake",
+    "ring>cb|event|Wave 2 after health check",
+    "hub>ce|http|Edge agent pulls config",
+    "cap>cs|http|Provision and upgrade",
+    "cap>ca|http|Provision and upgrade",
+    "cap>cb|http|Provision and upgrade",
+    "cap>ce|http|Provision and upgrade",
+    "gdns>gl|http|Health-checked answers",
+    "gl>ca|http|Weighted 50 percent",
+    "gl>cb|http|Weighted 50 percent",
+    "ca>mesh|grpc|Cross-cluster discovery",
+    "mesh>cb|grpc|Failover endpoints",
+    "cs>obs|stream|Remote-write metrics",
+    "ca>obs|stream|Remote-write metrics",
+    "cb>obs|stream|Remote-write metrics",
+    "ce>obs|stream|Remote-write metrics",
+    "idp>hub|http|Operator login",
+    "reg>ca|file|Regional image pull",
+    "reg>cb|file|Regional image pull"
+  ],
+  "notes": [
+    "Roll changes through rings with automated bake time and a halt on SLO burn. A fleet multiplies the blast radius of a bad manifest by the number of clusters.",
+    "Respect version skew: upgrade control planes before nodes and never skip more than one minor version, and keep the fleet within two minors of each other.",
+    "Make the management cluster boring and rebuildable from Git. If it fails, workload clusters keep serving; only fleet changes pause."
+  ]
+}

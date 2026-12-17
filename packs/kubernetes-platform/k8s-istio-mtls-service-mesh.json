@@ -1,0 +1,103 @@
+{
+  "slug": "k8s-istio-mtls-service-mesh",
+  "title": "Istio service mesh with automatic mTLS, gateways and telemetry",
+  "description": "How a production Istio mesh secures service-to-service traffic: istiod acts as control plane and CA issuing short-lived SPIFFE workload certificates, Envoy sidecars (or ambient ztunnel) originate and terminate mutual TLS, ingress and egress gateways control the boundary, and PeerAuthentication plus AuthorizationPolicy enforce least privilege, with metrics and traces for operations.",
+  "domain": "kubernetes-platform",
+  "domainName": "Kubernetes & platform engineering",
+  "tags": [
+    "istio",
+    "service-mesh",
+    "mtls",
+    "envoy",
+    "spiffe",
+    "zero-trust",
+    "kubernetes"
+  ],
+  "level": "advanced",
+  "kind": "architecture",
+  "plan": "pro",
+  "bundle": "platform-sre-pack",
+  "tiers": [
+    {
+      "name": "Edge",
+      "components": [
+        "cl|External client|cloud|Browser or API consumer",
+        "igw|Ingress gateway|gateway|Terminates TLS 1.3"
+      ]
+    },
+    {
+      "name": "Control plane",
+      "components": [
+        "istiod|istiod|service|Config, xDS, CA",
+        "ca|Certificate authority|service|SPIFFE IDs, 24h certs",
+        "pol|PeerAuthentication STRICT|document|Mesh-wide mTLS only",
+        "ap|AuthorizationPolicy|document|Allow by service account"
+      ]
+    },
+    {
+      "name": "Frontend",
+      "components": [
+        "pa|Frontend pod|cluster|Web tier",
+        "pxa|Envoy proxy A|container|Originates mTLS"
+      ]
+    },
+    {
+      "name": "Orders",
+      "components": [
+        "pb|Orders pod|cluster|Business logic",
+        "pxb|Envoy proxy B|container|Terminates mTLS"
+      ]
+    },
+    {
+      "name": "Payments",
+      "components": [
+        "pc|Payments pod|cluster|Sensitive tier",
+        "pxc|Envoy proxy C|container|Enforces allow list"
+      ]
+    },
+    {
+      "name": "Telemetry",
+      "components": [
+        "prom|Prometheus|db|Golden signals",
+        "tr|Tracing backend|service|OTLP spans",
+        "kiali|Kiali|browser|Topology and health"
+      ]
+    },
+    {
+      "name": "Egress",
+      "components": [
+        "egw|Egress gateway|gateway|Allow-listed hosts",
+        "ext|Third-party API|cloud|Card processor"
+      ]
+    }
+  ],
+  "flows": [
+    "cl>igw|http|TLS from internet",
+    "igw>pxa|http|mTLS into mesh",
+    "pxa>pa|http|Plaintext on localhost",
+    "pxa>pxb|grpc|mTLS, SPIFFE identity",
+    "pxb>pb|http|Decrypted to app",
+    "pxb>pxc|grpc|mTLS, policy checked",
+    "pxc>pc|http|Only orders may call",
+    "pxc>egw|http|Outbound via gateway",
+    "egw>ext|http|TLS origination",
+    "istiod>ca|event|Sign workload CSRs",
+    "ca>pxa|event|Rotate cert via SDS",
+    "ca>pxb|event|Rotate cert via SDS",
+    "ca>pxc|event|Rotate cert via SDS",
+    "istiod>pxa|grpc|xDS routes and clusters",
+    "istiod>pxb|grpc|xDS routes and clusters",
+    "istiod>pxc|grpc|xDS routes and clusters",
+    "pol>istiod|file|Require mTLS",
+    "ap>istiod|file|Compile allow rules",
+    "pxb>prom|stream|Request metrics",
+    "pxc>tr|stream|Trace spans",
+    "prom>kiali|http|Service graph data"
+  ],
+  "notes": [
+    "Roll mTLS out as PERMISSIVE first, confirm from metrics that every call is already mTLS, then flip to STRICT per namespace. Skipping this breaks every non-mesh client at once.",
+    "Default-deny AuthorizationPolicy plus explicit allows by service account turns the mesh into a real segmentation layer; mTLS alone only proves identity, not permission.",
+    "Sidecars add roughly 2 to 5 ms per hop and 50 to 100 MB memory each. Ambient mode removes per-pod proxies but moves L7 policy to waypoint proxies.",
+    "If istiod is down, existing proxies keep serving with last good config, but new pods and cert rotation stall. Run 2 or more replicas."
+  ]
+}
