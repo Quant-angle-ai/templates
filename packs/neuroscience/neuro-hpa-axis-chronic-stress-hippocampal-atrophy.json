@@ -1,0 +1,96 @@
+{
+  "slug": "neuro-hpa-axis-chronic-stress-hippocampal-atrophy",
+  "title": "HPA axis, chronic stress and hippocampal atrophy",
+  "description": "The stress axis from amygdala and PVN corticotropin-releasing hormone through ACTH to adrenal cortisol, hippocampal glucocorticoid and mineralocorticoid receptor negative feedback, and how chronic exposure erodes that feedback: CA3 dendritic atrophy, reduced neurogenesis and BDNF, hippocampal volume loss, memory and mood impairment, plus protective interventions. After Sapolsky et al., 2000; McEwen, 2007.",
+  "domain": "neuroscience",
+  "domainName": "Neuroscience",
+  "plan": "pro",
+  "bundle": "neuroscience-research-pack",
+  "level": "advanced",
+  "style": "paper",
+  "kind": "flow",
+  "tags": [
+    "stress",
+    "hpa-axis",
+    "cortisol",
+    "hippocampus",
+    "neurogenesis",
+    "depression"
+  ],
+  "tiers": [
+    {
+      "name": "Stress input",
+      "components": [
+        "str|Chronic stressor|service|Psychological or physical",
+        "amy|Amygdala|ellipse|Threat appraisal, drives PVN"
+      ]
+    },
+    {
+      "name": "HPA axis",
+      "components": [
+        "pvn|Hypothalamic PVN (CRH, AVP)|ellipse|Initiates the cascade",
+        "pit|Anterior pituitary (ACTH)|ellipse|Corticotrophs release ACTH",
+        "adr|Adrenal cortex|ellipse|Zona fasciculata",
+        "cort|Cortisol|document|Glucocorticoid, diurnal rhythm"
+      ]
+    },
+    {
+      "name": "Feedback control",
+      "components": [
+        "gr|Hippocampal GR and MR receptors|function|MR tonic, GR at stress peaks",
+        "hip|Hippocampus|ellipse|Inhibits PVN via relays",
+        "neg|Negative feedback|function|Terminates stress response"
+      ]
+    },
+    {
+      "name": "Structural effects",
+      "components": [
+        "dend|CA3 dendritic atrophy|function|Reversible early remodelling",
+        "neu|Reduced dentate neurogenesis|function|Suppressed proliferation",
+        "bdnf|Lower BDNF|function|Less synaptic support",
+        "vol|Hippocampal volume loss|document|MRI in depression, PTSD"
+      ]
+    },
+    {
+      "name": "Outcomes and countermeasures",
+      "components": [
+        "cog|Memory impairment and low mood|document|Spatial and declarative memory",
+        "ex|Exercise, sleep, social support|rect|Raise BDNF, lower cortisol",
+        "ad|Antidepressants and CBT|rect|Restore feedback and neurogenesis"
+      ]
+    }
+  ],
+  "flows": [
+    "str>amy|event|Threat appraisal",
+    "amy>pvn|event|Excites CRH neurons",
+    "pvn>pit|event|CRH to portal blood",
+    "pit>adr|event|ACTH in circulation",
+    "adr>cort|event|Cortisol secreted",
+    "cort>gr|event|Binds receptors in hippocampus",
+    "gr>hip|event|Hippocampal signalling",
+    "hip>neg|event|Inhibitory drive onto PVN",
+    "neg>pvn|event|Shuts down cascade",
+    "cort>dend|event|Chronic excess shrinks dendrites",
+    "cort>neu|event|Suppresses neurogenesis",
+    "cort>bdnf|event|Downregulates BDNF",
+    "dend>vol|event|Loss of neuropil",
+    "neu>vol|event|Fewer new neurons",
+    "bdnf>vol|event|Reduced trophic support",
+    "vol>neg|event|Feedback weakens, cortisol stays high",
+    "vol>cog|event|Cognitive and mood impact",
+    "ex>bdnf|event|Raises BDNF",
+    "ad>neu|event|Restores neurogenesis"
+  ],
+  "notes": [
+    "Chronic stress feeds a loop: hippocampal damage weakens feedback inhibition, so more cortisol is released (glucocorticoid cascade).",
+    "Smaller hippocampi in recurrent major depression correlate with illness duration; whether volume loss is cause or risk factor is not settled.",
+    "Glucocorticoids have U-shaped effects: moderate levels aid memory consolidation while prolonged excess impairs it."
+  ],
+  "sources": [
+    "Sapolsky RM, Romero LM, Munck AU. How do glucocorticoids influence stress responses? Integrating permissive, suppressive, stimulatory, and preparative actions. Endocr Rev 21:55-89, 2000. doi:10.1210/edrv.21.1.0389",
+    "de Kloet ER, Joels M, Holsboer F. Stress and the brain: from adaptation to disease. Nat Rev Neurosci 6:463-475, 2005. doi:10.1038/nrn1683",
+    "McEwen BS. Physiology and neurobiology of stress and adaptation: central role of the brain. Physiol Rev 87:873-904, 2007. doi:10.1152/physrev.00041.2006",
+    "Sheline YI, et al. Hippocampal atrophy in recurrent major depression. Proc Natl Acad Sci USA 93:3908-3913, 1996. doi:10.1073/pnas.93.9.3908",
+    "Lupien SJ, et al. Effects of stress throughout the lifespan on the brain, behaviour and cognition. Nat Rev Neurosci 10:434-445, 2009. doi:10.1038/nrn2639"
+  ]
+}
