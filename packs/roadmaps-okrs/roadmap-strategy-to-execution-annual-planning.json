@@ -1,0 +1,86 @@
+{
+  "slug": "roadmap-strategy-to-execution-annual-planning",
+  "title": "Strategy-to-execution map: vision, bets, OKRs, initiatives and metrics",
+  "description": "Annual planning blueprint connecting vision and strategic choices to portfolio bets, quarterly OKRs, funded initiatives and the metrics that prove progress, with funding gates and a review cadence. Shows where trade-offs are forced and what feeds back into next year. For chiefs of staff, strategy leads and founders running annual planning.",
+  "domain": "roadmaps-okrs",
+  "domainName": "Product roadmaps & OKRs",
+  "level": "standard",
+  "kind": "flow",
+  "tags": [
+    "strategy",
+    "okr",
+    "annual-planning",
+    "portfolio",
+    "execution",
+    "strategic-planning"
+  ],
+  "tiers": [
+    {
+      "name": "Direction",
+      "components": [
+        "vis|Vision and mission|document",
+        "chc|Strategic choices and trade-offs|document",
+        "ext|Market and customer insight|document"
+      ]
+    },
+    {
+      "name": "Bets",
+      "components": [
+        "b1|Bet 1: win mid-market|rect",
+        "b2|Bet 2: platform and ecosystem|rect",
+        "b3|Bet 3: operational efficiency|rect"
+      ]
+    },
+    {
+      "name": "Quarterly OKRs",
+      "components": [
+        "okr|Company OKRs per quarter|document",
+        "dep|Department OKRs|document"
+      ]
+    },
+    {
+      "name": "Initiatives",
+      "components": [
+        "fund|Funding gate and capacity check|wf_condition",
+        "ini|Funded initiatives|wf_action",
+        "drop|Defer or stop|wf_action"
+      ]
+    },
+    {
+      "name": "Metrics and review",
+      "components": [
+        "met|North-star and input metrics|document",
+        "qbr|Quarterly business review|wf_trigger",
+        "lrn|Annual retrospective|wf_action"
+      ]
+    }
+  ],
+  "flows": [
+    "vis>chc|file|Guides",
+    "ext>chc|file|Informs",
+    "chc>b1|file|Places",
+    "chc>b2|file|Places",
+    "chc>b3|file|Places",
+    "b1>okr|file|Becomes objectives",
+    "b2>okr|file|Becomes objectives",
+    "b3>okr|file|Becomes objectives",
+    "okr>dep|file|Cascades",
+    "dep>fund|event|Proposed work",
+    "fund>ini|event|Yes: capacity exists",
+    "fund>drop|event|No: trade-off forced",
+    "ini>met|stream|Moves",
+    "met>qbr|file|Scorecard",
+    "qbr>okr|event|Reset next quarter",
+    "qbr>chc|event|Revisit annually",
+    "drop>dep|event|Revise scope",
+    "qbr>lrn|file|Year-end evidence",
+    "lrn>ext|event|Refresh insight"
+  ],
+  "notes": [
+    "A strategy is a set of choices about what you will not do; the funding gate is where that becomes real, because capacity is finite and each yes forces a no.",
+    "Limit bets to three or four per year and give each one a single accountable executive.",
+    "Separate input metrics you can change this quarter from the north-star that confirms the bet worked a year later."
+  ],
+  "plan": "pro",
+  "bundle": "business-ops-pack"
+}
