@@ -1,0 +1,91 @@
+{
+  "slug": "reverse-etl-warehouse-to-saas-activation",
+  "title": "Reverse ETL: syncing warehouse models to CRM, ads and support tools",
+  "description": "Operational analytics loop: dbt customer models and audiences in the warehouse, change detection against the last sync, identity resolution and field mapping, a rate-limited sync queue with idempotent upserts and retries, delivery to CRM, ad platforms and support tools, PII and consent filtering, sync logs, drift alerts and conversion write-back. For data and marketing operations teams.",
+  "domain": "data-pipelines",
+  "domainName": "Data pipelines",
+  "level": "standard",
+  "style": "paper",
+  "kind": "flow",
+  "tags": [
+    "reverse-etl",
+    "warehouse",
+    "crm",
+    "activation",
+    "dbt",
+    "data-sync"
+  ],
+  "tiers": [
+    {
+      "name": "Warehouse",
+      "components": [
+        "whs|Warehouse (Snowflake, BigQuery)|service|Source of truth",
+        "mdl|dbt customer 360 models|function|Joined, tested",
+        "aud|Audience segments|function|SQL-defined cohorts"
+      ]
+    },
+    {
+      "name": "Sync engine",
+      "components": [
+        "dif|Change detection vs last sync|function|Insert, update, delete only",
+        "pii|PII and consent filter|function|Drop opted-out users",
+        "map|Identity resolution, field mapping|function|Match on email or ID",
+        "que|Sync queue with rate limits|queue|Respects API quotas",
+        "ret|Idempotent upsert and retry|function|Backoff on 429 and 5xx"
+      ]
+    },
+    {
+      "name": "Destinations",
+      "components": [
+        "crm|CRM (Salesforce, HubSpot)|service|Account and lead fields",
+        "ads|Ad platforms|service|Custom audiences",
+        "sup|Support tools|service|Customer health context"
+      ]
+    },
+    {
+      "name": "Operations",
+      "components": [
+        "log|Sync logs and error reports|storage|Per-row failures",
+        "alt|Failure and drift alerts|service|Row-count anomalies",
+        "own|Data owner approval|service|Change management"
+      ]
+    },
+    {
+      "name": "Feedback",
+      "components": [
+        "con|Conversions written back|queue|Closed-loop data",
+        "ctr|Attribution model|function|Match to campaigns"
+      ]
+    }
+  ],
+  "flows": [
+    "mdl>whs|event|Models materialised",
+    "whs>aud|event|Audiences queried",
+    "aud>dif|event|Compare to prior snapshot",
+    "dif>pii|event|Remove restricted records",
+    "pii>map|event|Resolve identity",
+    "map>que|event|Batch changes",
+    "que>ret|event|Deliver with limits",
+    "ret>crm|event|Upsert CRM records",
+    "ret>ads|event|Update audience lists",
+    "ret>sup|event|Enrich tickets",
+    "ret>log|event|Record success and errors",
+    "log>alt|event|Threshold alerts",
+    "alt>own|event|Escalate failing syncs",
+    "own>map|event|Approve mapping changes",
+    "crm>con|event|Opportunities progress",
+    "ads>con|event|Conversions returned",
+    "con>ctr|event|Attributed to activation",
+    "con>whs|event|Closed-loop data lands",
+    "mdl>aud|event|Segment logic reuses models"
+  ],
+  "notes": [
+    "Keep business logic in warehouse models, not in the sync tool, so metrics and audiences stay consistent across destinations.",
+    "Sync deletes carefully: a bad model run can empty an audience, so add row-count guards that pause the sync.",
+    "Honour consent flags before leaving the warehouse; downstream tools rarely enforce them."
+  ],
+  "sources": [
+    "Kimball R, Ross M. The Data Warehouse Toolkit, 3rd ed. Wiley, 2013.",
+    "dbt Labs. dbt documentation: tests and exposures. docs.getdbt.com."
+  ]
+}
