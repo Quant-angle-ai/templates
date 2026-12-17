@@ -1,0 +1,97 @@
+{
+  "slug": "net-datacenter-spine-leaf-evpn-vxlan",
+  "title": "Data center spine-leaf fabric with BGP EVPN and VXLAN",
+  "description": "A modern data center fabric: eBGP underlay between leaf and spine switches, BGP EVPN control plane with VXLAN overlay, anycast distributed gateways on the leaves, border leaves peering with the perimeter firewall for north-south traffic, multihomed servers using EVPN ESI link aggregation, and gNMI telemetry with automated configuration.",
+  "domain": "network-topologies",
+  "domainName": "Network topologies",
+  "tags": [
+    "spine-leaf",
+    "evpn",
+    "vxlan",
+    "bgp",
+    "data-center",
+    "underlay-overlay",
+    "datacenter-network"
+  ],
+  "level": "enterprise",
+  "kind": "architecture",
+  "plan": "pro",
+  "bundle": "platform-sre-pack",
+  "tiers": [
+    {
+      "name": "External",
+      "components": [
+        "wan|Internet and WAN|cloud|Transit and DCI",
+        "fw|Perimeter firewall pair|gateway|North-south inspection"
+      ]
+    },
+    {
+      "name": "Border",
+      "components": [
+        "bl1|Border leaf 1|rect|VRF handoff to firewall",
+        "bl2|Border leaf 2|rect|VRF handoff to firewall"
+      ]
+    },
+    {
+      "name": "Spine",
+      "components": [
+        "s1|Spine 1|rect|eBGP underlay, EVPN route reflector",
+        "s2|Spine 2|rect|eBGP underlay, EVPN route reflector"
+      ]
+    },
+    {
+      "name": "Leaf",
+      "components": [
+        "l1|Leaf 1 (VTEP)|rect|Anycast gateway",
+        "l2|Leaf 2 (VTEP)|rect|Anycast gateway",
+        "l3|Leaf 3 (VTEP)|rect|Anycast gateway"
+      ]
+    },
+    {
+      "name": "Compute",
+      "components": [
+        "h1|Hypervisor rack 1|cluster|VLAN 100 mapped to VNI 10100",
+        "h2|Hypervisor rack 2|cluster|Same VNI, any rack",
+        "bm|Bare-metal database|db|ESI-LAG multihomed"
+      ]
+    },
+    {
+      "name": "Operations",
+      "components": [
+        "ipam|Fabric controller|service|Intent and IPAM source of truth",
+        "mon|Streaming telemetry|service|gNMI, BGP and VTEP state"
+      ]
+    }
+  ],
+  "flows": [
+    "wan>fw|stream|Internet transit",
+    "fw>bl1|stream|Per-VRF eBGP handoff",
+    "fw>bl2|stream|Per-VRF eBGP handoff",
+    "bl1>s1|stream|eBGP underlay /31",
+    "bl1>s2|stream|eBGP underlay /31",
+    "bl2>s1|stream|eBGP underlay /31",
+    "bl2>s2|stream|eBGP underlay /31",
+    "s1>l1|stream|Underlay plus EVPN routes",
+    "s1>l2|stream|Underlay plus EVPN routes",
+    "s1>l3|stream|Underlay plus EVPN routes",
+    "s2>l1|stream|Underlay plus EVPN routes",
+    "s2>l2|stream|Underlay plus EVPN routes",
+    "s2>l3|stream|Underlay plus EVPN routes",
+    "l1>h1|stream|Dual-homed, VLAN to VNI",
+    "l2>h1|stream|Dual-homed, VLAN to VNI",
+    "l2>h2|stream|VXLAN overlay traffic",
+    "l3>h2|stream|VXLAN overlay traffic",
+    "l1>bm|stream|ESI-LAG member",
+    "l3>bm|stream|ESI-LAG member",
+    "ipam>s1|file|Push intended config",
+    "ipam>s2|file|Push intended config",
+    "s1>mon|stream|gNMI telemetry",
+    "l3>mon|stream|gNMI telemetry"
+  ],
+  "notes": [
+    "Set MTU to 9216 on every fabric link: VXLAN adds 50 bytes, and silent fragmentation or drops of full-size frames are the classic first-day failure.",
+    "Use one ASN per leaf (or per rack) and a shared spine ASN so eBGP loop prevention works without extra tricks, and tune BFD to about 300 ms x 3 for sub-second failover.",
+    "Size spines so that losing one still carries peak load: with 2 spines each carries at most 50 percent, so keep uplink utilization under that for headroom.",
+    "Anycast gateway with the same virtual MAC on every leaf means VMs keep their default gateway after live migration, with no hairpinning."
+  ]
+}
