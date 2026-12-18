@@ -1,0 +1,136 @@
+{
+  "slug": "feature-store-point-in-time-training-online-serving",
+  "title": "Feature store with point-in-time joins, online serving and drift monitoring",
+  "description": "Reference architecture for a production ML feature store with {{online}} as the low-latency online store. It covers batch and streaming feature pipelines fed by CDC and event streams, a feature registry, data quality gates, an event-time offline store, point-in-time joins that build leakage-free training sets, model validation, materialization, partitioned backfills, served-feature logging, and drift, train-serve skew and delayed-label performance checks that trigger backfills or retraining. For ML platform and data engineers.",
+  "domain": "data-pipelines",
+  "domainName": "Data pipelines",
+  "level": "advanced",
+  "style": "default",
+  "author": "Quantangle Template Factory",
+  "tags": [
+    "feature-store",
+    "mlops",
+    "point-in-time-join",
+    "online-serving",
+    "data-drift",
+    "backfill",
+    "lakehouse",
+    "pro"
+  ],
+  "params": [
+    {
+      "key": "online",
+      "label": "Online store",
+      "default": "Redis",
+      "options": [
+        "Redis",
+        "DynamoDB",
+        "Cassandra"
+      ]
+    }
+  ],
+  "tiers": [
+    {
+      "name": "Sources and definitions",
+      "components": [
+        "evdb|Operational database|db|CDC change capture",
+        "evbus|Event stream|queue|Clicks · transactions · telemetry",
+        "lake|Lakehouse raw tables|storage|Append-only · event-time partitioned",
+        "reg|Feature registry|service|Definitions · owners · TTLs · versions"
+      ]
+    },
+    {
+      "name": "Feature computation",
+      "components": [
+        "batch|Batch transform jobs|function|Daily or hourly aggregates",
+        "strm|Streaming aggregations|function|Windowed · watermark-bounded",
+        "orch|Backfill orchestrator|wf_loop|Partitioned replay of history",
+        "dq|Data quality gate|wf_condition|Schema · nulls · ranges · freshness"
+      ]
+    },
+    {
+      "name": "Storage and materialization",
+      "components": [
+        "off|Offline feature store|cylinder|Entity · event time · ingest time",
+        "mat|Materialization job|wf_action|Latest value per entity",
+        "onl|Online store: {{online}}|cache|Low-latency key lookup",
+        "quar|Quarantined partitions|storage|Held until fixed and replayed"
+      ]
+    },
+    {
+      "name": "Training set generation",
+      "components": [
+        "lbl|Labels with timestamps|document|Entity key and label event time",
+        "pit|Point-in-time join|function|AS OF join · no future leakage",
+        "tset|Training dataset snapshot|storage|Versioned · reproducible",
+        "trn|Model training|service",
+        "eval|Model validation gate|wf_condition|Holdout metrics vs champion",
+        "mreg|Model registry|db|Model plus feature set version"
+      ]
+    },
+    {
+      "name": "Serving and monitoring",
+      "components": [
+        "infr|Inference service|service",
+        "api|Feature serving API|gateway|Batched entity lookups",
+        "log|Served-feature log|queue|Features and predictions",
+        "drift|Drift monitor|function|PSI or KS vs training baseline",
+        "skew|Train-serve skew check|wf_condition|Online vs offline recompute",
+        "perf|Delayed-label evaluation|function|Live accuracy once labels land",
+        "alert|Retrain or backfill trigger|wf_trigger"
+      ]
+    }
+  ],
+  "flows": [
+    "evdb>lake|stream|CDC change rows",
+    "evbus>lake|stream|Event archive",
+    "evbus>strm|stream|Raw events",
+    "lake>batch|sql|Historical source data",
+    "lake>lbl|sql|Outcome events",
+    "reg>batch|grpc|Feature definitions",
+    "reg>strm|grpc|Window and key specs",
+    "reg>pit|grpc|Feature set version",
+    "reg>api|grpc|Feature service schema",
+    "batch>dq|file|Feature partitions",
+    "strm>dq|stream|Windowed aggregates",
+    "strm>onl|stream|Fresh values · inline checks",
+    "dq>off|file|Validated feature rows",
+    "dq>quar|file|Failed partitions",
+    "quar>orch|event|Replay after fix",
+    "orch>batch|event|Date ranges to recompute",
+    "off>mat|sql|Latest row per entity",
+    "mat>onl|stream|Bulk upsert with TTL",
+    "lbl>pit|file|Entity keys and label time",
+    "off>pit|sql|Feature history",
+    "log>pit|file|Landed serving-feature log",
+    "pit>tset|file|Leakage-free rows",
+    "tset>trn|file|Training snapshot",
+    "tset>eval|file|Holdout split",
+    "trn>eval|event|Candidate model",
+    "mreg>eval|http|Champion metrics",
+    "eval>mreg|http|Approved model · feature list",
+    "mreg>infr|http|Approved model artifact",
+    "infr>api|grpc|Entity IDs to look up",
+    "onl>api|stream|Key get via native client",
+    "api>infr|grpc|Feature vectors",
+    "api>log|event|Served features",
+    "infr>log|event|Predictions",
+    "log>drift|stream|Serving distributions",
+    "tset>drift|file|Training baseline",
+    "log>skew|stream|Logged online values",
+    "off>skew|sql|Offline recompute",
+    "log>perf|stream|Logged predictions",
+    "lbl>perf|file|Delayed labels",
+    "drift>alert|event|Leading signal · needs confirm",
+    "skew>alert|event|Skew detected",
+    "perf>alert|event|Accuracy degraded",
+    "alert>orch|event|Backfill request",
+    "alert>pit|event|Rebuild training set"
+  ],
+  "notes": [
+    "PIT join: per label, use the latest feature row whose event and availability times are ≤ label time and within TTL, or future data leaks.",
+    "Backfills must reuse production transform code, be idempotent per partition, and match streaming windows, watermarks and late-data rules.",
+    "Enforce freshness and TTL at read time in the serving layer; some stores expire items lazily and can still return them for a while.",
+    "Drift is a leading signal, not proof of accuracy loss; labels arrive late, so confirm with delayed-label metrics before retraining."
+  ]
+}
