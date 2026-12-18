@@ -41,7 +41,7 @@ Das Beispiel enthält Kommentare zur Erklärung. Entferne diese Kommentare in de
 
 ## Qualitätsanforderungen
 
-Die Vorlage soll konkret und technisch korrekt sein. Verwende keine Platzhaltertexte, kopierten proprietären Diagramme oder Logos. Halte Beschriftungen kurz, damit sie in die Symbole passen. Dein Beitrag steht wie der Rest des Repositorys unter der MIT-Lizenz.
+Die Vorlage soll konkret und technisch korrekt sein. Verwende keine Platzhaltertexte, kopierten proprietären Diagramme oder Logos. Halte Beschriftungen kurz, damit sie in die Symbole passen. Neue Beiträge ab dem 18.12.2026 stehen unter der Quantangle Source-Available Contributor License (LICENSE) und dem [Quantangle Contributor Agreement](https://quantangle.ai/creators/agreement); Inhalte von vor diesem Datum behalten ihre MIT-Lizenz (NOTICE).
 
 ## Was passiert nach dem Merge?
 
