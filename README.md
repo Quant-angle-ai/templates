@@ -10,7 +10,7 @@
 
 Open, reusable diagram templates for [Quantangle](https://quantangle.ai). Each template is one small JSON file: tiers of components plus the flows between them. Open one in Quantangle and it becomes an animated, editable diagram.
 
-<!-- stats:start -->**131 templates across 35 domains**, all CI-validated.<!-- stats:end -->
+<!-- stats:start -->**141 templates across 35 domains**, all CI-validated.<!-- stats:end -->
 
 <p align="center"><img src="docs/media/demo.gif" alt="An example Quantangle template with animated flows: a cloud reference architecture whose connections pulse as data moves between components" width="540"></p>
 <p align="center"><sub>An example template opened in <a href="https://quantangle.ai/templates">Quantangle</a>, captured from the live site. Every JSON file in this repo opens the same way.</sub></p>
@@ -32,13 +32,13 @@ Accepted templates are listed on the [Quantangle marketplace](https://quantangle
 
 | Folder | Domain | Templates |
 |---|---|---|
-| `appsec-models` | Security threat models | 7 |
+| `appsec-models` | Security threat models | 8 |
 | `aws-architectures` | AWS reference architectures | 5 |
 | `azure-architectures` | Azure reference architectures | 2 |
-| `bio-pathways` | Biology & life-science pathways | 3 |
+| `bio-pathways` | Biology & life-science pathways | 5 |
 | `bpmn-processes` | BPMN business processes | 6 |
 | `cloud-reference` | Cloud reference architectures | 3 |
-| `data-pipelines` | Data pipelines | 5 |
+| `data-pipelines` | Data pipelines | 6 |
 | `devops-cicd` | DevOps & CI/CD | 1 |
 | `ecommerce-systems` | E-commerce systems | 3 |
 | `event-streaming` | Event streaming | 1 |
@@ -49,22 +49,22 @@ Accepted templates are listed on the [Quantangle marketplace](https://quantangle
 | `identity-iam` | Identity & access | 1 |
 | `incident-runbooks` | Incident runbooks | 6 |
 | `kubernetes-platform` | Kubernetes & platform engineering | 6 |
-| `legal-process` | Legal processes | 4 |
+| `legal-process` | Legal processes | 5 |
 | `llm-rag-agents` | LLM, RAG & agent architectures | 5 |
 | `ml-data-pipelines` | Data & ML pipelines | 2 |
-| `mlops-platform` | MLOps & AI infrastructure | 3 |
+| `mlops-platform` | MLOps platform | 4 |
 | `network-topologies` | Network topologies | 4 |
 | `neuroscience` | Neuroscience | 13 |
 | `observability` | Observability | 1 |
 | `org-okr` | Org charts & OKRs | 3 |
 | `org-raci` | Org charts & RACI | 4 |
 | `payments-rails` | Payments & fintech rails | 3 |
-| `pcb-hardware` | PCB & hardware design | 3 |
-| `physics-science` | Physics & science systems | 3 |
+| `pcb-hardware` | PCB & hardware design | 4 |
+| `physics-science` | Physics & science | 5 |
 | `product-roadmap` | Product roadmaps | 3 |
 | `roadmaps-okrs` | Product roadmaps & OKRs | 5 |
 | `stride-threat-models` | STRIDE threat models | 3 |
-| `supply-chain` | Supply chain & logistics | 5 |
+| `supply-chain` | Supply chain & logistics | 6 |
 | `system-design-interview` | System design interview kit | 1 |
 | `ux-journeys` | UX journeys | 3 |
 
