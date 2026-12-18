@@ -1,0 +1,116 @@
+{
+  "slug": "insulin-receptor-signaling-pi3k-akt-mapk-insulin-resistance",
+  "title": "Insulin signaling pathway: PI3K-AKT, MAPK, GLUT4 and insulin resistance",
+  "description": "Mechanistic map of insulin receptor signalling. It covers receptor and IRS tyrosine phosphorylation, the PI3K-PIP3-PDK1-mTORC2-AKT2 axis, AS160 and Rab10 control of GLUT4 translocation and SNARE fusion, GSK3, FOXO1 and mTORC1 outputs, and the SHC-GRB2-RAS-ERK mitogenic branch. It marks where insulin resistance develops: DAG-PKC and ceramide lipotoxicity, JNK and IKKbeta inflammation, S6K1 and ERK negative feedback, PTP1B and PTEN, and compensatory hyperinsulinaemia. For students, researchers and metabolic disease teams.",
+  "domain": "bio-pathways",
+  "domainName": "Biology & life-science pathways",
+  "level": "advanced",
+  "style": "blueprint",
+  "author": "Quantangle Template Factory",
+  "tags": [
+    "insulin-signaling",
+    "pi3k-akt",
+    "mapk",
+    "glut4",
+    "insulin-resistance",
+    "type-2-diabetes",
+    "cell-signaling",
+    "pro"
+  ],
+  "tiers": [
+    {
+      "name": "Receptor activation",
+      "components": [
+        "ins|Insulin|ellipse|Secreted by pancreatic beta cells",
+        "ir|Insulin receptor (IR)|gateway|Alpha2-beta2 tyrosine kinase",
+        "irs|IRS1 and IRS2|container|Phosphotyrosine docking scaffolds",
+        "ptp1b|PTP1B|function|Dephosphorylates IR and IRS"
+      ]
+    },
+    {
+      "name": "PI3K-AKT branch",
+      "components": [
+        "pi3k|Class IA PI3K (p85-p110)|service|Lipid kinase at plasma membrane",
+        "pip3|PIP3|ellipse|Membrane second messenger",
+        "pten|PTEN and SHIP2|function|PIP3 phosphatases",
+        "pdk1|PDK1|service|Phosphorylates AKT2 Thr309",
+        "mtorc2|mTORC2|service|Phosphorylates AKT2 Ser474",
+        "akt|AKT2|service|Metabolic hub kinase"
+      ]
+    },
+    {
+      "name": "Metabolic effectors",
+      "components": [
+        "as160|AS160 (TBC1D4) Rab-GAP|wf_condition|Brake on GLUT4 release",
+        "rab|Rab10-GTP|ellipse|Adipocyte GLUT4 vesicle Rab",
+        "glut4|GLUT4 vesicle translocation|queue|Insulin-responsive vesicles",
+        "snare|VAMP2-STX4 SNARE fusion|function|GLUT4 inserted in membrane",
+        "gluc|Glucose uptake|cylinder|Skeletal muscle and adipocytes",
+        "gsk3|GSK3 inhibition|function|Glycogen synthase activated",
+        "foxo1|FOXO1 nuclear exclusion|function|Gluconeogenic genes repressed",
+        "mtorc1|mTORC1 and S6K1|service|Protein synthesis and lipogenesis"
+      ]
+    },
+    {
+      "name": "MAPK branch",
+      "components": [
+        "shc|SHC adaptor|rect|Alternative IR substrate",
+        "grb2|GRB2-SOS|rect|Guanine nucleotide exchange",
+        "ras|RAS-GTP|ellipse|Active small GTPase",
+        "erk|RAF-MEK-ERK cascade|service|Mitogenic gene expression"
+      ]
+    },
+    {
+      "name": "Insulin resistance",
+      "components": [
+        "lipid|DAG and ceramide|storage|Ectopic lipid in muscle and liver",
+        "pkc|PKC-theta and PKC-epsilon|function|Novel PKCs activated by DAG",
+        "infl|JNK and IKKbeta|function|TNF-alpha and FFA inflammation",
+        "hyper|Compensatory hyperinsulinaemia|wf_loop|Beta-cell overdrive"
+      ]
+    }
+  ],
+  "flows": [
+    "ins>ir|event|Binds alpha subunits",
+    "ir>irs|event|Tyrosine phosphorylation",
+    "ir>shc|event|Tyrosine phosphorylation",
+    "ptp1b>ir|event|Dephosphorylates beta subunit",
+    "ptp1b>irs|event|Dephosphorylates IRS",
+    "irs>pi3k|event|pYXXM motifs recruit p85",
+    "pi3k>pip3|event|PIP2 to PIP3",
+    "pten>pip3|event|Dephosphorylates PIP3",
+    "pip3>pdk1|event|PH-domain recruitment",
+    "pip3>akt|event|PH-domain recruitment",
+    "pip3>mtorc2|event|Binds SIN1 PH domain",
+    "pdk1>akt|event|Thr309 (AKT1 Thr308)",
+    "mtorc2>akt|event|Ser474 (AKT1 Ser473)",
+    "akt>as160|event|Phospho + 14-3-3 restrain GAP",
+    "as160>rab|event|GAP off · Rab10 stays GTP",
+    "rab>glut4|event|Vesicle tethering and docking",
+    "glut4>snare|event|Vesicle fusion",
+    "snare>gluc|file|Glucose enters cell",
+    "akt>gsk3|event|Inhibitory Ser phosphorylation",
+    "akt>foxo1|event|Phosphorylation exports FOXO1",
+    "akt>mtorc1|event|Inhibits TSC2 and PRAS40",
+    "mtorc1>irs|event|S6K1 Ser phosphorylation brake",
+    "shc>grb2|event|pY binds GRB2 SH2",
+    "irs>grb2|event|pY binds GRB2 SH2",
+    "grb2>ras|event|SOS loads GTP",
+    "ras>erk|event|Kinase cascade",
+    "erk>irs|event|Inhibitory Ser phosphorylation",
+    "lipid>pkc|event|DAG activates novel PKCs",
+    "pkc>irs|event|PKC-theta IRS1 Ser block",
+    "pkc>ir|event|PKC-epsilon IR Thr1160 block",
+    "lipid>akt|event|Ceramide blocks AKT via PP2A",
+    "infl>irs|event|IRS1 Ser307 phosphorylation",
+    "gluc>hyper|event|Low uptake raises blood glucose",
+    "hyper>ins|stream|Sustained insulin secretion",
+    "hyper>ir|event|Receptor downregulation"
+  ],
+  "notes": [
+    "Proposed selective hepatic resistance: glucose output escapes insulin while SREBP1c lipogenesis persists (mechanism debated).",
+    "MAPK signalling is relatively preserved in resistance, so hyperinsulinaemia may still drive mitogenic and growth effects.",
+    "IRS1 Ser307 is rodent (human Ser312); IR Thr1160 is human (mouse Thr1150). Not all IRS serine sites are inhibitory.",
+    "Sources: Saltiel AR 2001; Petersen MC 2018; Haeusler RA 2018; Boucher J 2014"
+  ]
+}
