@@ -3,7 +3,7 @@
 [Deutsch](docs/de/README.md)
 
 [![Validate templates](https://github.com/Quant-angle-ai/templates/actions/workflows/validate.yml/badge.svg)](https://github.com/Quant-angle-ai/templates/actions/workflows/validate.yml)
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![License: Quantangle Source-Available](https://img.shields.io/badge/license-source--available-blue.svg)](LICENSE)
 [![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
 [![Good first issues](https://img.shields.io/github/issues/Quant-angle-ai/templates/good%20first%20issue?label=good%20first%20issues&color=7057ff)](https://github.com/Quant-angle-ai/templates/labels/good%20first%20issue)
 [![Discussions](https://img.shields.io/badge/discussions-join-blue)](https://github.com/Quant-angle-ai/templates/discussions)
