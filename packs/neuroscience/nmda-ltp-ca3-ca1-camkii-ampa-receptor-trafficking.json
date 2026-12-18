@@ -1,0 +1,131 @@
+{
+  "slug": "nmda-ltp-ca3-ca1-camkii-ampa-receptor-trafficking",
+  "title": "Hippocampal LTP at CA3-CA1 synapses: NMDA receptor, CaMKII, AMPAR trafficking",
+  "description": "Mechanism map of NMDA receptor-dependent LTP at hippocampal CA3-CA1 Schaffer collateral synapses induced by {{protocol}}: Mg2+ unblock and coincidence detection, Ca2+/calmodulin decoding of Ca2+ amplitude and kinetics into LTP or LTD, CaMKII T286 autophosphorylation and GluN2B binding, GluA1 S831/S845 phosphorylation, AMPA receptor exocytosis and PSD trapping, then CREB transcription, local translation and synaptic tagging for late LTP, with pharmacological controls. For neuroscience students, slice electrophysiologists and reviewers.",
+  "domain": "neuroscience",
+  "domainName": "Neuroscience",
+  "level": "advanced",
+  "style": "blueprint",
+  "author": "Quantangle Template Factory",
+  "tags": [
+    "long-term-potentiation",
+    "nmda-receptor",
+    "camkii",
+    "ampa-receptor-trafficking",
+    "hippocampus",
+    "synaptic-plasticity",
+    "pro"
+  ],
+  "params": [
+    {
+      "key": "protocol",
+      "label": "Induction protocol",
+      "default": "4x TBS, 10 min apart",
+      "options": [
+        "4x TBS, 10 min apart",
+        "3x100 Hz 1 s, 10 min apart",
+        "4x100 Hz 1 s, 5 min apart"
+      ]
+    }
+  ],
+  "tiers": [
+    {
+      "name": "Induction and coincidence detection",
+      "components": [
+        "stim|SC: {{protocol}}|wf_trigger|CA3 Schaffer collateral axons",
+        "glu|Glutamate release|queue|Presynaptic vesicle fusion",
+        "ampa|Synaptic AMPA receptors|gateway|GluA1/2 and GluA2/3 heteromers",
+        "depol|Postsynaptic depolarization|wf_wait|EPSP summation and bAPs",
+        "mgblock|Mg2+ block relieved?|wf_condition|Coincidence detector",
+        "nmda|NMDA receptor (GluN1/GluN2)|gateway|Glutamate plus glycine/D-serine",
+        "apv|D-AP5 control|diamond|Blocks induction · not AMPAR fEPSP"
+      ]
+    },
+    {
+      "name": "Ca2+ decoding and CaMKII",
+      "components": [
+        "ca|Spine Ca2+ influx|ellipse|Compartmentalised by spine neck",
+        "cam|Ca2+/calmodulin|function|Shared Ca2+ sensor",
+        "thresh|Ca2+ amplitude and kinetics?|wf_condition|Peak size and duration decoded",
+        "camk|CaMKII activation|function|Dodecameric holoenzyme",
+        "autop|T286 autophosphorylation|wf_loop|Ca2+-independent activity",
+        "glun2b|CaMKII-GluN2B binding|function|Persistent PSD anchoring",
+        "ltd|LTD via calcineurin and PP1|ellipse|Alternative: 900 pulses at 1 Hz"
+      ]
+    },
+    {
+      "name": "Early LTP expression",
+      "components": [
+        "stg|TARP phosphorylation|function|C-tail freed from membrane",
+        "ser845|GluA1 S845 phosphorylation|function|PKA site · facilitates delivery",
+        "exo|Recycling endosome exocytosis|wf_action|Extrasynaptic AMPAR insertion",
+        "psd|PSD-95 slot trapping|container|Lateral diffusion then capture",
+        "actin|Spine actin enlargement|cluster|Structural LTP",
+        "ser831|GluA1 S831 phosphorylation|function|Can raise GluA1 conductance"
+      ]
+    },
+    {
+      "name": "Late-phase protein synthesis",
+      "components": [
+        "camp|AC1/8-PKA and Ras-ERK|function|Ca2+/CaM-stimulated cascades",
+        "creb|CREB-dependent transcription|wf_action|S133 also by nuclear CaMKIV",
+        "local|Dendritic local translation|wf_action|mTORC1 and ERK regulated",
+        "prp|Plasticity-related proteins|storage|Cell-wide pool",
+        "anis|Anisomycin control|diamond|E-LTP intact · L-LTP decays",
+        "tag|Synaptic tag captured?|wf_condition|Time-limited capture window"
+      ]
+    },
+    {
+      "name": "Readout",
+      "components": [
+        "fepsp|fEPSP slope readout|document|Stratum radiatum recording",
+        "lltp|Late LTP (L-LTP)|db|Persists beyond 3 h"
+      ]
+    }
+  ],
+  "flows": [
+    "stim>glu|event|Action potentials at terminal",
+    "glu>ampa|event|Glutamate binding",
+    "glu>nmda|event|Glutamate binds GluN2",
+    "ampa>depol|stream|Cation current · EPSP",
+    "depol>mgblock|stream|Membrane depolarization",
+    "mgblock>nmda|event|Mg2+ expelled from pore",
+    "apv>nmda|event|Competitive NMDAR block",
+    "nmda>ca|stream|Ca2+ influx",
+    "ca>cam|event|Ca2+ binds calmodulin",
+    "cam>thresh|event|Ca2+/CaM signal decoded",
+    "thresh>camk|event|High · brief Ca2+ peak",
+    "thresh>ltd|event|Modest · prolonged Ca2+",
+    "camk>autop|event|T286 trans-autophosphorylation",
+    "autop>glun2b|event|Prolongs GluN2B binding",
+    "glun2b>psd|file|CaMKII-NMDAR complex aids capture",
+    "camk>ser831|event|Phosphorylates GluA1 S831",
+    "camk>stg|event|Phosphorylates TARP C-tail",
+    "camk>actin|event|Kalirin-7/Rac1 · F-actin binding",
+    "camk>exo|event|Via SynGAP-Ras-ERK",
+    "camk>tag|event|Induction sets tag",
+    "camp>ser845|event|PKA phosphorylates S845",
+    "ser845>exo|event|Primes surface delivery",
+    "exo>psd|file|AMPARs via lateral diffusion",
+    "stg>psd|file|TARP binds PSD-95 PDZ",
+    "actin>psd|file|Enlarged PSD · more slots",
+    "ser831>fepsp|stream|Higher AMPAR conductance",
+    "psd>fepsp|stream|More synaptic AMPARs",
+    "ltd>fepsp|event|AMPAR endocytosis · depression",
+    "cam>camp|event|AC1/8 · RasGRF1-Ras-ERK",
+    "camp>creb|event|CREB S133 by PKA and ERK-RSK",
+    "camp>local|event|ERK and mTORC1 drive translation",
+    "creb>prp|file|IEG mRNAs and proteins",
+    "local>prp|file|CaMKIIa · Arc · GluA1",
+    "anis>prp|event|Blocks PRP translation",
+    "prp>tag|file|Proteins captured at tag",
+    "tag>lltp|event|Stabilised potentiation",
+    "lltp>fepsp|stream|Slope tracked for 3+ h"
+  ],
+  "notes": [
+    "NMDARs need glutamate, glycine/D-serine and Mg2+ unblock; D-AP5 blocks induction, not expression.",
+    "Simplified Ca2+ model: large, brief Ca2+ favours CaMKII and LTP; modest, prolonged Ca2+ favours LTD.",
+    "L-LTP, unlike E-LTP, needs transcription and translation; anisomycin has off-target effects.",
+    "Sources: Malenka RC 2004; Lisman J 2012; Herring BE 2016; Frey U 1997; Redondo RL 2011"
+  ]
+}
