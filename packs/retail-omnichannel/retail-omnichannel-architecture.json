@@ -1,0 +1,84 @@
+{
+  "slug": "retail-omnichannel-architecture",
+  "title": "Omnichannel retail architecture with POS, inventory, order management, fulfillment, and returns",
+  "domain": "retail-omnichannel",
+  "domainName": "Retail & omnichannel",
+  "description": "A unified retail architecture showing POS, web, and mobile channels integrated with centralized inventory, order promising, fulfillment orchestration, and returns management. Highlights real-time inventory visibility, order routing, and cross-channel returns processing.",
+  "tags": [
+    "omnichannel",
+    "retail-architecture",
+    "inventory-management",
+    "order-fulfillment",
+    "returns-processing"
+  ],
+  "style": "paper",
+  "params": [],
+  "tiers": [
+    {
+      "name": "Frontend Channels",
+      "components": [
+        "pos|POS terminal|rect|In-store checkout",
+        "mob|Mobile app|mobile|App-based purchases",
+        "web|Web store|browser|E-commerce platform",
+        "cust|Customer portal|service|Self-service returns"
+      ]
+    },
+    {
+      "name": "Core Systems",
+      "components": [
+        "inv|Inventory system|db|Real-time stock tracking",
+        "ord|Order management|service|Order routing engine",
+        "ful|Fulfillment engine|function|Warehouse orchestration",
+        "ret|Return processing|ellipse|Returns workflow"
+      ]
+    },
+    {
+      "name": "Backend Services",
+      "components": [
+        "erp|ERP system|service|Central business logic",
+        "wms|Warehouse management|storage|Inventory control",
+        "ship|Shipping API|service|Carrier integrations",
+        "pay|Payment gateway|service|Transaction processing"
+      ]
+    },
+    {
+      "name": "Infrastructure",
+      "components": [
+        "cloud|Cloud platform|cluster|Distributed services",
+        "db|Central database|db|Inventory and order data",
+        "ana|Analytics engine|service|Sales and return insights",
+        "sec|Security layer|gateway|Data encryption"
+      ]
+    }
+  ],
+  "flows": [
+    "pos>ord|http|Submit order",
+    "mob>ord|http|Mobile checkout",
+    "web>ord|http|Web order placement",
+    "ord>inv|sql|Check inventory",
+    "inv>ord|event|Inventory status",
+    "ord>ful|grpc|Route fulfillment",
+    "ful>wms|stream|Allocate stock",
+    "wms>inv|sql|Update inventory",
+    "ful>ship|stream|Book shipping",
+    "ship>ful|event|Carrier confirmation",
+    "ret>ful|event|Trigger return",
+    "ful>ret|grpc|Process return",
+    "ret>cust|stream|Notify customer",
+    "cust>ret|http|Submit return",
+    "ord>pay|stream|Process payment",
+    "pay>ord|event|Payment confirmation",
+    "db>ana|stream|Feed analytics",
+    "sec>db|stream|Encrypt data",
+    "cloud>erp|grpc|ERP integrations",
+    "erp>inv|sql|Inventory sync",
+    "erp>ful|event|Fulfillment rules",
+    "erp>ret|event|Return policies",
+    "wms>ship|stream|Shipping updates",
+    "ship>web|http|Order tracking",
+    "mob>ana|stream|Usage analytics"
+  ],
+  "notes": [
+    "Ensure inventory updates propagate instantly across all channels to prevent overselling; use event-driven architecture between inventory and order systems."
+  ]
+}
