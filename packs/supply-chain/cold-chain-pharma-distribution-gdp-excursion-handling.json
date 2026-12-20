@@ -1,119 +1,88 @@
 {
   "slug": "cold-chain-pharma-distribution-gdp-excursion-handling",
-  "title": "Cold-chain pharmaceutical distribution with GDP excursion handling",
-  "description": "How a temperature-sensitive medicine at {{range}} moves from certified batch release through qualified lanes, packouts and carriers under GDP. The diagram covers real-time logger and telemetry monitoring, alarm limits, contingency response, receipt checks, quarantine, QA excursion assessment against stability data, Responsible Person disposition, CAPA, and lane requalification. For QA, Responsible Persons and cold-chain logistics teams.",
+  "title": "Cold-chain pharmaceutical distribution with GDP excursion handling workflow",
+  "description": "End-to-end workflow for temperature-sensitive drug distribution with GDP compliance: pre-distribution planning, real-time monitoring, excursion detection, mitigation protocols, and quality validation. For supply chain managers and quality assurance teams in pharma logistics.",
   "domain": "supply-chain",
   "domainName": "Supply chain & logistics",
-  "level": "advanced",
+  "level": "enterprise",
   "style": "default",
   "author": "Quantangle Template Factory",
   "tags": [
     "cold-chain",
-    "pharmaceutical-logistics",
-    "good-distribution-practice",
-    "temperature-excursion",
-    "batch-release",
-    "quality-assurance"
-  ],
-  "params": [
-    {
-      "key": "range",
-      "label": "Labelled storage range",
-      "default": "2-8 °C",
-      "options": [
-        "2-8 °C",
-        "15-25 °C",
-        "-25 to -15 °C"
-      ]
-    }
+    "pharma",
+    "gdp-guidelines",
+    "excursion-handling",
+    "logistics",
+    "supply-chain",
+    "quality-control",
+    "risk-management",
+    "pro"
   ],
   "tiers": [
     {
-      "name": "Release and lane design",
+      "name": "Pre-Distribution Planning",
       "components": [
-        "qp|QP batch certification|document|Certified before market release",
-        "stab|Stability and excursion budget|db|Allowed time out of range",
-        "lane|Qualified lane and route|document|Seasonal risk profiles",
-        "pack|Shipper packout {{range}}|container|Qualified passive or active unit"
+        "plan|Distribution Plan|document",
+        "temp|Temperature Profile|document",
+        "valid|Validation Protocol|document",
+        "equip|Cold Chain Equipment|storage"
       ]
     },
     {
-      "name": "Pick · pack and dispatch",
+      "name": "Cold Chain Transportation",
       "components": [
-        "wms|Released stock in WMS|db|Mapped · monitored storage",
-        "logger|Calibrated real-time logger|function|Placed per packout mapping",
-        "dock|Conditioned loading dock|wf_action",
-        "carrier|GDP-qualified carrier|actor|Under quality agreement"
+        "ship|Shipment|container",
+        "track|Real-time Monitoring|service",
+        "alert|Temperature Alert|function",
+        "log|Transport Log|document"
       ]
     },
     {
-      "name": "In-transit monitoring",
+      "name": "GDP Excursion Detection",
       "components": [
-        "iot|Telemetry gateway|gateway",
-        "mon|Monitoring platform|service|Validated · audit-trailed",
-        "alarm|Reading outside alarm limit?|wf_condition|Limits inside {{range}}",
-        "cca|Contingency response|wf_action|Recondition · swap unit or divert"
+        "exc|Excursion Detected|function",
+        "diag|Diagnosis|function",
+        "root|Root Cause Analysis|function"
       ]
     },
     {
-      "name": "Receipt and excursion handling",
+      "name": "Handling and Mitigation",
       "components": [
-        "rcv|Consignee receipt check|wf_action|Logger read before put-away",
-        "quar|Quarantine hold|wf_wait|Not saleable until decided",
-        "exc|QA excursion assessment|function|Cumulative time vs budget",
-        "mkt|MAH stability review|actor|Product impact opinion",
-        "capa|Deviation and CAPA|document"
+        "mit|Mitigation Action|wf_action",
+        "retest|Retest Sample|wf_action",
+        "doc|Documentation|wf_action"
       ]
     },
     {
-      "name": "Disposition and feedback",
+      "name": "Quality Assurance and Documentation",
       "components": [
-        "rp|Responsible Person sign-off|actor|Decides final disposition",
-        "disp|Disposition decision|diamond",
-        "rel|Saleable stock|storage|Available for supply",
-        "rej|Reject and destroy|wf_action|Recorded · reconciled",
-        "trend|Lane excursion trending|function"
+        "val|Validation|function",
+        "cert|Certification|function",
+        "audit|Audit|function"
       ]
     }
   ],
   "flows": [
-    "qp>wms|event|Certified batch released",
-    "stab>lane|file|Temperature limits and budget",
-    "lane>pack|file|Packout configuration",
-    "wms>dock|file|Picked released stock",
-    "pack>dock|file|Pre-conditioned shipper",
-    "logger>dock|file|Started logger in load",
-    "dock>carrier|file|Sealed consignment",
-    "logger>iot|stream|Temperature readings",
-    "iot>mon|http|Telemetry upload",
-    "mon>alarm|event|Reading vs alarm limits",
-    "alarm>cca|event|Yes: excursion alert",
-    "alarm>mon|event|No: keep monitoring",
-    "cca>carrier|event|Contingency instruction",
-    "cca>rcv|event|Alert: hold on receipt",
-    "carrier>rcv|file|Delivered consignment",
-    "rcv>quar|file|Excursion found or alerted",
-    "rcv>rel|file|In-range receipt",
-    "quar>exc|file|Logger data and hold record",
-    "mon>exc|http|Excursion profile report",
-    "cca>exc|file|Contingency log",
-    "stab>exc|file|Allowed excursion budget",
-    "exc>mkt|event|Request stability opinion",
-    "stab>mkt|file|Stability study data",
-    "exc>rp|file|Excursion assessment",
-    "mkt>rp|event|Product impact opinion",
-    "rp>disp|event|Signed-off decision",
-    "disp>rel|event|Acceptable: release to stock",
-    "disp>rej|event|Unacceptable: reject",
-    "exc>capa|file|Deviation record",
-    "rej>trend|file|Loss record",
-    "capa>trend|file|Root cause and actions",
-    "trend>lane|event|Requalify lane or packout"
+    "plan>ship|file|Shipment Plan",
+    "temp>equip|file|Equipment Settings",
+    "valid>log|file|Compliance Check",
+    "valid>equip|file|Equipment Compliance",
+    "ship>track|stream|Monitor",
+    "track>alert|event|Threshold Breach",
+    "alert>exc|event|Excursion Flagged",
+    "exc>diag|file|Data Upload",
+    "diag>root|event|Analysis",
+    "root>mit|event|Corrective Action",
+    "mit>retest|file|Sample Submission",
+    "retest>val|file|Test Results",
+    "val>cert|event|Compliance Verified",
+    "cert>audit|file|Documentation",
+    "root>audit|event|Audit Initiation",
+    "doc>audit|file|Documentation Submission"
   ],
   "notes": [
-    "Judge excursions against cumulative time out of range across the whole chain, not each event alone; the MAH stability data sets that budget.",
-    "Mean kinetic temperature can mask short high peaks; judge cold-chain excursions on time at temperature against product stability data, not MKT alone.",
-    "Set alarm limits inside the labelled range so contingency can act before product is affected, and place loggers where packout mapping shows worst-case spots.",
-    "For 2-8 °C biologics a cold excursion toward freezing is often more damaging than a brief warm one; never assume low readings are safe."
+    "Document excursions within 24 hours with timestamped logs and root-cause analysis.",
+    "Retest using ISO 14644-1 cleanrooms post-mitigation",
+    "All documentation must include GDP-compliant corrective actions and validation results."
   ]
 }
