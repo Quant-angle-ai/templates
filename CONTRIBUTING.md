@@ -1,6 +1,6 @@
 # Contributing: sell your templates and symbols on Quantangle
 
-[Deutsch](docs/de/CONTRIBUTING.md)
+[Deutsch](docs/de/CONTRIBUTING.md) · [Português (Brasil)](docs/pt-BR/CONTRIBUTING.md)
 
 Two ways in, one set of gates:
 
