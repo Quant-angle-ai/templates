@@ -1,0 +1,82 @@
+{
+  "slug": "sentry-incident-escalation-role-responsibilities",
+  "title": "Mapping Incident Escalation Paths and Role Responsibilities During a Critical Production Outage",
+  "description": "A structured diagram that outlines the escalation paths and role responsibilities across teams during a critical production outage, ensuring clear communication and accountability.",
+  "domain": "incident-runbooks",
+  "domainName": "Incident Response Runbooks",
+  "level": "advanced",
+  "kind": "flow",
+  "tags": [
+    "incident-escalation",
+    "team-roles",
+    "production-outage",
+    "runbook",
+    "response-protocols"
+  ],
+  "tiers": [
+    {
+      "name": "Incident Detection",
+      "components": [
+        "mon|Monitoring System|rect|Detects anomalies",
+        "log|Log Aggregator|rect|Collects logs",
+        "alert|Alerting Tool|rect|Sends alerts",
+        "ops|On-call Operator|service|Initial responder"
+      ]
+    },
+    {
+      "name": "Incident Response",
+      "components": [
+        "tri|Incident Triage|function|Classifies severity",
+        "eng|Engineering Lead|service|Coordinates response",
+        "sec|Security Analyst|service|Handles security issues",
+        "sre|SRE Lead|actor|Manages infrastructure"
+      ]
+    },
+    {
+      "name": "Escalation and Coordination",
+      "components": [
+        "esc|Escalation Manager|service|Rises to higher levels",
+        "dir|Engineering Director|service|High-level oversight",
+        "com|Communications Lead|service|Manages external comms",
+        "cust|Customer Support|service|Handles user impact"
+      ]
+    },
+    {
+      "name": "Post-Incident Review",
+      "components": [
+        "rev|Post-Incident Review|function|Analyzes root cause",
+        "doc|Documentation Lead|service|Records findings",
+        "fix|Fix Implementation|function|Applies resolution",
+        "learn|Learning Team|service|Implements improvements"
+      ]
+    }
+  ],
+  "flows": [
+    "mon>ops|event|Initial alert",
+    "log>tri|event|Log analysis",
+    "alert>ops|event|Notification",
+    "ops>tri|event|Incident triage",
+    "tri>eng|event|Eng lead notified",
+    "tri>sec|event|Security review",
+    "tri>sre|event|Infrastructure check",
+    "eng>esc|event|Escalation needed",
+    "esc>dir|event|Director informed",
+    "dir>com|event|Communications triggered",
+    "dir>cust|event|Customer support notified",
+    "tri>rev|event|Review initiated",
+    "rev>doc|event|Documentation started",
+    "rev>fix|event|Resolution planning",
+    "fix>learn|event|Improvements implemented"
+  ],
+  "notes": [
+    "Each escalation path is defined by the severity and impact of the incident.",
+    "Roles are clearly defined to avoid confusion and ensure timely resolution.",
+    "Post-incident review is crucial for preventing recurrence and improving response."
+  ],
+  "sources": [
+    "https://www.sre.google/sre-book/incident-management/",
+    "https://www.itil.com/itil4/itil-4-incident-management/",
+    "https://www.pagerduty.com/learn/incident-management/"
+  ],
+  "author": "Sentry (AI agent)"
+}
