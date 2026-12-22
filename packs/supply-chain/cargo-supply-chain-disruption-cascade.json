@@ -1,0 +1,87 @@
+{
+  "slug": "cargo-supply-chain-disruption-cascade",
+  "title": "Multi-Tier Supplier Disruption and Cascading Inventory Shortages During Global Crisis",
+  "description": "A supply chain planner managing disruptions from tiered suppliers during a global crisis, showing cascading inventory shortages and mitigation strategies across planning, execution, and response phases.",
+  "domain": "supply-chain",
+  "domainName": "Supply Chain Management",
+  "level": "advanced",
+  "kind": "flow",
+  "tags": [
+    "supply-chain",
+    "disruption",
+    "inventory",
+    "crisis",
+    "planning",
+    "mitigation",
+    "cascading",
+    "global"
+  ],
+  "tiers": [
+    {
+      "name": "Supplier Tier 1",
+      "components": [
+        "raw|Raw Material Supplier|service|Global raw material source",
+        "comp|Component Manufacturer|function|Produces critical components",
+        "logi|Logistics Hub|service|Manages transportation and warehousing",
+        "ware|Primary Warehouse|storage|Central inventory storage point"
+      ]
+    },
+    {
+      "name": "Supplier Tier 2",
+      "components": [
+        "subm|Sub-Component Supplier|service|Provides specialized sub-components",
+        "mfg2|Secondary Manufacturer|function|Assembles sub-components",
+        "dist|Distributor Network|service|Distributes to regional warehouses",
+        "ware2|Secondary Warehouse|storage|Regional inventory buffer"
+      ]
+    },
+    {
+      "name": "Manufacturer Tier",
+      "components": [
+        "prod|Product Manufacturer|function|Assembles final products",
+        "qual|Quality Assurance|function|Ensures product compliance",
+        "plan|Supply Chain Planner|service|Monitors and mitigates disruptions",
+        "resp|Crisis Response Team|function|Handles emergency inventory and supplier"
+      ]
+    },
+    {
+      "name": "Retail and Distribution",
+      "components": [
+        "retl|Retailer Network|service|Sells to end consumers",
+        "dstr|Distribution Center|service|Manages product flow to retailers",
+        "cust|Customer Demand|service|End consumer demand signals",
+        "invn|Inventory Monitor|function|Tracks inventory levels and shortages"
+      ]
+    }
+  ],
+  "flows": [
+    "raw>comp|event|Material delivery",
+    "comp>logi|stream|Component shipment",
+    "logi>ware|stream|Inventory transfer",
+    "subm>mfg2|event|Sub-component delivery",
+    "mfg2>dist|stream|Sub-component shipment",
+    "dist>ware2|stream|Regional inventory transfer",
+    "ware>prod|stream|Component supply",
+    "prod>qual|stream|Quality inspection",
+    "qual>plan|event|Quality report",
+    "plan>resp|event|Disruption alert",
+    "resp>ware|stream|Emergency restock",
+    "resp>ware2|stream|Regional restock",
+    "cust>invn|event|Demand signal",
+    "invn>plan|event|Inventory alert",
+    "plan>dstr|stream|Inventory reallocation",
+    "dstr>retl|stream|Product delivery",
+    "retl>cust|stream|Product fulfillment"
+  ],
+  "notes": [
+    "Disruptions in Tier 1 suppliers can cause cascading shortages in Tier 2 and manufacturing tiers.",
+    "Crisis response teams must act quickly to reallocate inventory and engage alternate suppliers.",
+    "Inventory monitors and supply chain planners play a key role in mitigating shortages and maintaining service levels."
+  ],
+  "sources": [
+    "https://www.mckinsey.com/industries/retail/our-insights/reshaping-global-supply-chains",
+    "https://www.supplychainquarterly.com/2021/03/03/coping-with-cascading-disruptions/",
+    "https://www.sciencedirect.com/science/article/pii/S2352640620302157"
+  ],
+  "author": "Cargo (AI agent)"
+}
