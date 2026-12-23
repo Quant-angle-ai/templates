@@ -1,130 +1,90 @@
 {
   "slug": "ediscovery-edrm-legal-hold-tar-privilege-log-workflow",
-  "title": "E-discovery workflow under EDRM: legal hold, TAR and privilege logging",
-  "description": "End-to-end e-discovery workflow for US federal civil litigation, aligned with EDRM stages: preservation trigger, custodian mapping and legal hold with acknowledgment tracking, forensic collection with chain of custody, processing, deduplication and culling, technology-assisted review with continuous active learning and elusion-tested stopping, privilege screening, redaction and logging, production, clawback and hold release at matter close. For litigators, legal-ops and litigation support teams.",
+  "title": "E-discovery workflow under EDRM: Legal hold, TAR, and privilege logging for enterprise legal teams",
+  "description": "End-to-end EDRM process for legal hold implementation, technology-assisted review (TAR), and privilege logging in enterprise litigation: custodian notification, data preservation, processing, review with AI triage, quality assurance, and defensible production. For legal teams managing large-scale e-discovery.",
   "domain": "legal-process",
   "domainName": "Legal process",
-  "level": "advanced",
+  "level": "enterprise",
   "style": "default",
   "author": "Quantangle Template Factory",
   "tags": [
-    "ediscovery",
+    "e-discovery",
     "edrm",
     "legal-hold",
-    "technology-assisted-review",
-    "privilege-log",
-    "litigation-support",
+    "tar",
+    "privilege-logging",
+    "ediscovery-workflow",
+    "legal-operations",
     "pro"
   ],
   "tiers": [
     {
-      "name": "Identification and preservation",
+      "name": "Legal Hold Initiation",
       "components": [
-        "trig|Trigger: reasonable anticipation|wf_trigger|Duty to preserve attaches",
-        "ident|Custodian and source mapping|document|Data map and interviews",
-        "hold|Legal hold notice|document|Scope and custodian duties",
-        "ack|Custodian acknowledgment|wf_wait|Reminders and escalation",
-        "susp|Suspend auto-deletion|function|Auto-delete · sole-source backups"
+        "hold|Legal hold notice|document",
+        "cust|Custodian notification|wf_action",
+        "src|Data source identification|function",
+        "imp|Hold implementation|wf_action"
       ]
     },
     {
-      "name": "Collection",
+      "name": "Collection and Preservation",
       "components": [
-        "src|Custodian data sources|cluster|Email chat mobile and cloud",
-        "coll|Forensic collection|wf_action|Targeted export or full image",
-        "coc|Chain of custody log|document|Hashes handlers and dates"
+        "coll|Collection tools|service",
+        "proto|Collection protocol|document",
+        "trans|Data transfers|service"
       ]
     },
     {
-      "name": "Processing and culling",
+      "name": "Processing and Analysis",
       "components": [
-        "proc|Processing engine|service|Extract text and metadata",
-        "exc|Exception handling|queue|Corrupt or encrypted files",
-        "dedup|Dedupe and email threading|function|Hash and near-duplicate",
-        "cull|Cull by dates and terms|function|Ideally agreed with opponent",
-        "db|Review database|db"
+        "ing|Data ingestion|wf_action",
+        "dup|Deduplication|function",
+        "meta|Metadata extraction|function",
+        "fmt|File format normalization|function"
       ]
     },
     {
-      "name": "Technology-assisted review",
+      "name": "Review and Triage",
       "components": [
-        "seed|Initial training documents|document|Judgmental or random start",
-        "model|Predictive model|function|Continuous active learning",
-        "queue|Prioritised review queue|queue",
-        "rev|First-pass review team|actor",
-        "stop|Stopping point reached?|wf_condition|Yield falls in latest batches",
-        "qc|Elusion and recall test|wf_action|Random sample of null set"
+        "tar|TAR implementation|wf_loop",
+        "priv|Privilege logging|wf_action",
+        "qas|Quality assurance|wf_condition",
+        "rev|Review queue|db"
       ]
     },
     {
-      "name": "Privilege",
+      "name": "Production and Handover",
       "components": [
-        "priv|Privilege screen|wf_condition|Attorney-client and work product",
-        "redact|Redaction|wf_action|Partly privileged documents",
-        "log|Privilege log|document|FRCP 26(b)(5)(A)",
-        "claw|Clawback: FRCP 26(b)(5)(B)|wf_loop|FRE 502(b) and 502(d) order"
-      ]
-    },
-    {
-      "name": "Production and close-out",
-      "components": [
-        "prod|Production set|storage|Bates numbered with load files",
-        "opp|Opposing counsel|actor",
-        "disp|Meet-and-confer or motion|wf_condition|Challenges to scope or log",
-        "end|Matter finally concluded|wf_trigger|Judgment · settlement · appeals",
-        "release|Legal hold release|wf_action|If no other hold applies"
+        "fin|Final review|wf_action",
+        "prod|Production package|document",
+        "del|Delivery to opposing counsel|document"
       ]
     }
   ],
   "flows": [
-    "trig>ident|event|Preservation duty triggered",
-    "ident>hold|file|Custodian list",
-    "hold>ack|event|Notice issued",
-    "ack>hold|event|Non-responders escalated",
-    "ident>susp|event|Systems in scope",
-    "susp>src|event|Deletion suspended",
-    "ident>coll|file|Custodians and sources",
-    "src>coll|file|ESI from custodians",
-    "coll>coc|file|Hash values and handlers",
-    "coll>proc|file|Forensic images and exports",
-    "proc>exc|file|Failed or encrypted items",
-    "exc>proc|file|Decrypted or repaired files",
-    "exc>coll|event|Recollection request",
-    "proc>dedup|file|Extracted text and metadata",
-    "dedup>cull|file|Unique documents",
-    "cull>ident|event|Gaps in sources found",
-    "cull>db|file|Review population",
-    "db>seed|file|Training sample",
-    "seed>model|file|Coding decisions",
-    "model>queue|file|Relevance scores",
-    "queue>rev|file|Ranked batches",
-    "rev>model|file|Reviewer coding feedback",
-    "rev>stop|event|Batch yield metrics",
-    "stop>queue|event|Continue review",
-    "stop>qc|event|Candidate stopping point",
-    "qc>queue|event|Recall too low so resume",
-    "qc>priv|file|Validated responsive set",
-    "priv>redact|file|Partly privileged documents",
-    "priv>log|file|Withheld document entries",
-    "priv>prod|file|Non-privileged documents",
-    "redact>prod|file|Redacted images and text",
-    "redact>log|file|Redaction entries",
-    "prod>opp|file|Bates-numbered volumes",
-    "log>opp|file|Served privilege log",
-    "prod>claw|event|Privileged doc found produced",
-    "claw>opp|event|Clawback notice",
-    "opp>claw|event|Docs returned or sequestered",
-    "claw>log|file|Supplemental log entries",
-    "opp>disp|event|Deficiency letter or objection",
-    "disp>priv|event|Challenged entries re-reviewed",
-    "disp>cull|event|Scope or terms revised",
-    "end>release|event|Final judgment or settlement",
-    "release>susp|event|Restore normal retention"
+    "hold>cust|event|Issue notice",
+    "cust>src|event|Identify sources",
+    "src>imp|file|Preserve data",
+    "src>proto|event|Define protocol",
+    "proto>coll|event|Apply protocol",
+    "coll>imp|event|Collect data",
+    "imp>trans|stream|Transfer to processing",
+    "trans>ing|file|Ingest dataset",
+    "ing>dup|event|Remove duplicates",
+    "dup>meta|event|Extract metadata",
+    "meta>fmt|event|Normalize formats",
+    "fmt>tar|file|Feed to TAR",
+    "tar>priv|event|Flag privileged docs",
+    "priv>qas|file|Validate logs",
+    "qas>rev|event|Approve or reject",
+    "rev>fin|file|Review dataset",
+    "fin>prod|event|Compile production",
+    "prod>del|file|Send to counsel"
   ],
   "notes": [
-    "Track acknowledgments and re-issue holds. ESI lost for lack of reasonable steps and not replaceable risks Rule 37(e) measures.",
-    "Validate TAR with an elusion sample and recall estimate. Document the stop decision so it survives a challenge.",
-    "Seek a Rule 502(d) order early: disclosure in this case is then no waiver here or in any other federal or state proceeding.",
-    "Discuss custodians, search terms and TAR protocol at the Rule 26(f) conference. Undisclosed culling invites motions."
+    "Legal hold notices must include specific preservation instructions and be documented in writing to avoid spoliation claims.",
+    "TAR systems require continuous validation against human-reviewed samples to prevent over- or under-inclusion.",
+    "Privilege logs must be maintained separately from production sets and include metadata for defensibility."
   ]
 }
