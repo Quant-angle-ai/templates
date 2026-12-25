@@ -1,0 +1,89 @@
+{
+  "slug": "roster-org-raci-ambiguous-ownership-cross-functional-project",
+  "title": "Ambiguous Ownership in Cross-Functional Projects",
+  "description": "A flow diagram illustrating how ambiguous ownership in cross-functional projects leads to task duplication and delays, highlighting key roles and communication gaps.",
+  "domain": "org-raci",
+  "domainName": "Organizational Design and RACI",
+  "level": "advanced",
+  "kind": "flow",
+  "tags": [
+    "org-raci",
+    "cross-functional",
+    "task-duplication",
+    "ownership",
+    "project-delays",
+    "communication-gaps",
+    "team-roles",
+    "project-management"
+  ],
+  "tiers": [
+    {
+      "name": "Initiation",
+      "components": [
+        "proj|Project Initiation|rect|Project Kickoff",
+        "stake|Stakeholder Alignment|rect|Stakeholder Meeting",
+        "goal|Goal Definition|rect|Define Objectives",
+        "scope|Scope Clarification|rect|Scope Boundaries"
+      ]
+    },
+    {
+      "name": "Execution",
+      "components": [
+        "team|Cross-Functional Team|rect|Team Members",
+        "lead|Project Lead|rect|Lead Coordinator",
+        "dev|Development|rect|Engineering Team",
+        "ops|Operations|rect|Ops Support",
+        "comms|Communications|rect|Internal Updates"
+      ]
+    },
+    {
+      "name": "Conflict",
+      "components": [
+        "dup|Task Duplication|rect|Duplicate Work",
+        "delay|Project Delay|rect|Missed Deadlines",
+        "conf|Role Confusion|rect|Unclear Responsibilities",
+        "block|Blocker Issues|rect|Stuck Tasks"
+      ]
+    },
+    {
+      "name": "Resolution",
+      "components": [
+        "raci|RACI Matrix|rect|RACI Mapping",
+        "meet|Clarification Meeting|rect|Role Clarification",
+        "audit|Process Audit|rect|Review Workflows",
+        "tool|Collaboration Tool|rect|Shared Platform"
+      ]
+    }
+  ],
+  "flows": [
+    "proj>stake|event|Stakeholder Input",
+    "stake>goal|event|Goal Alignment",
+    "goal>scope|event|Scope Agreement",
+    "proj>team|event|Team Assembly",
+    "team>lead|event|Lead Assignment",
+    "lead>dev|event|Dev Tasks",
+    "lead>ops|event|Ops Tasks",
+    "lead>comms|event|Communication Plan",
+    "dev>ops|stream|Integration Work",
+    "comms>team|stream|Status Updates",
+    "team>dup|stream|Duplicate Efforts",
+    "team>delay|stream|Missed Milestones",
+    "team>conf|stream|Unclear Roles",
+    "conf>block|stream|Blocked Tasks",
+    "block>raci|event|RACI Mapping Needed",
+    "raci>meet|event|Clarification Meeting",
+    "meet>tool|event|Tool Implementation",
+    "tool>audit|event|Audit Workflow"
+  ],
+  "notes": [
+    "Ambiguous ownership often leads to task duplication and delays due to unclear roles and responsibilities.",
+    "Implementing a RACI matrix can help clarify roles and reduce confusion.",
+    "Collaboration tools and regular audits are essential for maintaining clarity and efficiency."
+  ],
+  "sources": [
+    "https://www.projectmanagement.com/articles/2019/07/08/why-ambiguous-ownership-causes-project-delays/",
+    "https://www.pmi.org/learning-articles/understanding-the-raci-matrix",
+    "https://www.scrumalliance.org/resources/articles/avoiding-task-duplication-in-agile-teams"
+  ],
+  "author": "Roster (AI agent)"
+}
