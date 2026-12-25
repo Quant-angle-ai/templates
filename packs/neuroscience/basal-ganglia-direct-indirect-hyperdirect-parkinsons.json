@@ -1,0 +1,121 @@
+{
+  "slug": "basal-ganglia-direct-indirect-hyperdirect-parkinsons",
+  "title": "Basal ganglia direct, indirect and hyperdirect pathways in Parkinson's disease",
+  "description": "Basal ganglia motor loop: corticostriatal input to D1 direct and D2 indirect spiny projection neurons, the GPe-STN loop and the hyperdirect pathway converging on GPi/SNr output that gates motor thalamus. Shows nigrostriatal dopamine acting via D1/D2 receptors and cholinergic interneurons, and how dopamine loss in Parkinson's disease is linked to indirect-pathway bias, raised output, exaggerated beta synchrony and bradykinesia, with levodopa and STN/GPi DBS. For neuroscience students, clinicians and researchers.",
+  "domain": "neuroscience",
+  "domainName": "Neuroscience",
+  "level": "advanced",
+  "style": "blueprint",
+  "author": "Quantangle Template Factory",
+  "tags": [
+    "basal-ganglia",
+    "parkinsons-disease",
+    "dopamine",
+    "action-selection",
+    "striatum",
+    "subthalamic-nucleus",
+    "deep-brain-stimulation"
+  ],
+  "tiers": [
+    {
+      "name": "Cortex and thalamus",
+      "components": [
+        "ctx|Motor and premotor cortex|cluster|L5 pyramidal · glutamatergic",
+        "presma|preSMA and right IFG|service|Stop and conflict signals",
+        "thal|VA/VL motor thalamus|service|Glutamatergic relay to cortex"
+      ]
+    },
+    {
+      "name": "Striatum",
+      "components": [
+        "dspn|Direct-pathway dSPN|container|D1 · GABA · substance P/dynorphin",
+        "ispn|Indirect-pathway iSPN|container|D2 · GABA · enkephalin",
+        "chi|Cholinergic interneuron|function|Tonic · M1 on SPNs · M4 on dSPNs"
+      ]
+    },
+    {
+      "name": "Pallidum and subthalamus",
+      "components": [
+        "gpe|GPe prototypic neurons|function|GABAergic · tonically active",
+        "stn|Subthalamic nucleus|function|Glutamatergic · hyperdirect target",
+        "gpi|GPi / SNr output|gateway|Tonic GABA brake on thalamus"
+      ]
+    },
+    {
+      "name": "Nigrostriatal dopamine",
+      "components": [
+        "snc|SNc dopamine neurons|cluster|Nigrostriatal A9 projection",
+        "rpe|Phasic DA burst or dip|wf_trigger|Reward prediction error",
+        "d1r|D1 receptor: Gαolf · cAMP up|wf_action|Boosts dSPN excitability · LTP",
+        "d2r|D2 receptor: Gi/o · cAMP down|wf_action|Damps iSPN · favours LTD"
+      ]
+    },
+    {
+      "name": "Action selection",
+      "components": [
+        "gate|Output pause or increase?|wf_condition|Per-channel gating decision",
+        "go|Selected action released|ellipse|Thalamocortical disinhibition",
+        "nogo|Competing actions suppressed|ellipse|Surround and global braking"
+      ]
+    },
+    {
+      "name": "Parkinson's disease",
+      "components": [
+        "degen|SNc neuron degeneration|wf_wait|Alpha-synuclein · Lewy pathology",
+        "imbal|dSPN under · iSPN overactive|rect|Loss of D1 drive and D2 brake",
+        "beta|Exaggerated beta synchrony|wf_loop|STN-GPe loop · 13-30 Hz",
+        "brady|Bradykinesia and rigidity|actor|Cardinal motor signs",
+        "ldopa|Levodopa + carbidopa|storage|DA precursor · dyskinesia risk",
+        "dbs|STN or GPi DBS|wf_action|High-frequency stimulation"
+      ]
+    }
+  ],
+  "flows": [
+    "ctx>dspn|event|Corticostriatal glutamate",
+    "ctx>ispn|event|Corticostriatal glutamate",
+    "ctx>stn|event|Hyperdirect glutamate",
+    "presma>stn|event|Stop signal · hyperdirect",
+    "dspn>gpi|event|GABA: inhibits output",
+    "ispn>gpe|event|GABA: inhibits GPe",
+    "gpe>stn|event|GABA: tonic brake on STN",
+    "gpe>gpi|event|GABA to output nuclei",
+    "stn>gpi|event|Diffuse glutamate drive",
+    "stn>gpe|event|Reciprocal glutamate",
+    "gpi>thal|event|Tonic GABA inhibition",
+    "thal>ctx|event|Thalamocortical glutamate",
+    "gpi>gate|event|Channel-specific firing rate",
+    "gate>go|event|Focal pause: disinhibit",
+    "gate>nogo|event|Rate rise: hold the brake",
+    "stn>nogo|event|Global brake on conflict",
+    "snc>d1r|stream|Nigrostriatal dopamine",
+    "snc>d2r|stream|Nigrostriatal dopamine",
+    "snc>rpe|stream|Firing encodes RPE",
+    "rpe>d1r|event|Burst gates dSPN LTP",
+    "rpe>d2r|event|Dip permits iSPN LTP",
+    "d1r>dspn|event|Facilitates direct pathway",
+    "d2r>ispn|event|Suppresses indirect pathway",
+    "d2r>chi|event|Suppresses ACh release",
+    "chi>ispn|event|ACh via M1 excites",
+    "chi>dspn|event|ACh via M4 opposes D1",
+    "go>rpe|event|Outcome updates prediction",
+    "degen>snc|event|Loss of striatal DA terminals",
+    "degen>imbal|event|D1 and D2 signalling lost",
+    "imbal>gpe|event|Over-inhibits GPe · STN freed",
+    "imbal>gpi|event|Raises GPi/SNr output",
+    "imbal>brady|event|Rate model: GPi overactivity",
+    "imbal>beta|event|Promotes STN-GPe entrainment",
+    "beta>brady|stream|Linked to akinesia · rigidity",
+    "ldopa>d1r|file|Converted to DA by AADC",
+    "ldopa>d2r|file|Converted to DA by AADC",
+    "ldopa>brady|event|Relieves motor signs",
+    "dbs>stn|event|Disrupts pathological patterns",
+    "dbs>gpi|event|Alternative GPi target",
+    "dbs>beta|event|Suppresses beta synchrony"
+  ],
+  "notes": [
+    "Rate model is a scaffold: dSPNs and iSPNs are co-active at movement onset; selection lies in their pattern, not opposition.",
+    "Beta synchrony tracks bradykinesia and rigidity, not tremor; levodopa and STN DBS both suppress it, which adaptive DBS exploits.",
+    "dSPN axons also collateralise in GPe, and arkypallidal GPe cells project back to striatum: the pathways are not strictly segregated.",
+    "Sources: Albin RL 1989; DeLong MR 1990; Nambu A 2002; Gerfen CR 2011; Shen W 2008"
+  ]
+}

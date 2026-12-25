@@ -1,0 +1,139 @@
+{
+  "slug": "task-fmri-pipeline-bids-fmriprep-glm-group-inference",
+  "title": "Task fMRI analysis pipeline: BIDS, fMRIPrep, GLM and group inference",
+  "description": "Task-fMRI analysis from DICOM-to-BIDS conversion and validation through fMRIPrep preprocessing (motion, slice-timing and distortion correction, single-shot resampling) with visual QC, confound selection, first-level GLM, run and group models, and {{correction}} correction. Shows QC, rerun and exclusion loops and where false positives arise. For cognitive neuroscientists, imaging analysts and reviewers planning or auditing fMRI studies.",
+  "domain": "neuroscience",
+  "domainName": "Neuroscience",
+  "level": "advanced",
+  "style": "blueprint",
+  "author": "Quantangle Template Factory",
+  "tags": [
+    "fmri",
+    "bids",
+    "fmriprep",
+    "glm",
+    "neuroimaging",
+    "multiple-comparisons",
+    "group-analysis",
+    "pro"
+  ],
+  "params": [
+    {
+      "key": "correction",
+      "label": "Multiple-comparison correction",
+      "default": "Permutation TFCE",
+      "options": [
+        "Permutation TFCE",
+        "Cluster-extent FWE",
+        "Voxelwise FDR"
+      ]
+    }
+  ],
+  "tiers": [
+    {
+      "name": "Acquisition and BIDS",
+      "components": [
+        "scan|Scanner DICOMs|storage|BOLD · T1w · fieldmaps",
+        "evlog|Stimulus event logs|document|onsets · durations · conditions",
+        "plan|Preregistered analysis plan|document|contrasts · thresholds · exclusions",
+        "conv|DICOM-to-BIDS conversion|function|maps series to BIDS entities",
+        "bids|BIDS dataset|db|sub/ses/func with JSON sidecars",
+        "bval|BIDS validator|wf_condition|errors go back to conversion"
+      ]
+    },
+    {
+      "name": "Preprocessing (fMRIPrep)",
+      "components": [
+        "anat|Anatomical workflow|function|skull-strip · segment · normalise",
+        "hmc|Head-motion estimation|function|rigid-body to BOLD reference",
+        "stc|Slice-timing correction|function|default if SliceTiming present",
+        "sdc|Distortion correction (SDC)|function|fieldmap · PEPOLAR or SyN (opt-in)",
+        "coreg|BOLD-to-T1w coregistration|function|boundary-based registration",
+        "resamp|Resampling to template|function|one interpolation · all transforms",
+        "conf|Confounds table|document|motion · FD · DVARS · aCompCor",
+        "qc|Visual QC reports|wf_condition|apply exclusions · rerun failures"
+      ]
+    },
+    {
+      "name": "First-level GLM",
+      "components": [
+        "dsgn|Design matrix|parallelogram|events convolved with HRF",
+        "dx|Design diagnostics|wf_condition|collinearity · VIF · efficiency",
+        "smooth|Spatial smoothing|function|Gaussian kernel · FWHM in mm",
+        "glm|Per-run GLM fit|function|high-pass · AR prewhitening",
+        "con|Contrast estimates|storage|effect and variance per run",
+        "runfx|Run-level fixed effects|function|combine runs within subject"
+      ]
+    },
+    {
+      "name": "Group-level inference",
+      "components": [
+        "cov|Group design and covariates|document|groups · age · centred covariates",
+        "grp|Group model|function|OLS or mixed effects",
+        "tmap|Group statistic map|storage|unthresholded t or z image"
+      ]
+    },
+    {
+      "name": "Correction and reporting",
+      "components": [
+        "corr|Correction: {{correction}}|wf_action|controls FWE or FDR",
+        "thr|Corrected significant map|ellipse",
+        "roi|Atlas labelling of peaks|function|coordinates in standard space",
+        "share|Shared stat maps and code|db|unthresholded maps for reuse"
+      ]
+    }
+  ],
+  "flows": [
+    "scan>conv|file|DICOM series",
+    "conv>bids|file|NIfTI plus JSON sidecars",
+    "evlog>bids|file|events.tsv files",
+    "bids>bval|event|Validate dataset",
+    "bval>conv|event|Errors: fix heuristic",
+    "bids>anat|file|T1w images",
+    "bids>hmc|file|BOLD runs",
+    "bids>stc|file|BOLD runs and SliceTiming",
+    "bids>sdc|file|Fieldmaps or reverse-PE",
+    "hmc>conf|file|Motion parameters",
+    "anat>conf|file|Tissue masks for CompCor",
+    "coreg>conf|file|Masks into BOLD space",
+    "sdc>coreg|file|Unwarped reference",
+    "anat>coreg|file|Brain mask and WM boundary",
+    "hmc>resamp|file|Motion transforms",
+    "stc>resamp|file|Slice-time-corrected BOLD",
+    "sdc>resamp|file|Distortion field",
+    "coreg>resamp|file|BOLD-to-T1w transform",
+    "anat>resamp|file|T1w-to-template warp",
+    "resamp>qc|file|BOLD in standard space",
+    "coreg>qc|file|Registration report",
+    "anat>qc|file|Normalisation report",
+    "conf>qc|file|FD and DVARS traces",
+    "plan>qc|event|Exclusion criteria",
+    "qc>anat|event|Rerun failed subject",
+    "qc>cov|event|Final included sample",
+    "qc>smooth|file|Preprocessed BOLD",
+    "plan>dsgn|event|Contrasts and confound strategy",
+    "bids>dsgn|file|Event onsets and durations",
+    "conf>dsgn|file|Selected nuisance regressors",
+    "dsgn>dx|event|Check estimability",
+    "dx>glm|file|Accepted design matrix",
+    "smooth>glm|file|Smoothed BOLD",
+    "glm>con|file|Contrast images",
+    "con>runfx|file|Per-run effects and variances",
+    "runfx>grp|file|Subject COPEs and variances",
+    "cov>grp|file|Second-level design",
+    "grp>tmap|file|Group t or z map",
+    "tmap>corr|file|Observed statistic image",
+    "grp>corr|file|Design · data · residuals",
+    "plan>corr|event|Prespecified threshold",
+    "corr>thr|file|Corrected map",
+    "thr>roi|file|Surviving voxels or clusters",
+    "roi>share|file|Labelled peak table",
+    "tmap>share|file|Unthresholded map"
+  ],
+  "notes": [
+    "Eklund et al. 2016: parametric cluster FWE at cluster-forming p<0.01 was badly inflated; p<0.001 helped, not always.",
+    "Permutation stayed near nominal, best for two-sample tests; TFCE (Smith & Nichols 2009) skips the cluster-forming threshold.",
+    "Pick a justified confound set (motion, aCompCor, FD censoring), not every column; check motion is not task-locked.",
+    "Sources: Gorgolewski KJ et al. 2016; Esteban O et al. 2019; Eklund A 2016; Smith SM 2009"
+  ]
+}
