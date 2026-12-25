@@ -28,6 +28,6 @@ On the second import the nodes already on the canvas keep their positions, and o
 
 - It compares the two `.tf` **files** (the one the diagram was imported from and the new one). It does not read Terraform state or a live cloud account.
 - The diff is shown as a summary line in the import report (counts of added and removed nodes and edges), not as a node-by-node visual overlay.
-- I only ran the "file changed" case here. I did not record the identical-file case.
+- Only the "file changed" case was run and recorded. The identical-file case was not.
 - The node and edge counts come from the importer's own report, as Quantangle's classifier groups resources (for example the region and VPC become groups). Not every reference becomes an edge.
 - A CI version of the same check (GitHub Action and CLI) is described in the guide above. It was not part of this recording.
