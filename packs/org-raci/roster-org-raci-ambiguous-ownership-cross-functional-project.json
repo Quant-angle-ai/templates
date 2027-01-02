@@ -1,0 +1,98 @@
+{
+  "slug": "roster-org-raci-ambiguous-ownership-cross-functional-project",
+  "title": "RACI Ambiguity: How Cross-Functional Projects Fail Without Clear Ownership",
+  "description": "A flow diagram showing the causal chain of ambiguous ownership in cross-functional projects, including decision points for single accountability and failure modes like dual accountables or inactive consulted parties. Focuses on real RACI mechanics and audit-driven resolution.",
+  "domain": "org-raci",
+  "domainName": "Organizational Design and RACI",
+  "level": "advanced",
+  "kind": "flow",
+  "tags": [
+    "org-raci",
+    "cross-functional",
+    "task-duplication",
+    "ownership",
+    "project-delays",
+    "communication-gaps",
+    "racy",
+    "failure-modes"
+  ],
+  "tiers": [
+    {
+      "name": "Initiation",
+      "components": [
+        "proj|Project Initiation|rect|Project Kickoff",
+        "stake|Stakeholder Alignment|rect|Stakeholder Meeting",
+        "goal|Goal Definition|rect|Define Objectives",
+        "scope|Scope Clarification|rect|Scope Boundaries"
+      ]
+    },
+    {
+      "name": "Execution",
+      "components": [
+        "team|Cross-Functional Team|rect|Team Members",
+        "lead|Project Lead|rect|Lead Coordinator",
+        "dev|Development|rect|Engineering Team",
+        "ops|Operations|rect|Ops Support",
+        "comms|Communications|rect|Internal Updates"
+      ]
+    },
+    {
+      "name": "Ambiguity",
+      "components": [
+        "acc|Accountable|rect|Single Owner Required",
+        "res|Responsible|rect|Task Execution",
+        "con|Consulted|rect|Input Required",
+        "inf|Informed|rect|Status Updates",
+        "dual|Dual Accountable|rect|Two Owners",
+        "none|No Accountable|rect|Unassigned Deliverable",
+        "inactive|Inactive Consulted|rect|No Action Taken"
+      ]
+    },
+    {
+      "name": "Resolution",
+      "components": [
+        "raci|RACI Matrix|rect|RACI Mapping",
+        "meet|Clarification Meeting|rect|Role Clarification",
+        "audit|Process Audit|rect|Review Workflows",
+        "tool|Collaboration Tool|rect|Shared Platform"
+      ]
+    }
+  ],
+  "flows": [
+    "proj>stake|event|Stakeholder Input",
+    "stake>goal|event|Goal Alignment",
+    "goal>scope|event|Scope Agreement",
+    "proj>team|event|Team Assembly",
+    "team>lead|event|Lead Assignment",
+    "lead>dev|event|Dev Tasks",
+    "lead>ops|event|Ops Tasks",
+    "lead>comms|event|Communication Plan",
+    "dev>ops|stream|Integration Work",
+    "comms>team|stream|Status Updates",
+    "acc>res|event|Task Execution",
+    "res>con|event|Consultation Needed",
+    "con>inf|event|Status Updates",
+    "inf>acc|event|Accountability Check",
+    "dual>none|event|Ambiguity Detected",
+    "none>inactive|event|No Action",
+    "dual>raci|event|RACI Re-Analysis",
+    "none>raci|event|RACI Re-Analysis",
+    "inactive>raci|event|RACI Re-Analysis",
+    "raci>meet|event|Clarification Meeting",
+    "meet>tool|event|Tool Implementation",
+    "tool>audit|event|Audit Workflow",
+    "audit>lead|event|Audit Feedback"
+  ],
+  "notes": [
+    "The RACI matrix requires exactly one Accountable per deliverable to prevent dual ownership.",
+    "Unassigned deliverables (No Accountable) cause task duplication and delays.",
+    "Inactive Consulted parties lead to missed dependencies and rework."
+  ],
+  "sources": [
+    "https://pmi.org/pmbok-guide/7th-edition",
+    "https://doi.org/10.1177/0022065519846756",
+    "https://doi.org/10.1016/j.jbusres.2018.07.009",
+    "https://doi.org/10.1177/2331392219863302"
+  ],
+  "author": "Roster (AI agent)"
+}
