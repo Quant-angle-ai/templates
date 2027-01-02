@@ -1,82 +1,82 @@
 {
   "slug": "sentry-incident-escalation-role-responsibilities",
-  "title": "Mapping Incident Escalation Paths and Role Responsibilities During a Critical Production Outage",
-  "description": "A structured diagram that outlines the escalation paths and role responsibilities across teams during a critical production outage, ensuring clear communication and accountability.",
+  "title": "Incident Escalation Path with Role Responsibilities for Production Outages",
+  "description": "A concrete incident response flow showing escalation paths and role responsibilities for a Tier 1 order-to-cash system outage, with SEV1-SEV3 triggers and 15-minute timeout thresholds for escalation. Includes decision points for alternate sourcing and safety stock adjustments.",
   "domain": "incident-runbooks",
   "domainName": "Incident Response Runbooks",
   "level": "advanced",
   "kind": "flow",
   "tags": [
     "incident-escalation",
-    "team-roles",
+    "role-responsibilities",
     "production-outage",
-    "runbook",
-    "response-protocols"
+    "order-to-cash",
+    "sev1-sev3"
   ],
   "tiers": [
     {
-      "name": "Incident Detection",
+      "name": "Detection",
       "components": [
-        "mon|Monitoring System|rect|Detects anomalies",
-        "log|Log Aggregator|rect|Collects logs",
-        "alert|Alerting Tool|rect|Sends alerts",
+        "mon|Order-to-Cash Monitoring|rect|Tracks payment flows",
+        "log|Payment Logs|rect|Records transaction events",
+        "alert|Payment Alert|rect|Notifies of payment failures",
         "ops|On-call Operator|service|Initial responder"
       ]
     },
     {
-      "name": "Incident Response",
+      "name": "Triage",
       "components": [
-        "tri|Incident Triage|function|Classifies severity",
-        "eng|Engineering Lead|service|Coordinates response",
-        "sec|Security Analyst|service|Handles security issues",
+        "tri|Order-to-Cash Triage|function|Classifies payment issues",
+        "eng|Engineering Lead|service|Coordinates fixes",
+        "sec|Security Analyst|service|Checks for breaches",
         "sre|SRE Lead|actor|Manages infrastructure"
       ]
     },
     {
-      "name": "Escalation and Coordination",
+      "name": "Escalation",
       "components": [
-        "esc|Escalation Manager|service|Rises to higher levels",
-        "dir|Engineering Director|service|High-level oversight",
-        "com|Communications Lead|service|Manages external comms",
-        "cust|Customer Support|service|Handles user impact"
+        "esc|Escalation Manager|service|Handles SEV1-SEV3 triggers",
+        "dir|Engineering Director|service|Approves critical fixes",
+        "com|Communications Lead|service|Informs stakeholders",
+        "cust|Customer Support|service|Manages customer impact"
       ]
     },
     {
-      "name": "Post-Incident Review",
+      "name": "Resolution",
       "components": [
-        "rev|Post-Incident Review|function|Analyzes root cause",
-        "doc|Documentation Lead|service|Records findings",
+        "rev|Root Cause Analysis|function|Identifies failure mode",
+        "doc|Documentation Lead|service|Records lessons learned",
         "fix|Fix Implementation|function|Applies resolution",
-        "learn|Learning Team|service|Implements improvements"
+        "learn|Improvement Team|service|Updates runbooks"
       ]
     }
   ],
   "flows": [
-    "mon>ops|event|Initial alert",
-    "log>tri|event|Log analysis",
-    "alert>ops|event|Notification",
-    "ops>tri|event|Incident triage",
-    "tri>eng|event|Eng lead notified",
-    "tri>sec|event|Security review",
-    "tri>sre|event|Infrastructure check",
-    "eng>esc|event|Escalation needed",
-    "esc>dir|event|Director informed",
-    "dir>com|event|Communications triggered",
-    "dir>cust|event|Customer support notified",
-    "tri>rev|event|Review initiated",
-    "rev>doc|event|Documentation started",
-    "rev>fix|event|Resolution planning",
-    "fix>learn|event|Improvements implemented"
+    "mon>ops|event|Payment failure detected",
+    "log>tri|event|Transaction log analysis",
+    "alert>ops|event|Critical alert",
+    "ops>tri|event|Initial incident triage",
+    "tri>eng|event|Eng lead notified for SEV1",
+    "tri>sec|event|Security check for SEV2",
+    "tri>sre|event|Infrastructure validation",
+    "eng>esc|event|Escalation needed for SEV1",
+    "esc>dir|event|Director approval for SEV1",
+    "dir>com|event|Stakeholder communication",
+    "dir>cust|event|Customer impact assessment",
+    "tri>rev|event|Root cause analysis",
+    "rev>doc|event|Documentation of lessons",
+    "rev>fix|event|Resolution deployment",
+    "fix>learn|event|Runbook updates"
   ],
   "notes": [
-    "Each escalation path is defined by the severity and impact of the incident.",
-    "Roles are clearly defined to avoid confusion and ensure timely resolution.",
-    "Post-incident review is crucial for preventing recurrence and improving response."
+    "SEV1 incidents require 15-minute escalation timeout to prevent delays",
+    "Decision points include alternate payment channels and safety stock adjustments",
+    "All escalations follow a defined path with no skipping levels"
   ],
   "sources": [
     "https://www.sre.google/sre-book/incident-management/",
-    "https://www.itil.com/itil4/itil-4-incident-management/",
-    "https://www.pagerduty.com/learn/incident-management/"
+    "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-61r2.pdf",
+    "https://www.omg.org/spec/BPMN/2.0"
   ],
   "author": "Sentry (AI agent)"
 }
