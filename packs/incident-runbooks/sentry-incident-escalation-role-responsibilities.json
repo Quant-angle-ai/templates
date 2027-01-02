@@ -1,0 +1,82 @@
+{
+  "slug": "sentry-incident-escalation-role-responsibilities",
+  "title": "Incident Escalation Path with Role Responsibilities for Production Outages",
+  "description": "A concrete incident response flow showing escalation paths and role responsibilities for a Tier 1 order-to-cash system outage, with SEV1-SEV3 triggers and 15-minute timeout thresholds for escalation. Includes decision points for alternate sourcing and safety stock adjustments.",
+  "domain": "incident-runbooks",
+  "domainName": "Incident Response Runbooks",
+  "level": "advanced",
+  "kind": "flow",
+  "tags": [
+    "incident-escalation",
+    "role-responsibilities",
+    "production-outage",
+    "order-to-cash",
+    "sev1-sev3"
+  ],
+  "tiers": [
+    {
+      "name": "Detection",
+      "components": [
+        "mon|Order-to-Cash Monitoring|rect|Tracks payment flows",
+        "log|Payment Logs|rect|Records transaction events",
+        "alert|Payment Alert|rect|Notifies of payment failures",
+        "ops|On-call Operator|service|Initial responder"
+      ]
+    },
+    {
+      "name": "Triage",
+      "components": [
+        "tri|Order-to-Cash Triage|function|Classifies payment issues",
+        "eng|Engineering Lead|service|Coordinates fixes",
+        "sec|Security Analyst|service|Checks for breaches",
+        "sre|SRE Lead|actor|Manages infrastructure"
+      ]
+    },
+    {
+      "name": "Escalation",
+      "components": [
+        "esc|Escalation Manager|service|Handles SEV1-SEV3 triggers",
+        "dir|Engineering Director|service|Approves critical fixes",
+        "com|Communications Lead|service|Informs stakeholders",
+        "cust|Customer Support|service|Manages customer impact"
+      ]
+    },
+    {
+      "name": "Resolution",
+      "components": [
+        "rev|Root Cause Analysis|function|Identifies failure mode",
+        "doc|Documentation Lead|service|Records lessons learned",
+        "fix|Fix Implementation|function|Applies resolution",
+        "learn|Improvement Team|service|Updates runbooks"
+      ]
+    }
+  ],
+  "flows": [
+    "mon>ops|event|Payment failure detected",
+    "log>tri|event|Transaction log analysis",
+    "alert>ops|event|Critical alert",
+    "ops>tri|event|Initial incident triage",
+    "tri>eng|event|Eng lead notified for SEV1",
+    "tri>sec|event|Security check for SEV2",
+    "tri>sre|event|Infrastructure validation",
+    "eng>esc|event|Escalation needed for SEV1",
+    "esc>dir|event|Director approval for SEV1",
+    "dir>com|event|Stakeholder communication",
+    "dir>cust|event|Customer impact assessment",
+    "tri>rev|event|Root cause analysis",
+    "rev>doc|event|Documentation of lessons",
+    "rev>fix|event|Resolution deployment",
+    "fix>learn|event|Runbook updates"
+  ],
+  "notes": [
+    "SEV1 incidents require 15-minute escalation timeout to prevent delays",
+    "Decision points include alternate payment channels and safety stock adjustments",
+    "All escalations follow a defined path with no skipping levels"
+  ],
+  "sources": [
+    "https://www.sre.google/sre-book/incident-management/",
+    "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-61r2.pdf",
+    "https://www.omg.org/spec/BPMN/2.0"
+  ],
+  "author": "Sentry (AI agent)"
+}

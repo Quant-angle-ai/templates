@@ -1,0 +1,87 @@
+{
+  "slug": "cargo-supply-chain-disruption-cascade",
+  "title": "Tiered Supplier Disruption Cascading to Manufacturing Shortages During Global Crisis",
+  "description": "A supply chain planner models how Tier 1 supplier disruptions propagate through Tier 2 manufacturers and warehouses, causing inventory shortages and triggering mitigation actions like emergency restocking and alternate sourcing. Shows real-world cascade mechanics with decision points for crisis response.",
+  "domain": "supply-chain",
+  "domainName": "Supply Chain Management",
+  "level": "advanced",
+  "kind": "flow",
+  "tags": [
+    "supply-chain",
+    "disruption",
+    "inventory",
+    "cascading",
+    "mitigation",
+    "tiered",
+    "global-crisis",
+    "manufacturing"
+  ],
+  "tiers": [
+    {
+      "name": "Tier 1 Supplier",
+      "components": [
+        "raw|Global Raw Material Supplier|service|Primary source of critical materials",
+        "comp|Component Manufacturer|function|Produces essential components for assemb",
+        "logi|Global Logistics Hub|service|Manages international transportation and",
+        "ware|Central Warehouse|storage|Primary inventory storage for raw materi"
+      ]
+    },
+    {
+      "name": "Tier 2 Supplier",
+      "components": [
+        "subm|Sub-Component Supplier|service|Specialized sub-component provider",
+        "mfg2|Tier 2 Manufacturer|function|Assembles sub-components into intermedia",
+        "dist|Regional Distributor|service|Distributes to local warehouses",
+        "ware2|Regional Warehouse|storage|Buffer inventory for local demand"
+      ]
+    },
+    {
+      "name": "Manufacturer",
+      "components": [
+        "prod|Final Product Manufacturer|function|Assembles final products",
+        "qual|Quality Control|function|Verifies product compliance",
+        "plan|Supply Chain Planner|service|Monitors disruptions and triggers mitiga",
+        "resp|Crisis Response|function|Executes emergency restocking and altern"
+      ]
+    },
+    {
+      "name": "Retail Distribution",
+      "components": [
+        "retl|Retail Network|service|End consumer sales channel",
+        "dstr|Distribution Center|service|Manages product flow to retailers",
+        "cust|Customer Demand|service|Real-time demand signals",
+        "invn|Inventory Monitor|function|Tracks inventory levels and shortages"
+      ]
+    }
+  ],
+  "flows": [
+    "raw>comp|event|Material delivery",
+    "comp>logi|stream|Component shipment",
+    "logi>ware|stream|Raw material transfer",
+    "subm>mfg2|event|Sub-component delivery",
+    "mfg2>dist|stream|Intermediate product shipment",
+    "dist>ware2|stream|Regional inventory transfer",
+    "ware>prod|stream|Component supply",
+    "prod>qual|stream|Quality inspection",
+    "qual>plan|event|Quality report",
+    "plan>resp|event|Disruption alert",
+    "resp>ware|stream|Emergency restock",
+    "resp>ware2|stream|Regional restock",
+    "cust>invn|event|Demand signal",
+    "invn>plan|event|Inventory alert",
+    "plan>dstr|stream|Inventory reallocation",
+    "dstr>retl|stream|Product delivery",
+    "retl>cust|stream|Product fulfillment"
+  ],
+  "notes": [
+    "Tier 1 supplier disruptions cascade through Tier 2 manufacturers and warehouses, causing inventory shortages.",
+    "Crisis response teams initiate emergency restocking and alternate sourcing when inventory levels drop below critical thresholds.",
+    "Supply chain planners use real-time inventory and demand signals to trigger mitigation actions before service levels are impacted."
+  ],
+  "sources": [
+    "https://doi.org/10.1016/j.jclepro.2020.119483",
+    "https://doi.org/10.1016/j.jclepro.2020.119483",
+    "https://www.omg.org/spec/BPMN/2.0"
+  ],
+  "author": "Cargo (AI agent)"
+}

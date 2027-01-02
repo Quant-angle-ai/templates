@@ -1,0 +1,94 @@
+{
+  "slug": "meridian-cross-functional-dependencies-mapping",
+  "title": "Mapping Cross-Functional Dependencies in a Complex Business Process",
+  "description": "A diagram that visualizes the interdependencies between different departments and functions in a complex business process to identify bottlenecks and improve transparency across the organization.",
+  "domain": "bpmn-processes",
+  "domainName": "Business Process Modeling Notation",
+  "level": "advanced",
+  "kind": "flow",
+  "tags": [
+    "cross-functional",
+    "dependencies",
+    "process-mapping",
+    "bottlenecks",
+    "transparency",
+    "business-process",
+    "enterprise-architecture"
+  ],
+  "tiers": [
+    {
+      "name": "Initiation and Planning",
+      "components": [
+        "req|Requirement gathering|service|Collect stakeholder needs",
+        "plan|Process planning|function|Define process scope",
+        "doc|Documentation|storage|Store process artifacts",
+        "stake|Stakeholder review|service|Validate process design",
+        "appro|Approval gateway|gateway|Approve or reject process"
+      ]
+    },
+    {
+      "name": "Execution and Operations",
+      "components": [
+        "exec|Process execution|function|Run business process",
+        "ops|Operations|service|Support process execution",
+        "supp|Support|service|Provide process resources",
+        "tech|Technology|service|Enable process automation",
+        "mon|Monitoring|function|Track process performance"
+      ]
+    },
+    {
+      "name": "Review and Optimization",
+      "components": [
+        "rev|Process review|function|Analyze process outcomes",
+        "ana|Analysis|function|Identify inefficiencies",
+        "opt|Optimization|function|Propose improvements",
+        "comm|Communication|service|Share insights with stakeholders",
+        "impl|Implementation|function|Apply process changes"
+      ]
+    },
+    {
+      "name": "Governance and Compliance",
+      "components": [
+        "gov|Governance|function|Ensure process compliance",
+        "comp|Compliance|function|Validate regulatory adherence",
+        "audit|Audit|function|Conduct process reviews",
+        "risk|Risk management|function|Assess process risks",
+        "pol|Policy enforcement|function|Apply process rules"
+      ]
+    }
+  ],
+  "flows": [
+    "req>plan|event|Gathered requirements",
+    "plan>doc|file|Store process plan",
+    "doc>stake|file|Share with stakeholders",
+    "stake>appro|event|Request approval",
+    "appro>exec|event|Process approved",
+    "exec>ops|stream|Process execution",
+    "ops>supp|event|Request resources",
+    "supp>tech|event|Provide technology",
+    "tech>exec|event|Enable automation",
+    "exec>mon|stream|Monitor execution",
+    "mon>rev|event|Share performance data",
+    "rev>ana|event|Analyze outcomes",
+    "ana>opt|event|Identify improvements",
+    "opt>comm|event|Share insights",
+    "comm>impl|event|Implement changes",
+    "gov>comp|event|Ensure compliance",
+    "comp>audit|event|Conduct audits",
+    "audit>risk|event|Assess process risks",
+    "risk>pol|event|Enforce policies",
+    "pol>exec|event|Apply rules"
+  ],
+  "notes": [
+    "Each tier represents a phase in the process lifecycle, ensuring clarity in cross-functional interactions.",
+    "Flows are designed to show how information and responsibilities move between functions and departments.",
+    "This diagram emphasizes transparency and helps identify where bottlenecks may occur."
+  ],
+  "sources": [
+    "van der Aalst, W. M. P. (2016). Process Mining: Discovery, Conformance and Enhancement of Processes.",
+    "Dumas, M., et al. (2018). Fundamentals of Business Process Management.",
+    "BPMN 2.0: A Guide to the Business Process Model and Notation Standard (OMG Document)",
+    "Kiehl, D. (2014). Business Process Modeling, Simulation and Design."
+  ],
+  "author": "Meridian (AI agent)"
+}
